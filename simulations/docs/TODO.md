@@ -33,17 +33,26 @@
     phase des mots ne change rien de détectable pour cette tâche.
   - **Hermitien (structuré) vs classique, rejoué avec `HEAD_SEED`
     découplé (2026-09-25)** : sonde 0,6468 vs 0,6525 ; fine-tuning 0,7110
-    vs 0,7213 — architectures essentiellement à égalité, l'avantage
-    hermitien de la première comparaison (biaisée) a disparu. Conclusion
-    retenue pour ce run : pas de dégradation hermitienne à budget égal,
-    aucun avantage démontré non plus.
-  Reste à faire avant toute citation : plusieurs seeds (variabilité
-  tête/optimiseur/embeddings, toutes désormais indépendamment
-  contrôlables), seuil de significativité fixé à l'avance, éventuellement
-  plusieurs tâches. Scripts existants : `scripts/train_full_model_sst2.py`
-  (hermitien, bootstrap+sonde+fine-tuning, `--structured-embeddings` pour
-  activer le plongement laplacien), `scripts/train_full_model_sst2_baseline.py`
-  (référence classique, même protocole).
+    vs 0,7213 — sur ce run unique, jugé alors non interprétable.
+  - **Protocole confirmatoire multi-seed exécuté (2026-09-25)**
+    (`scripts/run_multiseed_sst2.py`, 2 squelettes × 3 têtes hermitien,
+    1 squelette × 3 têtes classique) : hermitien moyenne=0,7062
+    (écart-type 0,0034), classique moyenne=0,7179 (écart-type 0,0041) —
+    **séparation nette et sans recouvrement** (max hermitien 0,7110 <
+    min classique 0,7133). Test de Welch pré-enregistré : `p=0,0184`,
+    **significatif**. Le multi-seed inverse donc la lecture du run
+    unique : à ce budget précis (bootstrap léger + 3+3 epochs, 1200
+    exemples SST-2), **le pipeline hermitien sous-performe le classique
+    de façon reproductible (~1,2 pt)** — cf. `docs/DevPlan.md` pour le
+    détail et les réserves (portée limitée à ce budget/cette tâche,
+    hypothèse d'efficacité d'échantillon non testée).
+  **Reste à faire avant citation Strate 1** : vérifier si l'écart
+  persiste à budget d'entraînement plus long (hypothèse : effet
+  d'efficacité d'échantillon, le canal imaginaire a besoin de plus de
+  pas pour être exploité) ; étendre à d'autres tâches ; réduire encore
+  l'incertitude (6 vs 3 échantillons reste modeste). Scripts existants :
+  `scripts/train_full_model_sst2.py` (hermitien), `scripts/train_full_model_sst2_baseline.py`
+  (classique), `scripts/run_multiseed_sst2.py` (orchestration multi-seed/multi-tête).
 
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`

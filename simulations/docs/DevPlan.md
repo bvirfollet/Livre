@@ -2683,4 +2683,53 @@ statistique forte au niveau d'une citation `Simulations_API.md`.
 **Résultat** : cf. sous-section suivante, rempli après exécution —
 jamais ajusté a posteriori.
 
+#### Résultat du protocole confirmatoire multi-seed (2026-09-25)
+
+**`scripts/run_multiseed_sst2.py`, résultat archivé dans
+`docs/results/multiseed_sst2_2026-09-25.json`** :
+
+| | n | moyenne | écart-type | min | max |
+|---|---|---|---|---|---|
+| Hermitien | 6 | 0,7062 | 0,0034 | 0,7018 | 0,7110 |
+| Classique | 3 | 0,7179 | 0,0041 | 0,7133 | 0,7213 |
+
+**Test de Welch (pré-enregistré, `p<0,05` bilatéral) : `t=-4,211`,
+`p=0,0184` — significatif.** Séparation nette et sans recouvrement :
+la valeur hermitienne la plus haute (`0,7110`) reste sous la valeur
+classique la plus basse (`0,7133`) — pas un artefact de bruit isolé
+sur un seul run, un écart cohérent sur les 2 squelettes × 3 têtes.
+
+**Résultat contraire à la lecture retenue sur le run unique
+précédent.** Le run unique (seed=1337, tête découplée) avait conclu à
+une quasi-égalité (0,7110 vs 0,7213, -1,03 pt, jugé alors non
+interprétable sur un seul run) — le multi-seed confirme que cet écart
+n'était pas du bruit : **à ce budget (bootstrap léger + 3+3 epochs sur
+1200 exemples), le pipeline hermitien distillé sous-performe le
+`bert-tiny` classique de façon reproductible, d'environ 1,2 point
+d'accuracy.**
+
+**Ce que ce résultat établit, précisément, et ce qu'il n'établit pas** :
+il établit un écart reproductible *à ce budget précis* et *sur cette
+tâche précise* (SST-2, 1200 exemples, 3+3 epochs) — pas une infériorité
+architecturale générale. Hypothèse non testée, la plus probable :
+le canal imaginaire (interprétation) ajoute des degrés de liberté que
+le réseau doit apprendre à exploiter, sans bénéfice net dans une fenêtre
+d'entraînement aussi courte — un effet d'efficacité d'échantillon
+(sample efficiency), pas nécessairement un plafond de capacité. Reste à
+vérifier : le même protocole avec un budget d'entraînement plus long,
+ou sur une tâche où la partie imaginaire aurait davantage l'occasion
+d'être exploitée par le fine-tuning.
+
+**Décision (Producteur, conforme au critère fixé avant le run)** :
+condition statistique du protocole remplie (`p<0,05` pré-enregistré),
+mais **portée reconnue à l'avance comme limitée** (6 vs 3 échantillons,
+une seule tâche) — pas encore une base suffisante pour une citation
+Strate 1 dans `Simulations_API.md` affirmant une sous-performance
+générale de l'architecture hermitienne. Ce qui peut être dit
+honnêtement à ce stade : **sur ce budget et cette tâche précis,
+l'écart est réel et mesuré, pas un artefact** — la question de sa
+généralité (autres tâches, budgets plus longs) reste ouverte.
+
+## Historique des phases complétées
+
 <!-- Déplacer ici les phases terminées avec date de complétion -->
