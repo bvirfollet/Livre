@@ -2255,6 +2255,185 @@ complexe). Le cas du mot est reconnu comme une question ouverte, moins
 directe (l'indice d'un mot n'est pas un axe temporel, l'analogie de
 Hilbert ne se transpose pas aussi clairement) — non traité ici.
 
+### Recherche — Premier entraînement par gradient : couche unique, couplages explicites, distillation+fine-tuning complet (2026-09-25)
+
+**Contexte** : suite directe de la section précédente (« matériel exploitable
+et clarification mode 1/mode 2 »). Objectif de cette passe : passer de la
+préparation (matériel, clarification des modes) à un premier entraînement
+par gradient réel, en couche unique d'abord, puis à l'échelle du modèle
+complet.
+
+**Position embeddings** : `sinusoidal_position_imag_init` implémentée
+(`src/hermitian/embeddings.py`) — remplace le bruit gaussien non structuré
+par `sin(pos·ωₖ)` (schéma de fréquences de Vaswani et al. 2017), appliqué
+à `position_embeddings_imag`. Sans effet sur les tests de portage existants
+(toujours écrasée par `project_bert_embeddings`). 61/61 tests verts.
+
+#### Couche unique — distillation (mode 1), maître `bert-tiny`
+
+Élève : `HermitianBertLayer` seule, portage-initialisée (`imag_std=1e-2`),
+entrée = embeddings gelés du maître (`x_imag=0`). Perte : `L_état` (MSE
+sortie réelle vs maître) + `L_attention` (KL des poids d'attention par
+tête, calculée via `hopfield_step`) + `L_Hopfield` (terme à part, cf.
+ci-dessous). AdamW, `CosineAnnealingLR` (nécessaire — un LR constant
+produit un régime « respirant », cycles de descente/remontée une fois le
+minimum atteint, cf. `docs/results/single_layer_distillation_curves_2026-09-25_gamma0.png`
+avant/après correctif).
+
+**`L_Hopfield` — deux formulations testées, une abandonnée** :
+1. Énergie brute (`hopfield_energy`, Ramsauer et al. 2020) : **diverge**
+   — `L_état`/`L_attention` augmentent, et `‖V-K‖` **augmente** au lieu de
+   diminuer. Diagnostic : cette énergie est un certificat de Lyapunov
+   valable *une fois* `V=K` acquis, sans aucun couplage explicite qui
+   pousse *vers* `V=K` — rien n'empêche le gradient de la faire décroître
+   par une autre voie (gonfler l'amplitude de `V`/`K`), sans rapprocher
+   les deux. Abandonnée comme terme de perte (gardée en diagnostic
+   seulement).
+2. Couplage explicite `‖V-K‖²_F + ‖W₂-W₁ᵀ‖²_F` (réel+imag) : fonctionne
+   comme attendu — `‖V-K‖` et `‖W₂-W₁ᵀ‖` décroissent tous deux de façon
+   monotone et substantielle (`-21,6%`/`-40%` sur un second seed/jeu de
+   phrases indépendant), à un coût de fidélité de tâche mesurable mais
+   resté petit en absolu (`L_état` plafonne ~1000× plus haut qu'en
+   `γ=0`, en valeur absolue toujours `<10⁻³`). **Point de méthode
+   important** : coupler seulement `‖V-K‖²` (sans le FFN) **inverse** la
+   tendance organique de `‖W₂-W₁ᵀ‖` (qui converge tout seul, faiblement,
+   sous la seule fidélité de tâche) — coupler les deux termes ensemble
+   corrige ce défaut. Comparaison directe γ=0 vs γ=1e-4, même seed,
+   confirmée sur deux jeux de données indépendants
+   (`scripts/compare_gamma_runs.py`,
+   `docs/results/compare_gamma_runs_2026-09-25.png`).
+
+**Recadrage décisif (Bertrand, 2026-09-25)** : ces couplages explicites
+répondent à la question historique Krotov (peut-on imposer `V=K`/
+`W₂=W₁ᵀ` par apprentissage plutôt que par tying strict) — **mais c'est un
+résultat « à côté »**, pas l'objectif du projet. L'objectif réel :
+vérifier que la **distillation** (bootstrap rapide par mimétisme d'un
+petit maître) permet ensuite un **apprentissage fin réel** sur une
+tâche, sans que le résultat final reste plafonné par les limites du
+petit maître. Les couplages `V=K`/`W₂=W₁ᵀ` ne sont donc **pas** repris
+dans le protocole ci-dessous (`γ=0`, fidélité de tâche seule pour le
+bootstrap) — notés comme deux leviers disponibles si besoin futur, pas
+comme un ingrédient de la question actuelle.
+
+#### Modèle complet — distillation puis fine-tuning sur SST-2 (2026-09-25)
+
+**Portée** : passage obligé au modèle complet (embeddings + 2 couches,
+config `bert-tiny`) — une couche isolée ne peut pas être évaluée sur une
+vraie tâche. Tâche retenue : SST-2 (sentiment binaire,
+`stanfordnlp/sst2` via `datasets==5.0.1`, dépendance figée dans
+`requirements.txt` avec `matplotlib==3.11.2`).
+
+**Protocole en 3 phases** (`scripts/train_full_model_sst2.py`) :
+1. **Bootstrap/distillation** (mode 1, mimétisme) : portage +
+   réentraînement léger (`L_état`+`L_attention`, pas de couplage
+   `V=K`/`W₂=W₁ᵀ`) sur 150 phrases SST-2 non étiquetées, 20 epochs.
+2. **Sonde gelée** (« avant apprentissage fin ») : squelette distillé
+   figé (`requires_grad_(False)`), seule une tête de classification
+   fraîche (pooler dense+tanh + linéaire, opérant uniquement sur la
+   partie réelle du token `[CLS]` — cohérent avec la lecture
+   Re=faits/Im=interprétation déjà actée) est entraînée, 3 epochs.
+3. **Fine-tuning complet** (« après apprentissage fin ») : squelette
+   dégelé, entraînement conjoint (embeddings+2 couches+tête), 3 epochs,
+   LR réduit (`1e-5` contre `1e-3` pour la sonde).
+
+`SEED=1337`, 1200 premiers exemples de `sst2['train']` (entraînement),
+totalité de `sst2['validation']` (872 exemples, évaluation).
+
+**Résultat (un seul run, exploratoire)** :
+
+| Phase | Accuracy validation |
+|---|---|
+| Sonde gelée | 0,6388 |
+| Fine-tuning complet | 0,7317 |
+
+Gain net de +9,3 points entre sonde et fine-tuning — le squelette
+distillé n'est pas figé sur une performance plafond, un ajustement fin
+réel apporte un gain substantiel. Coût CPU mesuré pour cette échelle :
+~8 minutes.
+
+**Réserve, avant toute conclusion** : ce résultat, seul, ne dit rien sur
+ce qui revient à l'architecture hermitienne spécifiquement — un `bert-tiny`
+classique fine-tuné sur exactement le même budget (mêmes 1200/872
+exemples, même découpage sonde/fine-tuning, mêmes epochs/LR) donnerait
+probablement un gain sonde→fine-tuning du même ordre, par la seule vertu
+du fine-tuning générique. Sans cette référence, le tableau ci-dessus ne
+permet de conclure ni à un avantage ni à un désavantage de l'hermitien —
+seulement que le pipeline distillation→fine-tuning fonctionne comme
+mécanique.
+
+#### Protocole de comparaison — hermitien vs `bert-tiny` classique, budget identique (pré-enregistré, 2026-09-25)
+
+**Écrit avant de lancer la référence classique**, conformément à la
+discipline de falsifiabilité du projet.
+
+**Question** : à budget d'entraînement strictement identique (mêmes
+données, mêmes epochs, même architecture de tête, même schéma de
+LR/phases sonde→fine-tuning), le pipeline hermitien distillé
+égale-t-il, dépasse-t-il, ou reste-t-il en retrait du `bert-tiny`
+classique directement fine-tuné (sans étape de distillation — inutile
+pour un modèle déjà réel) ?
+
+**Référence classique** (`scripts/train_full_model_sst2_baseline.py`) :
+`bert-tiny` (`BertModel`, non modifié) + la **même** tête de
+classification (pooler dense+tanh + linéaire), sur le token `[CLS]` de
+la sortie réelle du dernier hidden state. **Aucune phase de
+distillation** — le maître classique n'a pas besoin d'être « traduit »
+vers lui-même. Même `SEED=1337`, mêmes 1200/872 exemples (même indices
+de `sst2['train']`/`sst2['validation']`), même découpage sonde
+(3 epochs, `lr=1e-3`, squelette gelé) → fine-tuning complet (3 epochs,
+`lr=1e-5`, squelette dégelé).
+
+**Métrique** : accuracy sur `sst2['validation']` (872 exemples), pour
+les deux phases (sonde, fine-tuning), pour les deux architectures — un
+tableau 2×2.
+
+**Lecture prévue, sans présupposer le résultat** :
+- Si le gain sonde→fine-tuning est du même ordre pour les deux
+  architectures (~9 points), le résultat hermitien ci-dessus est un
+  comportement générique du fine-tuning à ce budget, pas une propriété
+  spécifique à l'architecture — conclusion honnête à tirer telle
+  quelle, pas à minimiser.
+- Si l'accuracy finale hermitienne est proche (à quelques points) de la
+  référence classique, ça soutient une affirmation modeste mais réelle :
+  l'extension hermitienne ne dégrade pas la capacité d'apprentissage à
+  budget égal — un préalable nécessaire avant toute affirmation plus
+  ambitieuse.
+- Un écart net dans un sens ou l'autre serait notable et demanderait un
+  examen supplémentaire avant toute conclusion (biais du pipeline de
+  distillation, différence de capacité effective, etc.) — pas une
+  affirmation à formuler sur un seul run.
+
+**Statut méthodologique explicite** : un seul run par architecture
+(une seed) — **exploratoire, pas confirmatoire**. Une conclusion citable
+dans `Simulations_API.md` demanderait plusieurs seeds (variabilité de
+l'initialisation de tête et de l'optimiseur), un seuil de significativité
+fixé à l'avance, et probablement plusieurs tâches — non fait à ce
+stade, à discuter avec Bertrand si ce résultat s'avère intéressant.
+
+#### Résultat de la comparaison (2026-09-25)
+
+**`scripts/train_full_model_sst2_baseline.py`**, même seed/budget/données
+que le run hermitien ci-dessus :
+
+| Phase | Hermitien | `bert-tiny` classique |
+|---|---|---|
+| Sonde gelée | 0,6388 | 0,6445 |
+| Fine-tuning complet | 0,7317 | 0,7144 |
+| Gain sonde→fine-tuning | +9,3 pts | +7,0 pts |
+
+**Lecture, selon la grille fixée avant le run** : les deux architectures
+sont très proches sur les deux phases — correspond au deuxième cas de
+lecture prévu (« accuracy finale hermitienne proche de la référence
+classique »). **Conclusion soutenue, modeste mais réelle** : à ce budget,
+l'extension hermitienne ne dégrade pas la capacité d'apprentissage par
+rapport au `bert-tiny` classique. Un léger avantage hermitien apparaît
+sur l'accuracy finale (+1,7 pt) et sur le gain de fine-tuning (+2,3 pts)
+— **non interprété comme un résultat** en l'état : un seul run par
+architecture ne permet pas de distinguer un effet réel d'un artefact du
+seed unique (variabilité de l'initialisation de tête, ordre
+d'entraînement). Piste à vérifier par un protocole multi-seed avant
+toute affirmation dans ce sens.
+
 ## Historique des phases complétées
 
 <!-- Déplacer ici les phases terminées avec date de complétion -->

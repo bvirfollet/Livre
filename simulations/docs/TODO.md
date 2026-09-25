@@ -14,6 +14,19 @@
 
 ## Priorité normale
 
+- [ ] **Protocole confirmatoire multi-seed — hermitien vs `bert-tiny`
+  classique sur SST-2** (posé par Bertrand, 2026-09-25, cf.
+  `docs/DevPlan.md`, section « Premier entraînement par gradient »).
+  Premier run (une seed, `SEED=1337`, 1200/872 exemples) : les deux
+  architectures très proches (sonde 0,6388 vs 0,6445 ; fine-tuning 0,7317
+  vs 0,7144) — pas de dégradation hermitienne détectée, léger avantage
+  hermitien non interprétable sur un seul run. Reste à faire avant toute
+  citation : plusieurs seeds (variabilité tête/optimiseur), seuil de
+  significativité fixé à l'avance, éventuellement plusieurs tâches.
+  Scripts existants : `scripts/train_full_model_sst2.py` (hermitien,
+  bootstrap+sonde+fine-tuning), `scripts/train_full_model_sst2_baseline.py`
+  (référence classique, même protocole).
+
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
   et `contributions/claude/Revue_Claude_Analogie_Fig_Chaldni`) : hypothèse
