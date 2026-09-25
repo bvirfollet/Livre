@@ -2501,6 +2501,119 @@ résultat » n'est pas confirmée. Renforce, une fois de plus, la nécessité
 du protocole multi-seed déjà noté dans `docs/TODO.md` avant toute
 affirmation dans un sens ou dans l'autre.
 
+#### Théorie d'abord : pourquoi l'approximation PCA était trop grossière, et un vrai plongement laplacien (2026-09-25)
+
+**Question de Bertrand** : la baisse observée n'est pas intuitive — il
+supposait les angles des mots à peu près équi-répartis. Vérification
+empirique directe (pas de spéculation) sur `bert-tiny` :
+
+- **PC1 n'explique que 7,3% de la variance totale** — un axe minoritaire.
+- **Distribution des projections fortement non gaussienne** :
+  asymétrie ≈ -2,55, aplatissement ≈ 9,45 (contre 3 pour une
+  gaussienne) — deux populations distinctes, pas une cloche.
+- **Ce que sépare réellement PC1**, en regardant les mots aux
+  projections extrêmes : côté négatif, des tokens `[unusedNNN]` et des
+  caractères isolés de scripts rares (CJK, etc.) — pas du vocabulaire
+  sémantique ; côté positif, des mots anglais fréquents mais sans lien
+  sémantique entre eux (« place », « no », « name », « order »...).
+
+**Conclusion théorique** : le premier axe principal ne capture pas une
+proximité sémantique (synonymes, champs lexicaux) — il sépare
+grossièrement « vocabulaire anglais utilisé » de « tokens
+réservés/scripts rares », une distinction déjà triviale dans le réel
+(ces deux groupes sont déjà loin l'un de l'autre dans l'espace
+d'origine). Pour les mots ordinaires (l'immense majorité), PC1 les
+différencie de façon à peu près arbitraire par rapport à leur sens
+réel — deux synonymes n'ont aucune raison de partager une valeur de PC1
+proche, leur proximité réelle vivant très probablement dans d'autres
+directions du sous-espace à 128 dimensions. L'hypothèse d'angles
+« équi-répartis » de Bertrand était donc doublement fausse : ni
+équi-répartis (distribution à deux populations), ni porteurs du bon
+signal sémantique.
+
+**Décision : implémenter le vrai calcul (graphe de k plus proches
+voisins + Laplacien normalisé), pas rester sur l'approximation.**
+
+**Spike de faisabilité (obligatoire ici — comportement numérique non
+documenté, cf. `CLAUDE.md`)** : k-NN par similarité cosinus sur les
+30522 tokens de `bert-tiny` (k=15) : **1,8s** (par blocs de 2000 lignes,
+pas de matrice dense complète en mémoire). Diagonalisation directe du
+Laplacien creux (`scipy.sparse.linalg.eigsh(L, sigma=0, which='LM')`,
+inversion de décalage pour les plus petites valeurs propres) :
+**n'a pas convergé en plus de 25 minutes** — processus tué manuellement.
+Cause : la factorisation nécessaire à l'inversion de décalage est trop
+coûteuse sur ce graphe creux. **Correctif standard (théorie spectrale
+des graphes)** : calculer les plus **grandes** valeurs propres de la
+matrice d'adjacence normalisée `M=D^-1/2 A D^-1/2=I-L` à la place — mêmes
+vecteurs propres, valeurs propres complémentaires à 1, mais ARPACK
+converge sans factorisation (`which='LM'` direct) : **0,3s**. Détail
+complet dans `graph_laplacian_phase_word_init` (`src/hermitian/embeddings.py`).
+
+**Implémentation** : `graph_laplacian_phase_word_init` — k-NN cosinus
+(k=15, tokens `[unusedNNN]` exclus du graphe via `reserved_token_mask`
+et laissés à `θ=0`), vecteur de Fiedler du Laplacien normalisé, même
+formule de redistribution de phase que l'approximation PCA
+(`θ_max·tanh(...)`, `θ_max=π/10`). `project_bert_embeddings` utilise ce
+plongement par défaut (`use_graph_laplacian=True`), l'approximation PCA
+reste disponible (`use_graph_laplacian=False`) pour comparaison. Tests
+ajoutés (`tests/test_hermitian_embeddings.py`) : conservation de norme,
+tokens réservés à `θ=0` exact, mots de clusters différents séparés en
+phase plus que des mots du même cluster — 67/67 verts.
+
+**Résultat, avec un bug de comparaison trouvé et corrigé au passage** :
+PCA et graphe laplacien donnent des embeddings de mots **réellement
+différents** (vérifié : écart imaginaire moyen du même ordre que la
+magnitude elle-même, pas un artefact), mais un **résultat final
+identique au bit près** sur SST-2 (sonde 0,6342, fine-tuning 0,7122
+dans les deux cas). Creusé : ce n'est pas une coïncidence anodine — la
+tête de classification ne lit que la partie réelle du `[CLS]`, et
+`θ_max=π/10` laisse le réel quasi intact (`cos(θ)≥0,95`) dans les deux
+schémas ; la comparaison PCA/graphe n'est pas biaisée (scipy/numpy ne
+consomment pas le générateur aléatoire de PyTorch), donc ce résultat est
+un vrai constat : à cette échelle de perturbation, le choix du schéma de
+phase ne change rien de détectable pour cette tâche.
+
+**Mais en creusant *pourquoi* c'était identique, un vrai biais
+méthodologique trouvé dans la comparaison bruit/structuré précédente**
+(celle qui avait motivé cette section) : les deux chemins de
+`project_bert_embeddings` (bruit : appelle `.normal_()` sur les tables
+imaginaires ; structuré : ne l'appelle pas) consomment un nombre
+différent de tirages du générateur aléatoire **global** de PyTorch avant
+la création de la tête de classification (`ClassificationHead`, créée
+après les embeddings) — ce qui lui donne une **initialisation aléatoire
+différente selon le chemin**, indépendamment du contenu réel des
+embeddings. Démonstration directe (même seed, un seul `.normal_()`
+d'écart) : le tirage suivant passe de `0,341` à `0,085` — un artefact,
+pas un signal. **La comparaison bruit/structuré précédente (0,6388/0,7317
+vs 0,6342/0,7122) était donc confondue**, pas une mesure propre de
+l'effet des embeddings.
+
+**Correctif** : graine dédiée (`HEAD_SEED=777`) fixée juste avant la
+création de la tête, dans les deux scripts (`train_full_model_sst2.py`,
+`train_full_model_sst2_baseline.py`) — découple son initialisation de
+tout ce qui précède. Argument `--structured-embeddings` ajouté à
+`train_full_model_sst2.py` pour basculer proprement entre les deux
+chemins sans éditer le fichier.
+
+**Résultat propre, tête découplée (même seed=1337, mêmes 1200/872
+exemples)** :
+
+| Phase | Bruit | Structuré (graphe laplacien) |
+|---|---|---|
+| Sonde gelée | 0,6514 | 0,6468 |
+| Fine-tuning complet | 0,7282 | 0,7110 |
+
+Le structuré reste légèrement en-dessous (-0,5 pt sonde, -1,7 pt
+fine-tuning) — même direction que la comparaison confondue précédente,
+mais cette fois sur une base méthodologique propre. **Toujours pas une
+conclusion** (un seul run, écarts non distinguables du bruit d'un seed
+unique sans répétition) — mais au moins la comparaison elle-même n'est
+plus biaisée. **Point important pour la suite** : la comparaison
+hermitien/classique (section précédente) souffre probablement du même
+biais (les deux scripts construisent des séquences d'objets différentes
+avant la tête) — `HEAD_SEED` est maintenant fixé dans les deux scripts,
+mais le run de comparaison n'a pas encore été refait avec ce correctif.
+
 ## Historique des phases complétées
 
 <!-- Déplacer ici les phases terminées avec date de complétion -->
