@@ -21,6 +21,7 @@ from datasets import load_dataset
 from transformers import BertModel, BertTokenizer
 
 SEED = 1337
+HEAD_SEED = 777  # même graine que train_full_model_sst2.py — découple l'init de la tête (cf. docs/DevPlan.md)
 D_MODEL = 128
 
 N_TRAIN_EXAMPLES = 1200
@@ -114,6 +115,7 @@ def main() -> None:
     ]
     print(f"{len(train_examples)} exemples d'entraînement, {len(val_examples)} de validation\n")
 
+    torch.manual_seed(HEAD_SEED)
     head = ClassificationHead(D_MODEL)
 
     print("--- Phase 2 : sonde gelée (avant apprentissage fin) ---")

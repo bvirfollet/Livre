@@ -30,12 +30,19 @@ script initialisait en réalité la partie imaginaire des embeddings
 position/mot par du bruit gaussien non structuré — la construction
 sinusoïdale de la position (`sinusoidal_position_imag_init`) était bien
 codée mais silencieusement écrasée par `project_bert_embeddings`.
-Activé ici via `structured_position_init=True`/`structured_word_init=True`
-(cf. `src/weights/projector.py`) : position en `sin(pos·ωₖ)` réellement
-active, mots en phase par PCA (`laplacian_phase_word_init`, approximation
-légère d'un plongement laplacien du graphe de similarité sémantique —
-proximité sémantique -> proximité de phase, au lieu d'un bruit
-indépendant qui détruirait cette proximité).
+Activé via `structured_position_init=True`/`structured_word_init=True`
+(cf. `src/weights/projector.py`).
+
+**Troisième passage (2026-09-25)** : l'approximation PCA des mots
+(`laplacian_phase_word_init`) diagnostiquée trop grossière — son premier
+axe principal (7,3% de variance seulement) séparait surtout
+« vocabulaire utilisé » de « tokens `[unusedNNN]`/scripts rares », pas
+une vraie proximité sémantique. Remplacée par le vrai plongement
+laplacien (`graph_laplacian_phase_word_init`, k plus proches voisins par
+similarité cosinus + valeur propre de Fiedler du Laplacien normalisé du
+graphe, tokens `[unusedNNN]` explicitement exclus via
+`word_reserved_mask`) — `use_graph_laplacian=True` par défaut dans
+`project_bert_embeddings`.
 
 Statut : exploratoire, pas un protocole confirmatoire.
 """
@@ -59,6 +66,7 @@ from src.hopfield.equivalence import hopfield_step
 from src.weights.projector import project_bert_embeddings, project_bert_model
 
 SEED = 1337
+HEAD_SEED = 777  # graine dédiée, indépendante du chemin d'init des embeddings (cf. docs/DevPlan.md)
 IMAG_STD = 1e-2
 D_MODEL, NUM_HEADS, D_FF, NUM_LAYERS = 128, 2, 512, 2
 NORM_EPS = 1e-12
@@ -214,6 +222,8 @@ def train_full_finetune(embeddings, model, head, examples, epochs, lr):
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-bootstrap", action="store_true")
+    parser.add_argument("--structured-embeddings", action="store_true",
+                         help="active structured_position_init/structured_word_init (défaut: bruit imag_std)")
     args = parser.parse_args()
 
     torch.manual_seed(SEED)
@@ -236,9 +246,13 @@ def main() -> None:
     model = HermitianBertModel(
         D_MODEL, NUM_HEADS, NUM_LAYERS, D_FF, norm_cls=HermitianLayerNorm, norm_eps=NORM_EPS
     )
+    all_tokens = tokenizer.convert_ids_to_tokens(list(range(config.vocab_size)))
+    word_reserved_mask = torch.tensor(["unused" in t for t in all_tokens])
     project_bert_embeddings(
         embeddings, teacher.embeddings, imag_std=IMAG_STD,
-        structured_position_init=True, structured_word_init=True,
+        structured_position_init=args.structured_embeddings,
+        structured_word_init=args.structured_embeddings,
+        word_reserved_mask=word_reserved_mask,
     )
     project_bert_model(model, teacher, imag_std=IMAG_STD)
 
@@ -262,6 +276,7 @@ def main() -> None:
     ]
     print(f"{len(train_examples)} exemples d'entraînement, {len(val_examples)} de validation\n")
 
+    torch.manual_seed(HEAD_SEED)  # découple l'init de la tête de tout ce qui précède (cf. docs/DevPlan.md)
     head = ClassificationHead(D_MODEL)
 
     print("--- Phase 2 : sonde gelée (avant apprentissage fin) ---")
