@@ -2644,6 +2644,43 @@ seul run — un protocole multi-seed (toujours en attente, cf.
 `docs/TODO.md`) reste nécessaire avant toute citation dans
 `Simulations_API.md`.
 
-## Historique des phases complétées
+#### Protocole confirmatoire multi-seed — pré-enregistré (2026-09-25)
+
+**Écrit avant tout calcul de significativité**, conformément à
+`CLAUDE.md`. Détail complet dans l'en-tête de
+`scripts/run_multiseed_sst2.py` (reproduit ici en résumé).
+
+**Question** : à budget identique, l'accuracy finale du pipeline
+hermitien distillé diffère-t-elle de celle du `bert-tiny` classique,
+au-delà de la variabilité d'initialisation ?
+
+**Stratégie « multi-tête »** : pour chaque graine de squelette
+hermitien (bootstrap coûteux), plusieurs têtes de classification
+indépendantes sont sondées puis finement ajustées séparément — le
+squelette est réinitialisé à son état **post-bootstrap exact** (via
+`state_dict` sauvegardé juste après le bootstrap) avant chaque tête,
+jamais laissé dans l'état post-fine-tuning d'une tête précédente.
+Vérifié par un test de bon fonctionnement à petite échelle avant le run
+complet (2 têtes sur un même squelette donnent des accuracies
+différentes, cohérent avec une réinitialisation effective). Le
+classique n'a pas de variabilité de squelette (`bert-tiny` déterministe,
+aucun bruit) — un seul squelette, seule la variabilité de tête
+s'applique, avec le même jeu de graines de tête.
+
+**Échantillon** : `BACKBONE_SEEDS=[1337, 2024]` (hermitien, 2
+bootstraps), `HEAD_SEEDS=[777, 778, 779]` (les deux architectures, 3
+têtes par squelette) — 6 runs hermitiens, 3 runs classiques.
+Embeddings hermitiennes : `structured_position_init=True`,
+`structured_word_init=True` (plongement laplacien réel).
+
+**Critère de décision, fixé avant tout calcul** : test de Welch
+(`scipy.stats.ttest_ind`, `equal_var=False`) sur l'accuracy de
+fine-tuning complet, seuil `p<0,05` bilatéral — pas de direction
+présupposée. **Portée reconnue à l'avance** : 6 vs 3 échantillons donne
+une première estimation de variance inter-run, pas une preuve
+statistique forte au niveau d'une citation `Simulations_API.md`.
+
+**Résultat** : cf. sous-section suivante, rempli après exécution —
+jamais ajusté a posteriori.
 
 <!-- Déplacer ici les phases terminées avec date de complétion -->
