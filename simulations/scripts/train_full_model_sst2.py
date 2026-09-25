@@ -224,6 +224,8 @@ def main() -> None:
     parser.add_argument("--skip-bootstrap", action="store_true")
     parser.add_argument("--structured-embeddings", action="store_true",
                          help="active structured_position_init/structured_word_init (défaut: bruit imag_std)")
+    parser.add_argument("--save-checkpoint", type=str, default=None,
+                         help="chemin où sauvegarder le squelette+tête entraînés (torch.save)")
     args = parser.parse_args()
 
     torch.manual_seed(SEED)
@@ -290,6 +292,13 @@ def main() -> None:
     print(f"Accuracy validation (fine-tuning complet) : {acc_after:.4f}\n")
 
     print(f"Résumé : sonde gelée={acc_before:.4f}  ->  fine-tuning complet={acc_after:.4f}")
+
+    if args.save_checkpoint:
+        torch.save(
+            {"embeddings": embeddings.state_dict(), "model": model.state_dict(), "head": head.state_dict()},
+            args.save_checkpoint,
+        )
+        print(f"Squelette entraîné sauvegardé : {args.save_checkpoint}")
 
 
 if __name__ == "__main__":
