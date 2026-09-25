@@ -26,6 +26,24 @@ triviale car `[W_att,W_ffn]≠0` (déjà vérifié le 2026-09-22,
 `‖[W_att,W_ffn]‖=104,5`), donc l'entropie y évolue réellement sous la
 dynamique complète `W_total`.
 
+**Troisième canal (2026-09-25, proposition de Bertrand)** : le régime
+`Y` seul est déterministe — une trajectoire fixée par l'état initial et
+le spectre de l'opérateur, qui ne peut jamais explorer tout l'espace
+des possibles (cohérent avec le plateau `N_eff≈5,5-6/8`, jamais 8,
+observé dans l'exploration à N=8 bassins). Bertrand propose une
+« énergie du vide » — un canal stochastique qui n'effondre rien
+(contrairement à `K_ana`) mais empêche la trajectoire d'être piégée sur
+sa géodésique déterministe. **Implémentation retenue, Strate 1
+testable** : un bruit de phase aléatoire **par mode**, appliqué à
+chaque pas (`z ↦ z·e^{-iθ}`, `θ_k~N(0,σ²)` i.i.d. par coordonnée,
+tiré frais à chaque pas) — strictement unitaire (aucune perte de norme,
+contrairement à un collapse), bon marché (`O(embed_dim)` par pas, pas
+de matrice supplémentaire). L'interprétation de ce canal comme
+« énergie du vide »/point de jonction avec un principe cosmologique
+plus large reste une lecture Strate 2/3, propre à Bertrand — non
+affirmée ni testée ici, seul l'effet opérationnel (l'entropie
+dépasse-t-elle le plafond du régime déterministe ?) est mesuré.
+
 Statut : exploratoire, pas un protocole confirmatoire.
 """
 
@@ -51,6 +69,7 @@ SENTENCE = "the movie was surprisingly touching and beautifully written."
 DT_TOTAL = 20.0
 N_SUBSTEPS = 400
 K_ANA_GRID = [0.0, 0.5, 2.0, 10.0]
+VACUUM_SIGMA_GRID = [0.0, 0.02, 0.1, 0.3]
 M_TRAJECTORIES = 100
 SEED = 3141
 
@@ -114,6 +133,22 @@ def run_with_collapse(u_small, z0, eigvecs_att, k_ana, dt_small, generator):
     return trace[-1]
 
 
+def run_with_vacuum_noise(u_small, z0, eigvecs_att, sigma, embed_dim, dt_small, generator):
+    """Bruit de phase aléatoire par mode, unitaire (aucune perte de
+    norme), pas de collapse — cf. discussion du 2026-09-25 en tête de
+    fichier. `sigma` en radians, tiré frais par coordonnée à chaque pas."""
+    z = z0.clone()
+    trace = []
+    with torch.no_grad():
+        for _ in range(N_SUBSTEPS):
+            z = u_small @ z
+            if sigma > 0:
+                theta = sigma * torch.randn(embed_dim, generator=generator)
+                z = z * torch.exp(-1j * theta).to(torch.complex64)
+            trace.append(participation_entropy(z, eigvecs_att))
+    return trace[-1]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=str, required=True)
@@ -172,6 +207,19 @@ def main() -> None:
         mean_s = sum(finals) / len(finals)
         std_s = (sum((f - mean_s) ** 2 for f in finals) / len(finals)) ** 0.5
         print(f"{k_ana:>8.1f}  {mean_s:>12.4f}  {std_s:>12.4f}")
+
+    print(f"\n--- Canal « vide » (bruit de phase unitaire, sans collapse, "
+          f"{M_TRAJECTORIES} trajectoires par valeur) ---")
+    print(f"Repère : plateau déterministe (sigma=0, ci-dessus) = "
+          f"{sum(plateau)/len(plateau):.4f}  (max théorique={s_max:.4f})")
+    generator_vac = torch.Generator().manual_seed(SEED + 1)
+    print(f"{'sigma':>8}  {'<S finale>':>12}  {'écart-type':>12}")
+    for sigma in VACUUM_SIGMA_GRID:
+        finals = [run_with_vacuum_noise(u_small, z0, eigvecs_att, sigma, embed_dim, dt_small, generator_vac)
+                   for _ in range(M_TRAJECTORIES if sigma > 0 else 1)]
+        mean_s = sum(finals) / len(finals)
+        std_s = (sum((f - mean_s) ** 2 for f in finals) / len(finals)) ** 0.5
+        print(f"{sigma:>8.2f}  {mean_s:>12.4f}  {std_s:>12.4f}")
 
 
 if __name__ == "__main__":
