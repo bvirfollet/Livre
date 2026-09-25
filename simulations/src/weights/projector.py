@@ -24,7 +24,7 @@ import torch
 
 from src.hermitian.attention import HermitianSelfAttention
 from src.hermitian.complex_linear import ComplexLinear
-from src.hermitian.embeddings import HermitianEmbeddings
+from src.hermitian.embeddings import HermitianEmbeddings, laplacian_phase_word_init
 from src.hermitian.ffn import HermitianFFN
 from src.hermitian.layer import HermitianBertLayer, HermitianBertModel
 from src.hermitian.norm import HermitianLayerNorm
@@ -132,26 +132,63 @@ def project_bert_model(
 
 
 def project_bert_embeddings(
-    hermitian_embeddings: HermitianEmbeddings, hf_embeddings, imag_std: float = 0.0
+    hermitian_embeddings: HermitianEmbeddings,
+    hf_embeddings,
+    imag_std: float = 0.0,
+    structured_position_init: bool = False,
+    structured_word_init: bool = False,
 ) -> None:
     """Copie les trois tables d'embeddings (word/position/token_type) et la
     `LayerNorm` d'un `BertEmbeddings` HuggingFace dans un `HermitianEmbeddings`.
 
     `hermitian_embeddings.norm` doit être une `HermitianLayerNorm` pour un
     portage exact (cf. `project_bert_layer_norm`).
+
+    `structured_position_init`/`structured_word_init` (par défaut `False`,
+    cf. correctif du 2026-09-25 en tête de `src/hermitian/embeddings.py`) :
+    préservent respectivement la construction sinusoïdale de la position
+    (`sinusoidal_position_imag_init`, posée à la construction de
+    `HermitianEmbeddings`) et appliquent la construction de phase par
+    PCA aux mots (`laplacian_phase_word_init`), au lieu d'écraser les
+    parties imaginaires avec du bruit `imag_std`. Désactivées par défaut
+    pour ne rien changer aux tests de portage exact existants (I-01,
+    `Im=0` doit reproduire BERT classique).
     """
-    _project_embedding_table(
-        hermitian_embeddings.word_embeddings_real,
-        hermitian_embeddings.word_embeddings_imag,
-        hf_embeddings.word_embeddings,
-        imag_std,
-    )
-    _project_embedding_table(
-        hermitian_embeddings.position_embeddings_real,
-        hermitian_embeddings.position_embeddings_imag,
-        hf_embeddings.position_embeddings,
-        imag_std,
-    )
+    if structured_word_init:
+        with torch.no_grad():
+            hermitian_embeddings.word_embeddings_real.weight.copy_(hf_embeddings.word_embeddings.weight)
+        laplacian_phase_word_init(
+            hermitian_embeddings.word_embeddings_real, hermitian_embeddings.word_embeddings_imag
+        )
+    else:
+        _project_embedding_table(
+            hermitian_embeddings.word_embeddings_real,
+            hermitian_embeddings.word_embeddings_imag,
+            hf_embeddings.word_embeddings,
+            imag_std,
+        )
+    if structured_position_init:
+        with torch.no_grad():
+            hermitian_embeddings.position_embeddings_real.weight.copy_(hf_embeddings.position_embeddings.weight)
+            # Correctif du 2026-09-25 : sin(pos·ωₖ) a une amplitude ~O(1),
+            # ~20x plus grande que la norme typique d'une ligne de
+            # position réelle pré-entraînée (~0,38 sur bert-tiny, vérifié
+            # empiriquement) — sans ce recalage, la partie imaginaire
+            # écrase la partie réelle au lieu de l'accompagner. Recalée
+            # ligne par ligne pour matcher la norme réelle correspondante
+            # (même « budget d'énergie », pas une constante magique).
+            real_row_norm = hermitian_embeddings.position_embeddings_real.weight.norm(dim=1, keepdim=True)
+            imag_row_norm = hermitian_embeddings.position_embeddings_imag.weight.norm(
+                dim=1, keepdim=True
+            ).clamp_min(1e-8)
+            hermitian_embeddings.position_embeddings_imag.weight.mul_(real_row_norm / imag_row_norm)
+    else:
+        _project_embedding_table(
+            hermitian_embeddings.position_embeddings_real,
+            hermitian_embeddings.position_embeddings_imag,
+            hf_embeddings.position_embeddings,
+            imag_std,
+        )
     _project_embedding_table(
         hermitian_embeddings.token_type_embeddings_real,
         hermitian_embeddings.token_type_embeddings_imag,

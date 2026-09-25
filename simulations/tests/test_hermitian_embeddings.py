@@ -5,7 +5,11 @@ import math
 
 import torch
 
-from src.hermitian.embeddings import HermitianEmbeddings, sinusoidal_position_imag_init
+from src.hermitian.embeddings import (
+    HermitianEmbeddings,
+    laplacian_phase_word_init,
+    sinusoidal_position_imag_init,
+)
 from src.hermitian.norm import HermitianLayerNorm, HermitianRMSNorm
 from tests.conftest import ATOL, RTOL
 
@@ -37,6 +41,39 @@ def test_sinusoidal_position_imag_init_reusable_standalone():
     assert not torch.isnan(embedding.weight).any()
     expected_at_pos2_dim0 = math.sin(2 * 1.0)  # omega_0 = 1/10000^0 = 1
     assert abs(embedding.weight[2, 0].item() - expected_at_pos2_dim0) < 1e-5
+
+
+def test_laplacian_phase_word_init_preserves_norm():
+    """z_i = v_i*cos(theta_i) + i*v_i*sin(theta_i) : ‖z_i‖² = ‖v_i‖² par
+    construction (cos²+sin²=1), quel que soit theta_i."""
+    real_emb = torch.nn.Embedding(200, 16)
+    imag_emb = torch.nn.Embedding(200, 16)
+    torch.nn.init.normal_(real_emb.weight, std=1.0)
+    original = real_emb.weight.detach().clone()
+
+    laplacian_phase_word_init(real_emb, imag_emb)
+
+    norm_sq_before = original.pow(2).sum(dim=1)
+    norm_sq_after = real_emb.weight.detach().pow(2).sum(dim=1) + imag_emb.weight.detach().pow(2).sum(dim=1)
+    assert torch.allclose(norm_sq_before, norm_sq_after, atol=ATOL, rtol=RTOL)
+
+
+def test_laplacian_phase_word_init_gives_close_phase_to_aligned_words():
+    """Deux mots dont le vecteur réel est (quasi) identique doivent recevoir
+    une phase quasi identique — c'est la propriété recherchée (proximité
+    sémantique -> proximité de phase), pas un bruit indépendant."""
+    torch.manual_seed(0)
+    real_emb = torch.nn.Embedding(100, 8)
+    imag_emb = torch.nn.Embedding(100, 8)
+    torch.nn.init.normal_(real_emb.weight, std=1.0)
+    with torch.no_grad():
+        real_emb.weight[1] = real_emb.weight[0] + 1e-4 * torch.randn(8)
+
+    laplacian_phase_word_init(real_emb, imag_emb)
+
+    theta_0 = torch.atan2(imag_emb.weight[0], real_emb.weight[0])
+    theta_1 = torch.atan2(imag_emb.weight[1], real_emb.weight[1])
+    assert torch.allclose(theta_0, theta_1, atol=1e-2)
 
 
 def test_embeddings_forward_shape_and_finite():

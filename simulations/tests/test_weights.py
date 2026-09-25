@@ -118,6 +118,44 @@ def test_i01_embeddings_match_classic_bert(hf_model):
     assert torch.allclose(out_imag, torch.zeros_like(out_imag), atol=ATOL, rtol=RTOL)
 
 
+def test_project_bert_embeddings_structured_position_and_word_init(hf_model):
+    """Correctif du 2026-09-25 : `structured_position_init`/`structured_word_init`
+    doivent laisser une partie imaginaire non nulle et structurée (pas du
+    bruit), sans casser le portage réel de la partie réelle du mot (norme
+    conservée)."""
+    hf_embeddings = hf_model.embeddings
+    config = hf_model.config
+
+    embeddings = HermitianEmbeddings(
+        vocab_size=config.vocab_size,
+        d_model=config.hidden_size,
+        max_position_embeddings=config.max_position_embeddings,
+        type_vocab_size=config.type_vocab_size,
+        norm_cls=HermitianLayerNorm,
+        norm_eps=config.layer_norm_eps,
+    )
+    project_bert_embeddings(
+        embeddings, hf_embeddings, imag_std=0.0,
+        structured_position_init=True, structured_word_init=True,
+    )
+
+    # Position : partie réelle copiée telle quelle, imaginaire non nulle (sinusoïdale)
+    assert torch.allclose(
+        embeddings.position_embeddings_real.weight, hf_embeddings.position_embeddings.weight,
+        atol=ATOL, rtol=RTOL,
+    )
+    assert embeddings.position_embeddings_imag.weight.abs().max().item() > 0.0
+
+    # Mot : norme par mot conservée (cos²+sin²=1), partie imaginaire non nulle
+    original_norm_sq = hf_embeddings.word_embeddings.weight.pow(2).sum(dim=1)
+    new_norm_sq = (
+        embeddings.word_embeddings_real.weight.pow(2).sum(dim=1)
+        + embeddings.word_embeddings_imag.weight.pow(2).sum(dim=1)
+    )
+    assert torch.allclose(original_norm_sq, new_norm_sq, atol=1e-3, rtol=1e-4)
+    assert embeddings.word_embeddings_imag.weight.abs().max().item() > 0.0
+
+
 def test_i01_extended_full_model_matches_classic_bert(hf_model):
     """I-01 étendu au modèle empilé complet (2026-09-18) : embeddings +
     toutes les couches, `Im=0` ⇒ sortie ≈ `BertModel` HuggingFace complet
