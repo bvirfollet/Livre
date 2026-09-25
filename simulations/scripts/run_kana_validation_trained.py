@@ -67,10 +67,10 @@ VOCAB_SIZE, MAX_POSITION, TYPE_VOCAB_SIZE = 30522, 512, 2
 
 SENTENCE = "the movie was surprisingly touching and beautifully written."
 DT_TOTAL = 20.0
-N_SUBSTEPS = 400
+N_SUBSTEPS = 200
 K_ANA_GRID = [0.0, 0.5, 2.0, 10.0]
 VACUUM_SIGMA_GRID = [0.0, 0.02, 0.1, 0.3]
-M_TRAJECTORIES = 100
+M_TRAJECTORIES = 50
 SEED = 3141
 
 
