@@ -2434,6 +2434,73 @@ seed unique (variabilité de l'initialisation de tête, ordre
 d'entraînement). Piste à vérifier par un protocole multi-seed avant
 toute affirmation dans ce sens.
 
+#### Correctif des embeddings structurées et second passage (2026-09-25)
+
+**Contexte** : `sinusoidal_position_imag_init` (position) n'avait en
+réalité jamais été active dans un pipeline d'entraînement réel —
+`project_bert_embeddings` l'écrasait systématiquement par du bruit
+gaussien. `laplacian_phase_word_init` (mots, approximation PCA d'un
+plongement laplacien, cf. contribution externe
+`implications_théorème_Stone_suite2`) n'existait pas du tout. Les deux
+implémentées, avec un drapeau `structured_position_init`/
+`structured_word_init` sur `project_bert_embeddings` (défaut `False`,
+n'affecte aucun test de portage exact existant).
+
+**Bug trouvé au premier essai, sérieux** : activer les deux drapeaux
+**effondre complètement** l'entraînement (`L_état`/`L_attn` restent
+1-2 ordres de grandeur au-dessus du régime sain, accuracy finale
+~49%, hasard). Diagnostic isolé (bootstrap réduit, un drapeau à la
+fois) : les deux constructions sont en cause, indépendamment.
+- **Position** : `sin(pos·ωₖ)` a une amplitude `O(1)`, alors qu'une
+  ligne de position réelle pré-entraînée a une norme moyenne `≈0,38`
+  sur `bert-tiny` (vérifié empiriquement) — la partie imaginaire
+  écrasait la partie réelle d'un facteur ~20, au lieu de l'accompagner.
+- **Mot** : `θ=π·tanh(projection/écart-type)` couvre presque tout le
+  cercle (`std(θ)≈1,44` mesuré sur le vocabulaire de `bert-tiny`) —
+  `cos(θ)` s'effondre ou change de signe pour ~19% du vocabulaire,
+  corrompant directement le canal réel (les « faits » pré-entraînés),
+  pas seulement son accompagnement de phase.
+
+**Correctifs** :
+- Position : la partie imaginaire est recalée ligne par ligne pour
+  matcher la norme de la ligne réelle correspondante (même « budget
+  d'énergie », pas de constante magique) — fait dans
+  `project_bert_embeddings`.
+- Mot : `laplacian_phase_word_init` prend maintenant `theta_max`
+  (défaut `π/10`, petit angle) au lieu de couvrir tout `[-π,π]` —
+  garde `cos(θ)` proche de 1 (réel quasi intact), `sin(θ)` reste un
+  signal non nul corrélé à la proximité sémantique (compagnon de
+  phase discret, pas une réécriture du canal réel).
+
+Après correctif, le bootstrap retrouve un régime sain (`L_état`
+`0,021→0,0015`, `L_attn` `0,66→0,019` sur 20 epochs — même ordre de
+grandeur que la version bruit d'origine). Tests unitaires ajoutés
+(`tests/test_hermitian_embeddings.py`, `tests/test_weights.py` :
+conservation de norme, proximité de phase pour des mots alignés,
+recalage effectif sur un vrai modèle `bert-tiny`) — 64/64 verts.
+
+**Second passage sur le protocole de comparaison** (même seed=1337,
+mêmes 1200/872 exemples) :
+
+| Phase | Hermitien (bruit) | Hermitien (embeddings structurées) | Classique |
+|---|---|---|---|
+| Sonde gelée | 0,6388 | 0,6342 | 0,6445 |
+| Fine-tuning complet | 0,7317 | 0,7122 | 0,7144 |
+
+**Résultat honnête, contraire à l'hypothèse de départ** : les
+embeddings structurées ne font **pas mieux** que la version bruit sur
+ce run — légèrement en-dessous sur les deux phases, et l'écart hermitien/
+classique (qui penchait légèrement en faveur de l'hermitien avec le
+bruit) disparaît. Sur un seul run par configuration, ces écarts de
+quelques dixièmes de point ne sont pas distinguables du bruit d'un seed
+unique — **aucune conclusion tirée sur l'effet des embeddings
+structurées**, ni positive ni négative. Ce qui est acquis : le bug
+d'amplitude était réel et sérieux (effondrement total sans correctif),
+corrigé, comportement sain restauré — mais l'hypothèse « bien meilleur
+résultat » n'est pas confirmée. Renforce, une fois de plus, la nécessité
+du protocole multi-seed déjà noté dans `docs/TODO.md` avant toute
+affirmation dans un sens ou dans l'autre.
+
 ## Historique des phases complétées
 
 <!-- Déplacer ici les phases terminées avec date de complétion -->
