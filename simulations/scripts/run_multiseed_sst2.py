@@ -45,6 +45,7 @@ variance inter-run, pas une conclusion définitive au niveau `Simulations_API.md
 correspondante de `docs/DevPlan.md` — jamais godé a posteriori.
 """
 
+import argparse
 import copy
 import json
 import os
@@ -66,13 +67,10 @@ from src.weights.projector import project_bert_embeddings, project_bert_model
 
 BACKBONE_SEEDS = [1337, 2024]
 HEAD_SEEDS = [777, 778, 779]
-RESULTS_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "docs", "results", "multiseed_sst2_2026-09-25.json",
-)
+RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "results")
 
 
-def build_hermitian_backbone(seed: int, tokenizer, teacher, config, sst2, bootstrap_sentences):
+def build_hermitian_backbone(seed: int, tokenizer, teacher, config, sst2, bootstrap_sentences, gamma_hopfield=0.0):
     torch.manual_seed(seed)
     embeddings = HermitianEmbeddings(
         vocab_size=config.vocab_size, d_model=herm.D_MODEL,
@@ -92,11 +90,11 @@ def build_hermitian_backbone(seed: int, tokenizer, teacher, config, sst2, bootst
         word_reserved_mask=word_reserved_mask,
     )
     project_bert_model(model, teacher, imag_std=herm.IMAG_STD)
-    herm.bootstrap_distillation(embeddings, model, teacher, tokenizer, bootstrap_sentences)
+    herm.bootstrap_distillation(embeddings, model, teacher, tokenizer, bootstrap_sentences, gamma_hopfield)
     return embeddings, model
 
 
-def run_hermitian_head(embeddings, model, backbone_state, head_seed, train_examples, val_examples):
+def run_hermitian_head(embeddings, model, backbone_state, head_seed, train_examples, val_examples, gamma_hopfield=0.0):
     embeddings.load_state_dict(backbone_state["embeddings"])
     model.load_state_dict(backbone_state["model"])
     torch.manual_seed(head_seed)
@@ -104,7 +102,9 @@ def run_hermitian_head(embeddings, model, backbone_state, head_seed, train_examp
 
     herm.train_head_only(embeddings, model, head, train_examples, herm.N_PROBE_EPOCHS, herm.PROBE_LR)
     acc_before = herm.evaluate(embeddings, model, head, val_examples)
-    herm.train_full_finetune(embeddings, model, head, train_examples, herm.N_FINETUNE_EPOCHS, herm.FINETUNE_LR)
+    herm.train_full_finetune(
+        embeddings, model, head, train_examples, herm.N_FINETUNE_EPOCHS, herm.FINETUNE_LR, gamma_hopfield
+    )
     acc_after = herm.evaluate(embeddings, model, head, val_examples)
     return acc_before, acc_after
 
@@ -122,6 +122,14 @@ def run_classical_head(backbone, backbone_state, head_seed, train_examples, val_
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--hopfield-coupling", action="store_true",
+                         help="active le couplage explicite ||V-K||^2+||W2-W1^T||^2 côté hermitien")
+    args = parser.parse_args()
+    gamma_hopfield = herm.GAMMA_HOPFIELD if args.hopfield_coupling else 0.0
+    tag = "hopfield_coupling" if args.hopfield_coupling else "baseline"
+    results_path = os.path.join(RESULTS_DIR, f"multiseed_sst2_2026-09-25_{tag}.json")
+
     t_start = time.time()
     tokenizer = herm.BertTokenizer.from_pretrained("prajjwal1/bert-tiny")
     teacher = herm.BertModel.from_pretrained("prajjwal1/bert-tiny", attn_implementation="eager")
@@ -148,7 +156,7 @@ def main() -> None:
     for backbone_seed in BACKBONE_SEEDS:
         print(f"\n=== Squelette hermitien, seed={backbone_seed} : bootstrap ===")
         embeddings, model = build_hermitian_backbone(
-            backbone_seed, tokenizer, teacher, config, sst2, bootstrap_sentences
+            backbone_seed, tokenizer, teacher, config, sst2, bootstrap_sentences, gamma_hopfield
         )
         backbone_state = {
             "embeddings": copy.deepcopy(embeddings.state_dict()),
@@ -157,7 +165,7 @@ def main() -> None:
         for head_seed in HEAD_SEEDS:
             print(f"  -- tête head_seed={head_seed} --")
             acc_before, acc_after = run_hermitian_head(
-                embeddings, model, backbone_state, head_seed, train_examples, val_examples
+                embeddings, model, backbone_state, head_seed, train_examples, val_examples, gamma_hopfield
             )
             print(f"     sonde={acc_before:.4f}  fine-tuning={acc_after:.4f}")
             results["hermitian"].append({
@@ -193,10 +201,11 @@ def main() -> None:
 
     results["welch_t_stat"] = float(t_stat)
     results["welch_p_value"] = float(p_value)
-    os.makedirs(os.path.dirname(RESULTS_PATH), exist_ok=True)
-    with open(RESULTS_PATH, "w") as f:
+    results["gamma_hopfield"] = gamma_hopfield
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+    with open(results_path, "w") as f:
         json.dump(results, f, indent=2)
-    print(f"Résultats sauvegardés : {RESULTS_PATH}")
+    print(f"Résultats sauvegardés : {results_path}")
 
 
 if __name__ == "__main__":

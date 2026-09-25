@@ -81,6 +81,8 @@ N_FINETUNE_EPOCHS = 3
 PROBE_LR = 1e-3
 FINETUNE_LR = 1e-5
 
+GAMMA_HOPFIELD = 1e-4  # couplage explicite ||V-K||^2+||W2-W1^T||^2, cf. discussion du 2026-09-25
+
 
 class ClassificationHead(nn.Module):
     def __init__(self, d_model: int, num_labels: int = 2):
@@ -128,7 +130,50 @@ def student_layer_attn_and_output(embeddings, model, input_ids):
     return x_real, x_imag, attn_probs_per_layer
 
 
-def bootstrap_distillation(embeddings, model, teacher, tokenizer, sentences):
+def hopfield_gap_diagnostics(model):
+    """‖V-K‖ / ‖W2-W1^T‖ moyens sur les couches, pour diagnostic
+    (indépendant de gamma_hopfield, toujours calculable)."""
+    v_gaps, w_gaps = [], []
+    with torch.no_grad():
+        for layer in model.layers:
+            attn = layer.attention
+            v_gap = (
+                (attn.v_proj.fc_real.weight - attn.k_proj.fc_real.weight).norm() ** 2
+                + (attn.v_proj.fc_imag.weight - attn.k_proj.fc_imag.weight).norm() ** 2
+            ) ** 0.5
+            w_gap = (
+                (layer.ffn.fc2.fc_real.weight - layer.ffn.fc1.fc_real.weight.T).norm() ** 2
+                + (layer.ffn.fc2.fc_imag.weight - layer.ffn.fc1.fc_imag.weight.T).norm() ** 2
+            ) ** 0.5
+            v_gaps.append(v_gap.item())
+            w_gaps.append(w_gap.item())
+    return v_gaps, w_gaps
+
+
+def hopfield_coupling_loss(model):
+    """Couplage explicite ||V-K||^2_F + ||W2-W1^T||^2_F, sommé sur toutes
+    les couches — extension au modèle complet du couplage validé en
+    couche unique (cf. train_single_layer_distillation.py, 2026-09-25).
+    Hypothèse testée le 2026-09-25 : le multi-seed a montré un écart
+    reproductible hermitien<classique à budget égal ; peut-être que la
+    condition V=K/W2=W1^T (jamais imposée jusqu'ici dans ce pipeline)
+    est nécessaire pour que l'architecture hermitienne exploite bien son
+    budget d'entraînement."""
+    total = 0.0
+    for layer in model.layers:
+        attn = layer.attention
+        total = total + (
+            (attn.v_proj.fc_real.weight - attn.k_proj.fc_real.weight).pow(2).sum()
+            + (attn.v_proj.fc_imag.weight - attn.k_proj.fc_imag.weight).pow(2).sum()
+        )
+        total = total + (
+            (layer.ffn.fc2.fc_real.weight - layer.ffn.fc1.fc_real.weight.T).pow(2).sum()
+            + (layer.ffn.fc2.fc_imag.weight - layer.ffn.fc1.fc_imag.weight.T).pow(2).sum()
+        )
+    return total
+
+
+def bootstrap_distillation(embeddings, model, teacher, tokenizer, sentences, gamma_hopfield=0.0):
     print(f"--- Phase 1 : bootstrap/distillation ({len(sentences)} phrases, "
           f"{N_BOOTSTRAP_EPOCHS} epochs) ---")
     params = list(embeddings.parameters()) + list(model.parameters())
@@ -156,6 +201,8 @@ def bootstrap_distillation(embeddings, model, teacher, tokenizer, sentences):
                 F.kl_div(s, t, reduction="batchmean") for s, t in zip(student_attns, teacher_attns)
             ) / len(student_attns)
             loss = l_etat + 0.5 * l_attn
+            if gamma_hopfield > 0:
+                loss = loss + gamma_hopfield * hopfield_coupling_loss(model)
             loss.backward()
             optimizer.step()
 
@@ -165,6 +212,9 @@ def bootstrap_distillation(embeddings, model, teacher, tokenizer, sentences):
         scheduler.step()
         if epoch % 5 == 0 or epoch == N_BOOTSTRAP_EPOCHS - 1:
             print(f"  epoch {epoch:3d}  L_état={total_etat/n:.6f}  L_attn={total_attn/n:.6f}")
+    v_gaps, w_gaps = hopfield_gap_diagnostics(model)
+    print(f"  Après bootstrap : ||V-K|| par couche={[round(v,3) for v in v_gaps]}  "
+          f"||W2-W1^T|| par couche={[round(w,3) for w in w_gaps]}")
     print()
 
 
@@ -199,7 +249,7 @@ def train_head_only(embeddings, model, head, examples, epochs, lr):
         print(f"  [sonde]     epoch {epoch}  loss={total_loss/n:.4f}")
 
 
-def train_full_finetune(embeddings, model, head, examples, epochs, lr):
+def train_full_finetune(embeddings, model, head, examples, epochs, lr, gamma_hopfield=0.0):
     for p in list(embeddings.parameters()) + list(model.parameters()):
         p.requires_grad_(True)
     optimizer = torch.optim.AdamW(
@@ -212,11 +262,16 @@ def train_full_finetune(embeddings, model, head, examples, epochs, lr):
             out_real, _ = forward_backbone(embeddings, model, input_ids)
             logits = head(out_real[:, 0, :])
             loss = F.cross_entropy(logits, torch.tensor([label]))
+            if gamma_hopfield > 0:
+                loss = loss + gamma_hopfield * hopfield_coupling_loss(model)
             loss.backward()
             optimizer.step()
             total_loss += loss.item()
             n += 1
         print(f"  [fine-tune] epoch {epoch}  loss={total_loss/n:.4f}")
+    v_gaps, w_gaps = hopfield_gap_diagnostics(model)
+    print(f"  Après fine-tuning : ||V-K|| par couche={[round(v,3) for v in v_gaps]}  "
+          f"||W2-W1^T|| par couche={[round(w,3) for w in w_gaps]}")
 
 
 def main() -> None:
@@ -226,7 +281,10 @@ def main() -> None:
                          help="active structured_position_init/structured_word_init (défaut: bruit imag_std)")
     parser.add_argument("--save-checkpoint", type=str, default=None,
                          help="chemin où sauvegarder le squelette+tête entraînés (torch.save)")
+    parser.add_argument("--hopfield-coupling", action="store_true",
+                         help="active le couplage explicite ||V-K||^2+||W2-W1^T||^2 (bootstrap+fine-tuning)")
     args = parser.parse_args()
+    gamma_hopfield = GAMMA_HOPFIELD if args.hopfield_coupling else 0.0
 
     torch.manual_seed(SEED)
 
@@ -263,7 +321,7 @@ def main() -> None:
 
     bootstrap_sentences = [sst2["train"][i]["sentence"] for i in range(N_BOOTSTRAP_SENTENCES)]
     if not args.skip_bootstrap:
-        bootstrap_distillation(embeddings, model, teacher, tokenizer, bootstrap_sentences)
+        bootstrap_distillation(embeddings, model, teacher, tokenizer, bootstrap_sentences, gamma_hopfield)
     else:
         print("--- Phase 1 : bootstrap sauté (--skip-bootstrap) ---\n")
 
@@ -287,7 +345,7 @@ def main() -> None:
     print(f"Accuracy validation (sonde, squelette gelé) : {acc_before:.4f}\n")
 
     print("--- Phase 3 : fine-tuning complet (après apprentissage fin) ---")
-    train_full_finetune(embeddings, model, head, train_examples, N_FINETUNE_EPOCHS, FINETUNE_LR)
+    train_full_finetune(embeddings, model, head, train_examples, N_FINETUNE_EPOCHS, FINETUNE_LR, gamma_hopfield)
     acc_after = evaluate(embeddings, model, head, val_examples)
     print(f"Accuracy validation (fine-tuning complet) : {acc_after:.4f}\n")
 

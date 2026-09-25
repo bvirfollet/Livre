@@ -2730,6 +2730,37 @@ honnêtement à ce stade : **sur ce budget et cette tâche précis,
 l'écart est réel et mesuré, pas un artefact** — la question de sa
 généralité (autres tâches, budgets plus longs) reste ouverte.
 
+#### Hypothèse de Bertrand — le couplage V=K/W₂=W₁ᵀ est-il nécessaire, pas seulement possible ? (pré-enregistré, 2026-09-25)
+
+**Hypothèse** : le couplage explicite `‖V-K‖²+‖W₂-W₁ᵀ‖²` avait été mis
+de côté comme un résultat « à côté » (cf. section couche unique) au
+profit de l'objectif distillation→fine-tuning. Après le résultat
+multi-seed ci-dessus (écart reproductible hermitien<classique),
+Bertrand propose que ce couplage soit en fait **nécessaire** — pas
+seulement possible — pour que l'architecture hermitienne exploite bien
+un budget d'entraînement aussi court.
+
+**Protocole** : extension mécanique du protocole déjà pré-enregistré
+ci-dessus — **mêmes graines** (`BACKBONE_SEEDS=[1337,2024]`,
+`HEAD_SEEDS=[777,778,779]`), **même seuil** (Welch, `p<0,05`), **même
+tâche/budget** (SST-2, 1200/872 exemples, 3+3 epochs). Seule différence :
+`hopfield_coupling_loss` (extension au modèle complet — somme sur les 2
+couches — du couplage validé en couche unique) ajoutée à la perte de
+bootstrap **et** de fine-tuning, avec `GAMMA_HOPFIELD=1e-4` — **la même
+valeur** que celle déjà validée en couche unique (2026-09-25, non
+retunée pour ce run, choisie avant tout résultat sur le modèle complet).
+Diagnostic `‖V-K‖`/`‖W₂-W₁ᵀ‖` par couche journalisé après bootstrap et
+après fine-tuning pour vérifier que le couplage agit bien.
+
+**Critère de décision, fixé avant le run** : comparer l'accuracy
+moyenne hermitien-avec-couplage aux deux références déjà établies
+(hermitien-sans-couplage `0,7062`, classique `0,7179`) — succès si
+le couplage rapproche ou dépasse `0,7179` (l'hypothèse de Bertrand :
+le couplage est nécessaire), échec si l'écart au classique persiste
+inchangé (le couplage ne change rien) ou s'aggrave.
+
+**Résultat** : cf. sous-section suivante, rempli après exécution.
+
 ## Historique des phases complétées
 
 <!-- Déplacer ici les phases terminées avec date de complétion -->
