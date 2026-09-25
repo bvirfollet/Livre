@@ -6,3 +6,4 @@ tokenizers==0.22.2
 safetensors==0.8.0
 datasets==5.0.1
 matplotlib==3.11.2
+scipy==1.18.1

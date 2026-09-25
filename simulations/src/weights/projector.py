@@ -24,7 +24,11 @@ import torch
 
 from src.hermitian.attention import HermitianSelfAttention
 from src.hermitian.complex_linear import ComplexLinear
-from src.hermitian.embeddings import HermitianEmbeddings, laplacian_phase_word_init
+from src.hermitian.embeddings import (
+    HermitianEmbeddings,
+    graph_laplacian_phase_word_init,
+    laplacian_phase_word_init,
+)
 from src.hermitian.ffn import HermitianFFN
 from src.hermitian.layer import HermitianBertLayer, HermitianBertModel
 from src.hermitian.norm import HermitianLayerNorm
@@ -137,6 +141,8 @@ def project_bert_embeddings(
     imag_std: float = 0.0,
     structured_position_init: bool = False,
     structured_word_init: bool = False,
+    word_reserved_mask: torch.Tensor | None = None,
+    use_graph_laplacian: bool = True,
 ) -> None:
     """Copie les trois tables d'embeddings (word/position/token_type) et la
     `LayerNorm` d'un `BertEmbeddings` HuggingFace dans un `HermitianEmbeddings`.
@@ -148,18 +154,31 @@ def project_bert_embeddings(
     cf. correctif du 2026-09-25 en tête de `src/hermitian/embeddings.py`) :
     préservent respectivement la construction sinusoïdale de la position
     (`sinusoidal_position_imag_init`, posée à la construction de
-    `HermitianEmbeddings`) et appliquent la construction de phase par
-    PCA aux mots (`laplacian_phase_word_init`), au lieu d'écraser les
-    parties imaginaires avec du bruit `imag_std`. Désactivées par défaut
-    pour ne rien changer aux tests de portage exact existants (I-01,
-    `Im=0` doit reproduire BERT classique).
+    `HermitianEmbeddings`) et appliquent une construction de phase aux
+    mots, au lieu d'écraser les parties imaginaires avec du bruit
+    `imag_std`. Désactivées par défaut pour ne rien changer aux tests de
+    portage exact existants (I-01, `Im=0` doit reproduire BERT classique).
+
+    `use_graph_laplacian` (par défaut `True`) : utilise le vrai plongement
+    laplacien (`graph_laplacian_phase_word_init`, k plus proches voisins +
+    valeur propre de Fiedler) plutôt que l'approximation PCA
+    (`laplacian_phase_word_init`, diagnostiquée trop grossière le
+    2026-09-25 — cf. `docs/DevPlan.md`). `word_reserved_mask` (ex. tokens
+    `[unusedNNN]`) transmis tel quel au plongement laplacien.
     """
     if structured_word_init:
         with torch.no_grad():
             hermitian_embeddings.word_embeddings_real.weight.copy_(hf_embeddings.word_embeddings.weight)
-        laplacian_phase_word_init(
-            hermitian_embeddings.word_embeddings_real, hermitian_embeddings.word_embeddings_imag
-        )
+        if use_graph_laplacian:
+            graph_laplacian_phase_word_init(
+                hermitian_embeddings.word_embeddings_real,
+                hermitian_embeddings.word_embeddings_imag,
+                reserved_token_mask=word_reserved_mask,
+            )
+        else:
+            laplacian_phase_word_init(
+                hermitian_embeddings.word_embeddings_real, hermitian_embeddings.word_embeddings_imag
+            )
     else:
         _project_embedding_table(
             hermitian_embeddings.word_embeddings_real,

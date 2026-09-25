@@ -94,6 +94,87 @@ def laplacian_phase_word_init(
         word_embeddings_real.weight.copy_(w * cos_theta)
 
 
+def graph_laplacian_phase_word_init(
+    word_embeddings_real: nn.Embedding,
+    word_embeddings_imag: nn.Embedding,
+    reserved_token_mask: torch.Tensor | None = None,
+    k_neighbors: int = 15,
+    theta_max: float = math.pi / 10,
+) -> None:
+    """Plongement laplacien **réel** (graphe des `k_neighbors` plus proches
+    voisins par similarité cosinus, valeur propre de Fiedler du Laplacien
+    normalisé du graphe) — remplace l'approximation PCA
+    (`laplacian_phase_word_init`), diagnostiquée le 2026-09-25 comme trop
+    grossière : sur `bert-tiny`, le premier axe principal n'expliquait que
+    7,3% de la variance et séparait surtout « vocabulaire utilisé » de
+    « tokens réservés/scripts rares » (`[unusedNNN]`, caractères CJK isolés)
+    — une distinction déjà triviale dans le réel, pas une proximité
+    sémantique utile (synonymes, champs lexicaux).
+
+    `reserved_token_mask` (`(vocab_size,)`, booléen) : tokens à exclure du
+    graphe (ni comme voisins, ni comme nœuds) et à laisser à `θ=0` (aucune
+    information sémantique à coder pour eux) — typiquement les tokens
+    `[unusedNNN]` d'un vocabulaire BERT.
+
+    **Détail numérique important** : calcule les plus **grandes** valeurs
+    propres de la matrice d'adjacence normalisée `M=D^-1/2 A D^-1/2`
+    (`M=I-L`, mêmes vecteurs propres que le Laplacien `L`, valeurs propres
+    complémentaires à 1) plutôt que les plus petites de `L` directement.
+    Les deux sont mathématiquement équivalents, mais **pas** numériquement :
+    sur le vocabulaire complet de `bert-tiny` (30522 tokens), les plus
+    petites valeurs propres de `L` via inversion de décalage (`sigma=0`)
+    n'ont pas convergé en plus de 25 minutes (factorisation coûteuse sur ce
+    graphe creux), contre 0,3s pour les plus grandes de `M` (`which='LM'`,
+    aucune factorisation) — vérifié empiriquement, cf. `docs/DevPlan.md`.
+    """
+    import scipy.sparse as sp
+    import scipy.sparse.linalg as spla
+
+    with torch.no_grad():
+        w = word_embeddings_real.weight
+        vocab_size = w.shape[0]
+        if reserved_token_mask is None:
+            reserved_token_mask = torch.zeros(vocab_size, dtype=torch.bool)
+
+        w_norm = torch.nn.functional.normalize(w, dim=1)
+        chunk = 2000
+        topk_idx = torch.zeros(vocab_size, k_neighbors, dtype=torch.long)
+        topk_val = torch.zeros(vocab_size, k_neighbors)
+        for start in range(0, vocab_size, chunk):
+            end = min(start + chunk, vocab_size)
+            sims = w_norm[start:end] @ w_norm.T
+            sims[torch.arange(end - start), torch.arange(start, end)] = -2.0
+            sims[:, reserved_token_mask] = -2.0
+            vals, idx = torch.topk(sims, k_neighbors, dim=1)
+            topk_idx[start:end] = idx
+            topk_val[start:end] = vals
+
+        rows = torch.arange(vocab_size).unsqueeze(1).expand(-1, k_neighbors).reshape(-1).numpy()
+        cols = topk_idx.reshape(-1).numpy()
+        vals_np = topk_val.clamp_min(0).reshape(-1).numpy()
+        adjacency = sp.coo_matrix((vals_np, (rows, cols)), shape=(vocab_size, vocab_size)).tocsr()
+        adjacency = adjacency.maximum(adjacency.T)
+        keep_mask = sp.diags((~reserved_token_mask).numpy().astype(vals_np.dtype))
+        adjacency = keep_mask @ adjacency @ keep_mask
+        adjacency.eliminate_zeros()
+
+        degree = torch.from_numpy(adjacency.sum(axis=1)).flatten().to(torch.float32)
+        d_inv_sqrt = sp.diags((1.0 / degree.clamp_min(1.0).sqrt()).numpy())
+        normalized_adjacency = d_inv_sqrt @ adjacency @ d_inv_sqrt
+
+        eigenvalues, eigenvectors = spla.eigsh(normalized_adjacency, k=2, which="LM")
+        # eigsh retourne les valeurs propres par ordre croissant : la plus
+        # grande (~1) est le vecteur constant trivial, on garde l'autre.
+        fiedler = torch.from_numpy(eigenvectors[:, 0].copy()).to(torch.float32)
+
+        theta = theta_max * torch.tanh(fiedler / fiedler.std())
+        theta = torch.where(reserved_token_mask, torch.zeros_like(theta), theta)
+        cos_theta = torch.cos(theta).unsqueeze(1)
+        sin_theta = torch.sin(theta).unsqueeze(1)
+        word_embeddings_imag.weight.copy_(w * sin_theta)
+        word_embeddings_real.weight.copy_(w * cos_theta)
+
+
 class HermitianEmbeddings(nn.Module):
     """`norm_cls=HermitianRMSNorm` par défaut, cohérent avec
     `HermitianBertLayer` (préservation de la phase, cf. `docs/SW_Design.md`

@@ -7,6 +7,7 @@ import torch
 
 from src.hermitian.embeddings import (
     HermitianEmbeddings,
+    graph_laplacian_phase_word_init,
     laplacian_phase_word_init,
     sinusoidal_position_imag_init,
 )
@@ -74,6 +75,68 @@ def test_laplacian_phase_word_init_gives_close_phase_to_aligned_words():
     theta_0 = torch.atan2(imag_emb.weight[0], real_emb.weight[0])
     theta_1 = torch.atan2(imag_emb.weight[1], real_emb.weight[1])
     assert torch.allclose(theta_0, theta_1, atol=1e-2)
+
+
+def test_graph_laplacian_phase_word_init_preserves_norm():
+    """Même propriété que l'approximation PCA : ‖z_i‖²=‖v_i‖² par
+    construction, quelle que soit la structure du graphe."""
+    torch.manual_seed(1)
+    real_emb = torch.nn.Embedding(60, 8)
+    imag_emb = torch.nn.Embedding(60, 8)
+    torch.nn.init.normal_(real_emb.weight, std=1.0)
+    original = real_emb.weight.detach().clone()
+
+    graph_laplacian_phase_word_init(real_emb, imag_emb, k_neighbors=5)
+
+    norm_sq_before = original.pow(2).sum(dim=1)
+    norm_sq_after = real_emb.weight.detach().pow(2).sum(dim=1) + imag_emb.weight.detach().pow(2).sum(dim=1)
+    assert torch.allclose(norm_sq_before, norm_sq_after, atol=1e-4, rtol=1e-4)
+
+
+def test_graph_laplacian_phase_word_init_reserved_tokens_get_zero_theta():
+    """Un token réservé (masqué) ne reçoit aucune information de phase :
+    theta=0 exactement, donc Im=0 et Re inchangé pour cette ligne."""
+    torch.manual_seed(2)
+    real_emb = torch.nn.Embedding(60, 8)
+    imag_emb = torch.nn.Embedding(60, 8)
+    torch.nn.init.normal_(real_emb.weight, std=1.0)
+    original = real_emb.weight.detach().clone()
+    reserved = torch.zeros(60, dtype=torch.bool)
+    reserved[:10] = True
+
+    graph_laplacian_phase_word_init(real_emb, imag_emb, reserved_token_mask=reserved, k_neighbors=5)
+
+    assert torch.allclose(imag_emb.weight[:10], torch.zeros(10, 8), atol=1e-6)
+    assert torch.allclose(real_emb.weight[:10], original[:10], atol=1e-5, rtol=1e-5)
+
+
+def test_graph_laplacian_phase_word_init_close_neighbors_get_close_phase():
+    """Deux mots voisins dans le graphe de similarité (même petit cluster)
+    doivent recevoir des phases plus proches que deux mots pris dans des
+    clusters différents et éloignés — la propriété recherchée que
+    l'approximation PCA ne garantissait pas (cf. docs/DevPlan.md)."""
+    torch.manual_seed(3)
+    d = 8
+    cluster_a = torch.randn(1, d) * 3.0 + torch.eye(d)[0] * 20.0
+    cluster_b = torch.randn(1, d) * 3.0 - torch.eye(d)[0] * 20.0
+    weight = torch.cat([
+        cluster_a + 0.1 * torch.randn(15, d),
+        cluster_b + 0.1 * torch.randn(15, d),
+    ], dim=0)
+
+    real_emb = torch.nn.Embedding(30, d)
+    imag_emb = torch.nn.Embedding(30, d)
+    with torch.no_grad():
+        real_emb.weight.copy_(weight)
+
+    graph_laplacian_phase_word_init(real_emb, imag_emb, k_neighbors=5)
+
+    theta = torch.atan2(imag_emb.weight.detach(), real_emb.weight.detach())
+    theta_a = theta[:15]
+    theta_b = theta[15:]
+    within_cluster_spread = (theta_a - theta_a[0]).abs().mean() + (theta_b - theta_b[0]).abs().mean()
+    between_cluster_gap = (theta_a[0] - theta_b[0]).abs().mean()
+    assert between_cluster_gap > within_cluster_spread
 
 
 def test_embeddings_forward_shape_and_finite():
