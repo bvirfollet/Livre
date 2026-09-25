@@ -2614,6 +2614,36 @@ biais (les deux scripts construisent des séquences d'objets différentes
 avant la tête) — `HEAD_SEED` est maintenant fixé dans les deux scripts,
 mais le run de comparaison n'a pas encore été refait avec ce correctif.
 
+#### Comparaison hermitien/classique rejouée avec les correctifs (2026-09-25)
+
+**Rejoué avec `HEAD_SEED=777` découplé et embeddings structurées
+(`--structured-embeddings`, plongement laplacien réel) côté hermitien** —
+même seed=1337, mêmes 1200/872 exemples que tous les runs précédents de
+cette section :
+
+| Phase | Hermitien (structuré) | `bert-tiny` classique |
+|---|---|---|
+| Sonde gelée | 0,6468 | 0,6525 |
+| Fine-tuning complet | 0,7110 | 0,7213 |
+| Gain sonde→fine-tuning | +6,42 pts | +6,88 pts |
+
+**Lecture** : une fois le biais de graine de tête éliminé, l'hermitien
+est très légèrement en retrait (-0,57 pt sonde, -1,03 pt fine-tuning),
+gain de fine-tuning quasi identique (6,42 vs 6,88 pts) — **l'avantage
+hermitien de la toute première comparaison (biaisée) a disparu**. Les
+deux architectures sont essentiellement à égalité sur ce run.
+
+**Conclusion retenue, conforme à la grille de lecture fixée avant le
+tout premier run** : deuxième cas de figure prévu (« accuracy finale
+hermitienne proche de la référence classique ») — **l'extension
+hermitienne ne dégrade pas la capacité d'apprentissage par rapport au
+`bert-tiny` classique, à ce budget** ; aucun avantage n'est démontré
+(contrairement à ce que suggérait la comparaison biaisée). C'est une
+conclusion modeste mais désormais méthodologiquement solide pour ce
+seul run — un protocole multi-seed (toujours en attente, cf.
+`docs/TODO.md`) reste nécessaire avant toute citation dans
+`Simulations_API.md`.
+
 ## Historique des phases complétées
 
 <!-- Déplacer ici les phases terminées avec date de complétion -->

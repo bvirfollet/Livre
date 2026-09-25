@@ -14,24 +14,14 @@
 
 ## Priorité normale
 
-- [ ] **Rejouer la comparaison hermitien vs `bert-tiny` classique avec
-  `HEAD_SEED` découplé** (biais méthodologique trouvé le 2026-09-25, cf.
-  `docs/DevPlan.md`) : le run de comparaison cité ci-dessous a été fait
-  *avant* de fixer `HEAD_SEED=777` indépendamment de l'init des
-  embeddings — la tête de classification des deux scripts recevait très
-  probablement une initialisation aléatoire différente pour des raisons
-  sans rapport avec l'architecture (chemins de code différents avant sa
-  création). Le correctif est en place dans les deux scripts, mais le
-  run n'a pas encore été refait avec.
-
 - [ ] **Protocole confirmatoire multi-seed — hermitien vs `bert-tiny`
   classique sur SST-2** (posé par Bertrand, 2026-09-25, cf.
   `docs/DevPlan.md`, section « Premier entraînement par gradient »).
   Comparaisons faites à ce jour (une seed, `SEED=1337`, 1200/872
   exemples) :
-  - Embeddings en bruit (`imag_std`) vs classique : sonde 0,6388 vs
-    0,6445 ; fine-tuning 0,7317 vs 0,7144 — **biaisé** (`HEAD_SEED` non
-    découplé à ce moment-là, cf. item ci-dessus), à ne pas citer tel quel.
+  - Embeddings en bruit (`imag_std`) vs classique, **biaisé**
+    (`HEAD_SEED` non découplé à ce moment-là) : sonde 0,6388 vs 0,6445 ;
+    fine-tuning 0,7317 vs 0,7144 — à ne pas citer tel quel.
   - Bruit vs embeddings structurées (graphe laplacien réel, plus
     l'approximation PCA jugée trop grossière), `HEAD_SEED` découplé :
     sonde 0,6514 vs 0,6468 ; fine-tuning 0,7282 vs 0,7110 — structuré
@@ -41,11 +31,18 @@
     résultat identique au bit près (sonde 0,6342, fine-tuning 0,7122) —
     à cette échelle de perturbation (`theta_max=π/10`), le schéma de
     phase des mots ne change rien de détectable pour cette tâche.
+  - **Hermitien (structuré) vs classique, rejoué avec `HEAD_SEED`
+    découplé (2026-09-25)** : sonde 0,6468 vs 0,6525 ; fine-tuning 0,7110
+    vs 0,7213 — architectures essentiellement à égalité, l'avantage
+    hermitien de la première comparaison (biaisée) a disparu. Conclusion
+    retenue pour ce run : pas de dégradation hermitienne à budget égal,
+    aucun avantage démontré non plus.
   Reste à faire avant toute citation : plusieurs seeds (variabilité
   tête/optimiseur/embeddings, toutes désormais indépendamment
   contrôlables), seuil de significativité fixé à l'avance, éventuellement
   plusieurs tâches. Scripts existants : `scripts/train_full_model_sst2.py`
-  (hermitien, bootstrap+sonde+fine-tuning), `scripts/train_full_model_sst2_baseline.py`
+  (hermitien, bootstrap+sonde+fine-tuning, `--structured-embeddings` pour
+  activer le plongement laplacien), `scripts/train_full_model_sst2_baseline.py`
   (référence classique, même protocole).
 
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
