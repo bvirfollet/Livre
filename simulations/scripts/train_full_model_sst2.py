@@ -25,6 +25,18 @@ Tête de classification : opère uniquement sur la partie réelle du token
 [CLS] (cohérent avec la lecture Re=faits/Im=interprétation déjà actée
 dans ce projet) — pooler dense+tanh, puis classifieur linéaire.
 
+**Correctif du 2026-09-25 (second passage)** : le premier run de ce
+script initialisait en réalité la partie imaginaire des embeddings
+position/mot par du bruit gaussien non structuré — la construction
+sinusoïdale de la position (`sinusoidal_position_imag_init`) était bien
+codée mais silencieusement écrasée par `project_bert_embeddings`.
+Activé ici via `structured_position_init=True`/`structured_word_init=True`
+(cf. `src/weights/projector.py`) : position en `sin(pos·ωₖ)` réellement
+active, mots en phase par PCA (`laplacian_phase_word_init`, approximation
+légère d'un plongement laplacien du graphe de similarité sémantique —
+proximité sémantique -> proximité de phase, au lieu d'un bruit
+indépendant qui détruirait cette proximité).
+
 Statut : exploratoire, pas un protocole confirmatoire.
 """
 
@@ -224,7 +236,10 @@ def main() -> None:
     model = HermitianBertModel(
         D_MODEL, NUM_HEADS, NUM_LAYERS, D_FF, norm_cls=HermitianLayerNorm, norm_eps=NORM_EPS
     )
-    project_bert_embeddings(embeddings, teacher.embeddings, imag_std=IMAG_STD)
+    project_bert_embeddings(
+        embeddings, teacher.embeddings, imag_std=IMAG_STD,
+        structured_position_init=True, structured_word_init=True,
+    )
     project_bert_model(model, teacher, imag_std=IMAG_STD)
 
     print("Chargement de SST-2...")
