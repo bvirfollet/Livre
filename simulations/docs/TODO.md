@@ -46,13 +46,29 @@
     de façon reproductible (~1,2 pt)** — cf. `docs/DevPlan.md` pour le
     détail et les réserves (portée limitée à ce budget/cette tâche,
     hypothèse d'efficacité d'échantillon non testée).
-  **Reste à faire avant citation Strate 1** : vérifier si l'écart
-  persiste à budget d'entraînement plus long (hypothèse : effet
-  d'efficacité d'échantillon, le canal imaginaire a besoin de plus de
-  pas pour être exploité) ; étendre à d'autres tâches ; réduire encore
-  l'incertitude (6 vs 3 échantillons reste modeste). Scripts existants :
-  `scripts/train_full_model_sst2.py` (hermitien), `scripts/train_full_model_sst2_baseline.py`
-  (classique), `scripts/run_multiseed_sst2.py` (orchestration multi-seed/multi-tête).
+  - **Couplage `V=K`/`W₂=W₁ᵀ` étendu au modèle complet, rejoué en
+    multi-seed (2026-09-25)** (hypothèse de Bertrand : le couplage
+    serait nécessaire, pas seulement possible) : hermitien avec couplage
+    moyenne=0,7152 (écart-type 0,0059) contre 0,7062 sans — **referme
+    l'écart au classique** (`0,7179`), test de Welch `p=0,4606` (non
+    significatif, contre `p=0,0184` sans couplage). **Hypothèse
+    soutenue empiriquement.** Réserve importante : les diagnostics
+    `‖V-K‖`/`‖W₂-W₁ᵀ‖` par couche montrent que ces écarts n'ont
+    quasiment pas bougé sur ce budget court (~20 epochs bootstrap+3+3
+    fine-tuning, très inférieur aux ~150-200 epochs nécessaires pour une
+    vraie convergence, cf. couche unique) — le gain n'est donc
+    probablement pas dû à une convergence réelle vers `V=K`, plutôt à un
+    effet de régularisation implicite. Mécanisme non élucidé.
+  **Reste à faire avant citation Strate 1** : élucider le mécanisme du
+  gain avec couplage (régularisation implicite vs convergence réelle,
+  testable avec un budget plus long) ; vérifier si l'écart sans couplage
+  persiste à budget plus long (hypothèse d'efficacité d'échantillon) ;
+  étendre à d'autres tâches ; réduire encore l'incertitude (6 vs 3
+  échantillons reste modeste). Scripts existants :
+  `scripts/train_full_model_sst2.py` (hermitien, `--hopfield-coupling`
+  pour le couplage), `scripts/train_full_model_sst2_baseline.py`
+  (classique), `scripts/run_multiseed_sst2.py` (orchestration multi-seed/
+  multi-tête, `--hopfield-coupling` idem).
 
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`

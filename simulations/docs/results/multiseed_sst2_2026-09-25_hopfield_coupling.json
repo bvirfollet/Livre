@@ -1,0 +1,60 @@
+{
+  "hermitian": [
+    {
+      "backbone_seed": 1337,
+      "head_seed": 777,
+      "acc_probe": 0.6422018348623854,
+      "acc_finetune": 0.7155963302752294
+    },
+    {
+      "backbone_seed": 1337,
+      "head_seed": 778,
+      "acc_probe": 0.6525229357798165,
+      "acc_finetune": 0.7064220183486238
+    },
+    {
+      "backbone_seed": 1337,
+      "head_seed": 779,
+      "acc_probe": 0.6456422018348624,
+      "acc_finetune": 0.7201834862385321
+    },
+    {
+      "backbone_seed": 2024,
+      "head_seed": 777,
+      "acc_probe": 0.643348623853211,
+      "acc_finetune": 0.7155963302752294
+    },
+    {
+      "backbone_seed": 2024,
+      "head_seed": 778,
+      "acc_probe": 0.6479357798165137,
+      "acc_finetune": 0.7110091743119266
+    },
+    {
+      "backbone_seed": 2024,
+      "head_seed": 779,
+      "acc_probe": 0.6444954128440367,
+      "acc_finetune": 0.7224770642201835
+    }
+  ],
+  "classical": [
+    {
+      "head_seed": 777,
+      "acc_probe": 0.6525229357798165,
+      "acc_finetune": 0.7213302752293578
+    },
+    {
+      "head_seed": 778,
+      "acc_probe": 0.6490825688073395,
+      "acc_finetune": 0.713302752293578
+    },
+    {
+      "head_seed": 779,
+      "acc_probe": 0.6559633027522935,
+      "acc_finetune": 0.7190366972477065
+    }
+  ],
+  "welch_t_stat": -0.790569415042102,
+  "welch_p_value": 0.46060378471151336,
+  "gamma_hopfield": 0.0001
+}

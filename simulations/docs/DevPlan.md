@@ -2761,6 +2761,52 @@ inchangé (le couplage ne change rien) ou s'aggrave.
 
 **Résultat** : cf. sous-section suivante, rempli après exécution.
 
+#### Résultat — l'hypothèse de Bertrand se confirme empiriquement (2026-09-25)
+
+**`scripts/run_multiseed_sst2.py --hopfield-coupling`, résultat archivé
+dans `docs/results/multiseed_sst2_2026-09-25_hopfield_coupling.json`** :
+
+| | n | moyenne | écart-type | Welch vs classique |
+|---|---|---|---|---|
+| Hermitien, sans couplage | 6 | 0,7062 | 0,0034 | `p=0,0184` (significatif) |
+| Hermitien, **avec couplage** | 6 | 0,7152 | 0,0059 | `p=0,4606` (non significatif) |
+| Classique (référence) | 3 | 0,7179 | 0,0041 | — |
+
+**Le couplage referme l'écart** : +0,90 point d'accuracy en moyenne,
+l'hermitien redevient statistiquement indiscernable du classique
+(critère de succès du protocole rempli — comparer à `0,7179`, atteint
+à `0,7152`, écart résiduel non significatif). **Hypothèse de Bertrand
+soutenue par ce résultat.**
+
+**Réserve honnête sur le mécanisme, à ne pas passer sous silence** :
+les diagnostics `‖V-K‖`/`‖W₂-W₁ᵀ‖` par couche, journalisés après
+bootstrap et après fine-tuning, montrent que ces écarts **n'ont
+quasiment pas bougé** sur ce budget court (couche 0 : `15,69→15,67` ;
+couche 1 : `15,10→15,06` ; `‖W₂-W₁ᵀ‖` couche 0 : `26,78→26,70` ; couche
+1 : `24,20→24,05` — à comparer aux valeurs de portage initiales,
+`~15,77`/`~27,03`, quasiment inchangées). **Le mécanisme n'est donc pas
+une convergence réelle vers `V=K`** à ce budget (20 epochs de bootstrap
++ 3+3 de fine-tuning est bien trop court pour ça — rappel : il fallait
+~150-200 epochs pour observer une convergence substantielle en couche
+unique). Le gain d'accuracy est réel et mesuré, mais son mécanisme
+précis reste à élucider — hypothèse la plus probable : le terme agit
+comme un **régularisateur implicite** (une pression stabilisatrice sur
+l'entraînement, indépendante de toute convergence structurelle
+effective à ce stade), pas comme la validation littérale de
+l'hypothèse « `V=K` nécessaire ». À vérifier : le même protocole avec
+un budget plus long, où `‖V-K‖`/`‖W₂-W₁ᵀ‖` auraient le temps de
+réellement converger — verrait-on un gain encore plus net, ou le
+même plateau ?
+
+**Décision (Producteur)** : résultat notable et reproductible (même
+protocole, mêmes graines que le run sans couplage), mais **portée
+reconnue comme limitée** — un seul budget, une seule tâche, mécanisme
+non élucidé. Pas encore une base pour une citation Strate 1 affirmant
+que le couplage « corrige » l'architecture hermitienne ; ce qui peut
+être dit : ce couplage améliore mesurablement les performances à ce
+budget précis, sans que le mécanisme invoqué (convergence `V=K`) soit
+confirmé par les diagnostics de poids.
+
 ## Historique des phases complétées
 
 <!-- Déplacer ici les phases terminées avec date de complétion -->
