@@ -2887,6 +2887,58 @@ du 2026-09-25/26) reprendra naturellement une fois le mécanisme de
 transmission synaptique posé (communication uniquement lorsque l'état
 superposé a collapsé) — pas abandonné, différé.
 
+#### Le biais d'ordre explique-t-il l'écart de performance ? Non, sur cette donnée (2026-09-26)
+
+**Hypothèse de Bertrand** : le biais d'ordre systématique (toujours
+`P(B→A)>P(A→B)`, jamais l'inverse) pourrait expliquer la sous-performance
+de l'hermitien face au classique trouvée dans le protocole multi-seed
+(cf. section précédente). Deux vérifications proposées : (1) le
+couplage `V=K`/`W₂=W₁ᵀ` réduit-il ce biais (piste notée, non lancée —
+Bertrand a demandé de ne pas y passer de temps maintenant, cf.
+`docs/TODO.md`) ; (2) le `bert-tiny` classique a-t-il un biais
+analogue, plus petit (test prioritaire, rapide).
+
+**Test 2 — `scripts/run_order_effect_validation_classical.py`** : même
+protocole, mêmes 8 phrases, construit sur les VRAIS poids classiques
+(`key`, `intermediate.dense` de la couche 0) — tout reste réel (pas de
+partie imaginaire), les projecteurs restent orthogonaux, le même calcul
+exact s'applique (la non-commutativité de deux projecteurs réels
+distincts est un fait général, pas propre au cas complexe).
+
+**Résultat, revue complète, écart hermitien vs classique par phrase
+(triée par longueur `T`)** :
+
+| T | écart hermitien | écart classique | ratio h/c |
+|---|---|---|---|
+| 8 | 0,0399 | 0,0478 | 0,835 |
+| 10 | 0,0270 | 0,0390 | 0,692 |
+| 12 | 0,0671 | 0,0621 | 1,081 |
+| 13 | 0,0467 | 0,0567 | 0,824 |
+| 15 | 0,0433 | 0,0568 | 0,762 |
+| 24 | 0,0425 | 0,0454 | 0,936 |
+| 25 | 0,0405 | 0,0503 | 0,805 |
+| 28 | 0,0424 | 0,0528 | 0,803 |
+
+Écart moyen : hermitien `0,0437`, **classique `0,0513` (plus grand)**.
+Sur 7/8 phrases, le ratio hermitien/classique est `<1` (moyenne ~0,82) —
+**l'hermitien montre un biais d'ordre plus petit, pas plus grand, que
+le classique.** Régularité notée en passant : pour les phrases longues
+(`T≥24`), l'écart converge vers `~0,04-0,05` dans les deux architectures
+indépendamment du contenu précis — cohérent avec le point mathématique
+déjà établi (`E[P(A→B)]=E[P(B→A)]` pour un état aléatoire ; le biais
+observé reflète une relation structurelle stable entre plongements
+réels et bases propres apprises, pas une variation fine liée au sens
+précis de chaque phrase).
+
+**Conclusion, sans détour** : ce résultat va **à l'encontre** de
+l'hypothèse de Bertrand. Le biais d'ordre n'est ni spécifique à
+l'hermitien, ni plus marqué chez lui — il est même généralement plus
+faible que chez le classique, qui pourtant performe mieux dans le
+protocole multi-seed. Il n'est donc pas, en l'état des données, un bon
+candidat pour expliquer l'écart de performance observé. Piste 1
+(couplage `V=K` réduit-il le biais ?) reste ouverte mais n'apporterait
+probablement pas grand-chose vu ce résultat — non prioritaire.
+
 ## Historique des phases complétées
 
 <!-- Déplacer ici les phases terminées avec date de complétion -->

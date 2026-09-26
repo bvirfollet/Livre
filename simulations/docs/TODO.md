@@ -26,6 +26,16 @@
   étudier l'évolution de l'écart selon la couche/position (remarque de
   Bertrand : ce test se situe à l'interface attention/FFN, prochaine
   étape naturelle = son évolution dynamique, rejoint le fil `a_rel(t)`).
+  **Piste écartée (2026-09-26)** : Bertrand a proposé que ce biais
+  d'ordre explique la sous-performance hermitien vs classique
+  (protocole multi-seed) — testé sur `bert-tiny` classique
+  (`run_order_effect_validation_classical.py`, mêmes 8 phrases) :
+  écart classique (0,0513) **plus grand** que l'hermitien (0,0437) sur
+  7/8 phrases (ratio moyen ~0,82) — va à l'encontre de l'hypothèse, le
+  biais n'est ni spécifique à l'hermitien ni plus marqué chez lui.
+  Piste restante non lancée (Bertrand : ne pas y passer de temps) : le
+  couplage `V=K`/`W₂=W₁ᵀ` réduit-il ce biais malgré tout ? — probablement
+  peu concluant vu le résultat ci-dessus, non prioritaire.
 
 - [ ] **Validation Y seul/modulation K_ana sur réseau entraîné — en
   pause** (Bertrand, 2026-09-26) : `scripts/run_kana_validation_trained.py`
