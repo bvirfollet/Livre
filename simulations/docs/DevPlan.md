@@ -2807,6 +2807,86 @@ que le couplage « corrige » l'architecture hermitienne ; ce qui peut
 budget précis, sans que le mécanisme invoqué (convergence `V=K`) soit
 confirmé par les diagnostics de poids.
 
+### Recherche — Effet d'ordre opérationnel sur le réseau entraîné (2026-09-26)
+
+**Origine** : demande de Bertrand — avant de poursuivre la validation
+Y/K_ana (mise en pause, cf. ci-dessous), vérifier que le BERT Hermitien
+entraîné a bien la qualité de non-commutativité attendue, au sens
+**opérationnel** du §2 du manuscrit (« mesurer = projeter sur la base
+propre de l'observable ; deux bases non alignées → l'ordre de
+projection change le résultat »), pas seulement algébrique
+(`[W_att,W_ffn]≠0`, déjà repéré en passant lors du test K_ana,
+`‖[W_att,W_ffn]‖=2470,6` sur le réseau entraîné, jamais formellement
+documenté comme un test à part).
+
+**Construction** (`scripts/run_order_effect_validation.py`) : deux
+observables dichotomiques, construits sur les vrais poids entraînés de
+la couche 0 (`k_proj`, `fc1`) évalués sur de vraies phrases SST-2 —
+`A` = sous-espace propre supérieur (coupure médiane) de `W_att`,
+`B` = sous-espace propre supérieur de `W_ffn`. Calcul **exact, sans
+Monte-Carlo** (projecteurs orthogonaux) : `P(A puis B)=‖Π_B Π_A z₀‖²`
+vs `P(B puis A)=‖Π_A Π_B z₀‖²`.
+
+**Remarque de Bertrand, notée pour la suite** : les deux observables
+sont construits précisément à l'interface attention/FFN — ce test s'y
+situe donc déjà. Prochaine étape naturelle, non faite ici : étudier
+comment l'écart `|P(A→B)-P(B→A)|` évolue selon la couche, la position
+dans la séquence, ou dynamiquement (rejoint le fil `a_rel(t)` déjà
+exploré).
+
+**Résultat (8 phrases de `sst2['validation']`)** :
+
+| Phrase (tronquée) | P(A→B) | P(B→A) | écart |
+|---|---|---|---|
+| it's a charming and often affecting j.. | 0,2978 | 0,3649 | 0,0671 |
+| unflinchingly bleak and desperate | 0,2844 | 0,3113 | 0,0270 |
+| allows us to hope that nolan is poised.. | 0,3009 | 0,3433 | 0,0425 |
+| the acting, costumes, music, cinema.. | 0,2883 | 0,3307 | 0,0424 |
+| it's slow -- very, very slow. | 0,3189 | 0,3657 | 0,0467 |
+| although laced with humor and a few fa.. | 0,2910 | 0,3315 | 0,0405 |
+| a sometimes tedious film. | 0,2970 | 0,3369 | 0,0399 |
+| or doing last year's taxes with your.. | 0,2939 | 0,3373 | 0,0433 |
+
+Écart moyen `0,0437` (min `0,0270`, max `0,0671`). Garde-fou de
+complétude (`‖Π_A z‖²+‖(I-Π_A)z‖²=1`) exact sur les 8 phrases
+(`0,999999`-`1,000003`, bruit numérique négligeable) — construction des
+projecteurs validée.
+
+**Lecture** : l'effet d'ordre n'est pas seulement présent, il est
+**systématiquement dans la même direction** sur les 8 phrases
+(`P(B→A) > P(A→B)` à chaque fois, jamais l'inverse) — pas un bruit
+dispersé autour de zéro, une asymétrie cohérente. C'est la démonstration
+opérationnelle demandée : mesurer l'interprétation portée par
+l'attention avant celle portée par le FFN donne une probabilité jointe
+systématiquement différente (plus faible) que l'inverse, sur le réseau
+réellement entraîné — la signature exacte du mécanisme décrit au §2 du
+manuscrit pour la cognition humaine.
+
+**Frontière de strate, explicite** : ce résultat est Strate 1 (calcul
+déterministe, vérifiable, reproductible — pas de tirage aléatoire).
+Son interprétation comme analogue direct des effets d'ordre observés
+chez l'humain (Busemeyer/Aerts) reste une analogie Strate 2 — le
+paradigme expérimental humain (sujets répondant à des questions dans un
+ordre ou l'autre) n'est pas reproduit ici à l'identique, seul le
+mécanisme mathématique (projection non commutative) l'est.
+
+**Statut méthodologique** : exploratoire (8 phrases choisies sans
+pré-enregistrement, une seule couche testée) — pas encore un protocole
+confirmatoire. La cohérence de direction sur 8/8 phrases est déjà un
+signal fort, mais un protocole formel (seuil de significativité fixé à
+l'avance, échantillon de phrases pré-enregistré, éventuellement
+plusieurs couches) resterait nécessaire avant toute citation
+`Simulations_API.md`.
+
+**Volet Y/K_ana mis en pause** (demande de Bertrand, 2026-09-26) : la
+validation du régime `Y` seul/modulation `K_ana` sur le réseau entraîné
+(`scripts/run_kana_validation_trained.py`, déjà testé une fois à petite
+échelle avec un signal net — collapse propre `K_ana=0→10`, canal de
+bruit de phase repoussant légèrement le plafond d'entropie, cf. session
+du 2026-09-25/26) reprendra naturellement une fois le mécanisme de
+transmission synaptique posé (communication uniquement lorsque l'état
+superposé a collapsé) — pas abandonné, différé.
+
 ## Historique des phases complétées
 
 <!-- Déplacer ici les phases terminées avec date de complétion -->

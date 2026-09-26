@@ -14,6 +14,27 @@
 
 ## Priorité normale
 
+- [ ] **Protocole confirmatoire — effet d'ordre opérationnel
+  attention/FFN** (posé par Bertrand, 2026-09-26, cf. `docs/DevPlan.md`,
+  section « Effet d'ordre opérationnel sur le réseau entraîné »).
+  Exploration sur 8 phrases (`run_order_effect_validation.py`) :
+  `P(A→B)≠P(B→A)` systématiquement dans la même direction sur les 8/8
+  phrases (écart moyen 0,0437) — démonstration opérationnelle de
+  non-commutativité (pas seulement algébrique) réussie. Reste à faire
+  avant citation : pré-enregistrer un échantillon de phrases et un
+  seuil de significativité, tester plusieurs couches, éventuellement
+  étudier l'évolution de l'écart selon la couche/position (remarque de
+  Bertrand : ce test se situe à l'interface attention/FFN, prochaine
+  étape naturelle = son évolution dynamique, rejoint le fil `a_rel(t)`).
+
+- [ ] **Validation Y seul/modulation K_ana sur réseau entraîné — en
+  pause** (Bertrand, 2026-09-26) : `scripts/run_kana_validation_trained.py`
+  déjà testé une fois à petite échelle avec un signal net (collapse
+  propre `K_ana=0→10`, canal de bruit de phase repoussant légèrement le
+  plafond d'entropie) — la suite attend le mécanisme de transmission
+  synaptique (communication uniquement lorsque l'état superposé a
+  collapsé), pas encore posé. Pas abandonné, différé.
+
 - [ ] **Protocole confirmatoire multi-seed — hermitien vs `bert-tiny`
   classique sur SST-2** (posé par Bertrand, 2026-09-25, cf.
   `docs/DevPlan.md`, section « Premier entraînement par gradient »).
