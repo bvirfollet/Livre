@@ -3295,6 +3295,851 @@ calibrage tant que les poids n'ont pas bougé.
    dédié (NLI/contradiction) avant d'être réévalué, cf. décision du
    2026-09-27.
 
+### Entraînement de l'interface — point d'arrêt réfléchi (2026-09-30)
+
+**Neuf itérations menées (2026-09-28/29)**, chacune corrigeant un
+problème réel, correctement diagnostiqué, avec un gain systématiquement
+faible : v1 (`γ=4` stochastique, cible mouvante, échec) → v2 (`γ=2`,
+confusion `K0`/`γ`, toujours échec) → v3 (projection déterministe pure,
+perte enfin monotone) → v4 (50 epochs + témoin déterministe, surapprentissage
+révélé) → v5 (dropout+weight decay, aucun effet mesurable) → v6 (bug
+`nan`, division par norme de token nulle) → v7 (renormalisation par
+token + `HermitianLayerNorm` d'interface, premier vrai pic d'entraînement,
+2%) → v8 (weight tying hermitien `Re(⟨w_k|z⟩)`, ~4,67%) → v9 (décodage
+bicanal amplitude+phase, `α`/`β` appris, ~5,33%, meilleur score obtenu).
+`val acc (stochastique)`, elle, n'a jamais dépassé le bruit (0-8%) sur
+aucune version — le régime d'exploitation réel n'a jamais bénéficié
+d'aucun des correctifs.
+
+**Diagnostic structurel (Bertrand, 2026-09-30)**, qui recadre tout le
+fil : la projection sur le mode fondamental de `W_total` (un seul
+vecteur propre) capture une propriété **globale et agrégée** de la
+phrase entière — analogue à la valeur moyenne d'une sinusoïde sur une
+période, qui existe mais ne renseigne ni sur la fréquence, ni sur la
+phase, ni sur la valeur en un point précis. Cohérent avec le fait déjà
+établi (28/09) que la plupart des tokens ont une amplitude **exactement
+nulle** dans ce mode (spectre dégénéré du FFN) : l'information locale
+(quel mot à quelle position) — précisément ce que la tâche de
+complétion masquée demande — est structurellement effacée par cette
+méthode d'extraction, quel que soit le raffinement apporté ensuite au
+décodeur (tying, phase, amplitude, poids appris). Les neuf itérations
+ont amélioré la lecture d'un signal appauvri à la source, pas résolu
+l'appauvrissement lui-même.
+
+**Décision initiale (Bertrand, 2026-09-30) : pause réfléchie, pas un
+correctif d'urgence.** Avant de vraiment s'arrêter, une vérification
+rapide et peu coûteuse a été menée pour trancher le diagnostic
+structurel avant de le laisser reposer — cf. ci-dessous. Le spike a
+depuis livré tous ses enseignements ; fermé le 2026-09-30.
+
+#### Vérification empirique du mur d'extinction, et tentative de correction (2026-09-30)
+
+**Test 1 — corrélation amplitude/réussite** (`scripts/verify_amplitude_vs_success.py`,
+checkpoint v9) : sur 150 exemples de validation, la norme brute au token
+masqué a une **médiane de 0** (les 3 premiers quartiles sont tous à zéro)
+et une corrélation quasi nulle avec la réussite de la prédiction
+(Pearson `-0,063`). Confirme l'ampleur du phénomène (bien plus large que
+« quelques » tokens) mais pas une relation simple amplitude→réussite —
+cohérent avec l'hypothèse qu'une query nulle produit une attention
+uniforme (lecture par moyenne générique de la phrase), pas un signal
+strictement nul, d'où un plancher d'accuracy bas mais non nul (~3-5%,
+l'ordre de grandeur observé sur tout le fil v3-v9).
+
+**Test 2 — le token `[MASK]` est-il spécifiquement désavantagé ?**
+(question de Bertrand) : extension du même script pour comparer le rang
+percentile de la position masquée aux autres positions de sa propre
+phrase. **Résultat sans ambiguïté : rang percentile moyen = 0,114
+(référence sans biais : 0,5), et `[MASK]` est la position la PLUS
+FAIBLE de sa phrase dans 87,3% des cas.** Ce n'est pas une extinction
+générique répartie au hasard — c'est quasi systématiquement la position
+masquée elle-même, dont l'embedding générique hérité du BERT classique
+occupe apparemment une direction structurellement défavorisée par la
+projection sur le mode dominant.
+
+**Tentative de correction — `[MASK]` à embedding nul (v10)** : mettre à
+zéro l'embedding réel et imaginaire de `[MASK]` dans `HermitianEmbeddings`
+avant l'entraînement. Deux bugs trouvés et corrigés en cours de route
+(à documenter pour éviter de les reproduire) :
+- **Garde numérique manquante** : la renormalisation par token
+  (`mem/mem.norm()`) amplifie du bruit numérique résiduel de `eigh`
+  quand la vraie norme est minuscule mais non nulle — sans conséquence
+  avant, devenu critique dès qu'un token a un embedding authentiquement
+  nul. Corrigé (tokens sous un seuil explicite mis à zéro plutôt que
+  normalisés) — mais ce n'était **pas** la cause du bug observé.
+- **Vraie cause, trouvée par inspection directe des logits** : `[MASK]`
+  partage la table d'embeddings utilisée par le décodeur lié
+  (weight tying, v7) — mettre sa ligne à zéro annule aussi `‖w_mask‖`
+  au dénominateur de l'amplitude normalisée (`A_k/(‖w_k‖‖z‖+ε)`), qui
+  dégénère en `bruit/ε≈10⁴` : un logit énorme et systématique à l'indice
+  `[MASK]`, qui « aspire » tout le softmax (jamais la bonne cible, d'où
+  des pertes de plusieurs milliers). Corrigé en excluant `[MASK]` des
+  sorties possibles (`logits[:, mask_token_id] = -1e9`) — `[MASK]` n'est
+  de toute façon jamais une cible valide.
+
+**Résultat, une fois le bug corrigé (v10c), comparaison propre** :
+
+| | meilleur val acc (det) |
+|---|---|
+| v9 — `[MASK]` embedding classique (intact) | 5,33% |
+| v10c — `[MASK]` embedding nul | 3,33% |
+
+**Mettre `[MASK]` à zéro dégrade légèrement le résultat, ça ne l'améliore
+pas.** Le diagnostic structurel (extinction systématique de `[MASK]`)
+est confirmé, mais le remède testé ne fonctionne pas — **piège de
+couplage circulaire** (retour Gémini, 2026-09-30) : la query de la
+cross-attention à la position masquée est directement extraite de la
+même tranche effondrée (`mem[mask_pos]`) — la vider d'énergie ne
+« libère » rien, ça supprime le peu de signal exploitable qui restait
+(même l'embedding générique et structurellement désavantagé de `[MASK]`
+portait apparemment un peu d'information utile). Une tranche vidée
+d'énergie ne peut pas servir de query pour se reconstruire elle-même.
+
+**Bilan du spike, fermé le 2026-09-30** :
+1. Synergie bicanale validée (amplitude normalisée + phase relative
+   surpassent nettement chacune des deux seules, cf. ablation ci-dessus).
+2. Extinction systématique du token masqué mise en évidence (87,3%),
+   diagnostic structurel confirmé empiriquement.
+3. Impasse constatée sur la query extraite de la tranche effondrée —
+   le couplage circulaire, pas le contenu de l'embedding d'entrée, est
+   le vrai verrou.
+4. Pistes ouvertes pour la suite, non engagées : une query découplée/
+   positionnelle (ne dérivant pas de l'état potentiellement vidé), et la
+   tokenisation native sur le tore de phase unitaire `𝕋^d` déjà notée
+   dans `docs/TODO.md`.
+
+Scripts conservés : `scripts/ablation_decoder_signal.py`,
+`scripts/verify_amplitude_vs_success.py`. Dix checkpoints (`v1`-`v10c`)
+conservés dans `docs/results/` pour référence future.
+
+#### Spike suite — query découplée, tokenisation torus, et cause exacte de l'extinction (2026-09-30)
+
+**Query découplée (v11)** : la query de la cross-attention à la position
+masquée remplacée par la coordonnée de position pure (indépendante de la
+dynamique de collapse), au lieu de `mem[mask_pos]` — teste directement le
+« couplage circulaire » identifié ci-dessus. **Résultat : identique à v9
+au chiffre près (5,33% de meilleur val acc déterministe)**, isolément.
+Le couplage circulaire n'est donc pas le facteur contraignant — la
+mémoire elle-même (pas seulement la query) reste appauvrie, quelle que
+soit sa source.
+
+**Spike tokenisation torus** (`scripts/spike_torus_embeddings.py`) :
+hypothèse — projeter chaque composante des embeddings de mots sur le
+cercle unité (`w_k[j]=w_k[j]/(|w_k[j]|+ε)`, un phaseur pur par
+dimension, `𝕋^d`) puis refaire le bootstrap réduirait la dégénérescence
+du mode dominant. Deux squelettes comparés (baseline vs torus, même
+bootstrap 150 phrases/20 epochs, courbes de perte nettement différentes
+confirmant que le changement est réel et pris en compte). **Résultat :
+la dégénérescence mesurée est identique au chiffre près entre les deux
+versions (93,27% de tokens à amplitude quasi nulle dans les deux cas)**
+— vérifié non-artefact (embeddings authentiquement différents avant et
+après bootstrap, cf. script). **La tokenisation est disculpée** : le
+verrou n'est pas lexical.
+
+**Vérification du biais d'échantillonnage** (`scripts/measure_angular_diversity.py`,
+demande de Bertrand) : les représentations de tokens des phrases de
+diagnostic sont-elles anormalement regroupées (biais) ou bien
+distribuées ? Écart angulaire de Fubini-Study mesuré sur 1651 paires de
+tokens (15 phrases) : moyenne `1,4012 rad` sur un maximum de `π/2≈1,5708`
+(quasi-orthogonalité, 89,2% du maximum), **0% des paires dans la tranche
+`[0 ; 0,314)`** (aucun regroupement à petit angle). Cohérent avec la
+concentration de la mesure attendue en dimension 128 (Johnson-Lindenstrauss)
+— pas un artefact de sélection des phrases. **Le biais d'échantillonnage
+est écarté.**
+
+**Tentative de mécanisme causal — infirmée par la mesure directe.**
+Hypothèse proposée (Gémini, 2026-09-30) : `W_ffn=I_T⊗M_ffn` (bloc
+répété, dégénérescence de multiplicité `T`) écraserait `W_att` en
+magnitude/norme spectrale, empêchant toute levée de dégénérescence —
+analogie avec la localisation d'Anderson (potentiel local trop rigide
+empêchant l'onde de s'étendre). **Vérifié directement sur les 15 phrases
+de diagnostic, résultat contraire à l'hypothèse** :
+
+| | `‖·‖_F` (moyenne) | norme spectrale |
+|---|---|---|
+| `W_att` | ~540 | ~202-208 (varie selon la phrase) |
+| `W_ffn` | ~228 | 25,1059 (constant, indépendant du contenu) |
+
+**`W_att` domine `W_ffn` d'un facteur ~2,4× (Frobenius) et ~8× (norme
+spectrale/opérateur) — l'inverse de ce qu'affirmait le mécanisme
+proposé.** L'explication par simple écrasement de magnitude est donc
+fausse telle qu'énoncée. Ce qui reste plausible, non vérifié : ce n'est
+pas la norme globale de `W_att` qui compte pour lever la dégénérescence,
+mais sa **projection spécifique sur le sous-espace propre dégénéré** de
+`W_ffn` — un opérateur de grande norme globale peut avoir une projection
+faible ou mal formée sur un sous-espace particulier. Cette vérification
+plus fine (décomposer `W_att` dans la base propre dégénérée de `W_ffn`,
+mesurer l'ampleur de la levée de dégénérescence qu'elle induit
+réellement) n'a pas été faite — mécanisme exact de l'extinction encore
+ouvert, à ne pas présenter comme établi.
+
+**Mécanisme causal définitif, trouvé par audit du code plutôt que par
+nouvelle mesure (2026-09-30)** : `build_layer_operators`
+(`run_order_effect_validation.py`, réutilisée telle quelle depuis le fil
+« effet d'ordre non-commutatif » pour construire la dynamique de collapse
+de l'interface) construit `w_att` **et** `w_ffn` en ne remplissant jamais
+que le bloc diagonal `(t,t)` de chaque token — zéro terme croisé
+`(t,s)`, `t≠s`, sans aucune exception. `W_total=w_att+w_ffn` est donc
+**exactement bloc-diagonal**, et un opérateur bloc-diagonal a des
+vecteurs propres qui vivent nécessairement à l'intérieur d'un seul bloc
+— une conséquence algébrique triviale, pas un effet physique (ni
+localisation d'Anderson, ni théorie des perturbations quasi dégénérées,
+ni magnitude relative de `W_att`/`W_ffn`, toutes des pistes maintenant
+caduques). **Ce générateur n'a jamais eu la capacité de mélanger
+l'information entre tokens, par construction** — il a été écrit pour un
+problème différent, déjà explicitement documenté comme tel : le
+docstring de `shared_ffn_attractor_projector` (même fichier, corrigé le
+2026-09-26) énonce déjà noir sur blanc *« comme `W_total` est
+bloc-diagonal... toute l'expérience se réduit exactement à une
+dynamique à deux projecteurs de rang 1 confinée dans le sous-espace
+`ℂ^d` du token saillant »*. Cet avertissement existait au moment où
+`dominant_mode_projection` a été écrite (2026-09-28, réutilisant la même
+fonction) mais n'a pas été relu/propagé à cette occasion — la faille
+n'est pas un manque d'information, mais l'absence d'un déclencheur
+forçant sa consultation au moment de la réutilisation (cf. réflexion
+méthodologique de Bertrand ci-dessous, et `docs/TODO.md`).
+
+**Bilan factuel complet** : extinction à 93% du mode dominant confirmée
+sur trois fronts d'élimination expérimentale (tête MLM, géométrie des
+embeddings, diversité des phrases testées) — tous corrects mais visant
+des causes secondaires. La cause première est structurelle et
+définitive : `W_total` ne peut pas représenter de couplage inter-tokens
+dans sa construction actuelle. Un vrai `W_att` avec termes croisés
+(`S_ts=Re(q_t·k_s^*)` pour toutes les paires `(t,s)`, pas seulement
+`t=s`) est un prérequis avant toute reprise de ce fil — mais pas encore
+engagé : priorité donnée d'abord à la formalisation d'un registre de
+méta-information sur les hypothèses de conception du code (cf.
+`docs/TODO.md`), pour éviter de reproduire ce même mode de défaillance.
+
+#### Registre des hypothèses de conception + premier `W_att` dense (2026-09-30)
+
+**Registre** (`scripts/scan_assumptions.py`, proposition Bertrand) :
+convention `PORTÉE:`/`INVALIDE_SI:` dans les docstrings, extraite
+automatiquement vers `docs/assumptions_registry.md` (sous-produit du
+code, jamais édité à la main). 23 fonctions annotées dans 16 fichiers
+(`src/hermitian/`, `src/hopfield/`, `src/superposition/`, `src/weights/`,
+2 scripts) — dont les 4 fonctions à l'origine du bug de ce fil. Objectif :
+un déclencheur explicite à consulter avant toute réutilisation d'une
+fonction existante dans un nouveau contexte, là où l'avertissement du
+2026-09-26 n'a pas été relu le 2026-09-28.
+
+**`build_dense_attention_generator`** (`src/hopfield/equivalence.py`) :
+premier `W_att` à véritables termes croisés inter-tokens, construit
+comme `H_scores⊗I_d` (`H_scores=(S+S†)/2` symétrisée sur toute la
+séquence, même principe que `HermitianSelfAttention`). Additionné à
+`W_ffn=I_T⊗M_ffn` (inchangé), la somme forme une **somme de Kronecker**
+(`A⊗I+I⊗B`), dont les vecteurs propres sont des produits — plus
+nécessairement localisés à un seul token. **Test unitaire confirmé sur
+données aléatoires** (`tests/test_dense_attention_generator.py`) :
+hermiticité, présence de termes croisés non nuls, et surtout — le
+vecteur propre dominant de `W_att+W_ffn` répartit désormais son poids
+sur plusieurs tokens (pas un seul, contrairement au cas bloc-diagonal
+pur). 72/72 tests toujours verts.
+
+**Vérifié sur données réelles (2026-09-30, `scripts/verify_dense_attention_degeneracy.py`)** :
+même squelette baseline entraîné, mêmes 15 phrases de diagnostic que la
+mesure du 93,27% (comparaison directe et appariée). **Résultat sans
+ambiguïté** :
+
+| | bloc-diagonal (`build_layer_operators`) | `W_att` dense (Kronecker) |
+|---|---|---|
+| médiane par token | 0,0000 | 0,2415 |
+| fraction quasi éteinte (norme<0,05) | 93,27% | **0,90%** |
+| phrases avec signal sur >1 token | 0/15 (implicite) | **15/15** |
+
+La dégénérescence est quasiment éliminée, et la distribution des normes
+par token devient homogène (min=0,008, max=0,499, moyenne=0,246) plutôt
+que bimodale (0 ou 1). **La cause racine est confirmée jusqu'au bout de
+la chaîne de vérification** — pas la magnitude relative de `W_att`/`W_ffn`
+(infirmée le 2026-09-30), pas la tokenisation (disculpée), pas la
+diversité des phrases (disculpée), mais bien l'absence de termes croisés
+dans le générateur, corrigée par cette construction.
+
+**Prochaine étape naturelle, non engagée** : reprendre l'entraînement de
+l'interface encodeur/décodeur (`train_cross_attention_interface.py`)
+avec ce nouveau générateur à la place de `build_layer_operators`, main-
+tenant que la mémoire transmise à la cross-attention n'est plus
+structurellement appauvrie.
+
+### Suite — v12 à v18 : dégénérescence de factorisation, température,
+### abandon de la parallélisation, test Chladni (2026-09-30/2026-10-01/02)
+
+**v12** (générateur dense, `dominant_mode_projection` seule, k=1) :
+meilleur val acc (det) = 4,00% — **inférieur** à v9/v11 (5,33%), malgré
+la correction de l'extinction à 93%. Surprenant, analysé plus bas.
+
+**Diagnostic de Gémini confirmé algébriquement et empiriquement
+(2026-09-30)** : `w_total = H_scores⊗I_d + I_T⊗block_ffn` est une somme
+de Kronecker exacte (vérifié directement dans le code, `block_ffn`
+identique sur toute la diagonale). Propriété algébrique inconditionnelle :
+tout vecteur propre s'écrit `u⊗v`, donc le mode dominant unique porte
+**le même vecteur sémantique `v` sur tous les tokens**, à un scalaire
+complexe près — mesuré directement : similarité de Fubini-Study entre
+tokens d'une même phrase = **1,0000 exactement** sur 1628 paires. Ce
+n'est pas un problème de volume de données (piste `N_TRAIN` testée et
+infirmée, cf. ci-dessous), c'est structurel.
+
+**Piste 1 — superposition de k modes (v13, k=8, N=800)** : remplace
+`dominant_mode_projection` par `superposed_mode_projection` (combinaison
+pondérée des k modes de plus fort recouvrement de Born, toujours
+déterministe). Casse bien la factorisation (similarité Fubini-Study
+moyenne tombée à 0,64, médiane 0,67) mais l'accuracy top-1 empire encore
+(3,33%, pire que v12).
+
+**Test discriminant "plus de données" (v14, N=4000, WikiText-103)** :
+WikiText-2 plafonne à 1528 exemples valides (T≤20) au total — basculé sur
+WikiText-103 (même famille de texte, ~100x plus de volume) pour le jeu
+d'entraînement, validation inchangée sur WikiText-2. **Résultat : encore
+pire** (2,00% top-1, plafond atteint dès l'epoch 2) — **infirme
+l'hypothèse du volume d'échantillon**, contrairement à l'intuition de
+départ.
+
+**Diagnostic de rang de Born (`scripts/diagnose_born_rank.py`,
+2026-10-01)** — proposé par Gémini : l'évaluation argmax/cross-entropy
+traite une sortie en superposition comme une faute, masquant peut-être
+un signal réel. Mesure le rang du bon token dans le spectre de
+recouvrement, pas seulement l'argmax. **Résultat qui renverse la lecture
+précédente** : sous le rang médian des logits bicanal et le Top-50, la
+tendance est **inverse** de l'accuracy top-1 — v14 (jugé "le pire" en
+top-1) porte en fait le plus de signal (rang médian 296, Top-50 32,0%)
+de toute la série v12-v14. L'accuracy top-1 sur N=150 nous faisait lire
+l'inverse de la tendance réelle.
+
+**Calibration de la température τ (v15-v16-v18)** — la cross-entropie
+standard force `P(target)→1`, incompatible avec une cible intrinsèquement
+superposée. τ a un fondement physique réel (pondération de Boltzmann,
+`P(k)∝exp(logit_k/τ)`), contrairement à la marge contrastive (heuristique
+sans analogue physique direct dans ce cadre). Mesure de l'échelle des
+logits sur v14 : écart-type total ≈0,91 (dominé par la phase,
+`α·cosΔθ`), écart top1/top2 réel ≈0,11 (8x plus petit) — le signal fin
+vit entre ces deux échelles.
+- v15 (τ=2,5, N=4000) : **meilleur point trouvé toutes séries
+  confondues** — Top-1=2,67%, Top-10=17,33%, Top-50=33,33%, rang logits
+  médian=393(cohérent, parfois noté 393 selon le run).
+- v16 (τ=5/20/50, N=4000) : confirme la **falaise thermique** — à τ=50,
+  le rang médian du Born brut (15258) devient **statistiquement
+  indiscernable du hasard** (15261 attendu), Top-1=0,00%. Dégradation
+  monotone de 2,5 à 50 sur Top-10/Top-50/rang logits.
+- v18 (τ=1,5/2,0/3,0/3,5, N=1000 — sous-ensemble du cache N=4000) :
+  balayage resserré demandé pour localiser le sommet. **Résultat
+  bruyant, pas de pic net** : τ=1,5 domine sur ce sous-ensemble
+  (Top-50=30,7%, rang logits=371), pas τ=2,5-3 comme anticipé — mais
+  N=1000 et validation à 150 exemples ne permettent pas de trancher
+  proprement plus finement que la fenêtre `τ∈[1-5]` déjà établie par
+  v16. Pas directement comparable en valeur absolue aux runs N=4000/800
+  (volume d'entraînement différent).
+
+**Test de l'hypothèse Chladni (2026-10-01, contribution Gémini
+`Dark_knowledge_Chaldni`)** — réserve factuelle d'abord : la contribution
+affirmait à tort que la dynamique de figures de Chladni était
+« démontrée » sur l'architecture réelle ; ce n'est pas le cas (seul un
+Hopfield-jouet N=4 symétrique a été testé, cf. piste ouverte plus haut
+dans ce fichier). Sonde passive ajoutée à `diagnose_born_rank.py`
+(`loss_smooth`/`loss_valley`, cf. fonction `compute_chladni_metrics`) —
+réserve méthodologique : suppose un ordre spatial entre dimensions
+adjacentes de `D_MODEL` qui n'est garanti nulle part dans l'architecture.
+**Résultat : aucune corrélation avec la qualité du checkpoint** (v15, le
+meilleur de la série, n'a pas le `loss_smooth` le plus bas — c'est v14)
+et **pas d'explosion à τ=50** (0,9533, dans la fourchette des autres
+runs). Correspond exactement aux critères de réfutation que Gémini
+avait lui-même posés (« valeur stagnante/erratique », « aucune
+sensibilité thermique »). Sous cette sonde précise, l'hypothèse n'est
+pas confirmée — probablement à cause du défaut méthodologique
+d'ordonnancement arbitraire des dimensions, pas une réfutation de
+l'intuition physique sous-jacente (laquelle reste plausible : un
+système à amplitudes complexes avec interférence a des raisons
+structurelles de présenter un comportement nodal, cf. discussion avec
+Bertrand). Piste non abandonnée, sonde à reformuler si reprise.
+
+**Reprise et correction de la sonde Chladni (2026-10-02)** — Bertrand :
+« ne confonds pas le fait que tu n'aies pas une explication sous la
+forme qui te convient et le fait que ça ne soit pas sérieux ». Bug
+trouvé sur la première correction (axe TOKEN via `mem`) : la quantité
+mesurée ne dépendait que du squelette gelé + cache de validation,
+**jamais** des poids entraînés (`cross_attn`) — valeur identique bit
+pour bit sur les 11 checkpoints testés. Validation de principe demandée
+par Bertrand avant tout nouveau run complet : cas synthétiques
+(rampe lisse→courbure≈0, constant→0, bruit blanc→0,70, nœud isolé→0,35,
+onde stationnaire→0,48, T=2→`None`) — métrique saine, ordre attendu
+respecté. Corrigé : `extract_cross_attn_weights` réplique le calcul
+interne de `HermitianCrossAttention.forward` jusqu'à `attn_weights`
+(dépend réellement des poids `q_proj`/`k_proj` appris, confirmé sur
+exemple isolé : v12→2,70 vs v15→5,88, valeurs différentes). **Résultat
+sur les 11 checkpoints, cette fois fiable** : aucune corrélation avec
+Top-50 (v15, meilleur de la série, courbure=5,68 > v14, moins bon,
+courbure=2,29) et **τ=50 a la courbure la PLUS BASSE** du groupe v16
+(1,80) — inverse exact de « l'explosion thermique » prédite. Verdict
+négatif net, cette fois sur une mesure confirmée sensible au checkpoint
+(pas un artefact de bug).
+
+**Troisième test, sans ambiguïté de choix d'axe (2026-10-02)** —
+statistique d'espacement des valeurs propres de `W_total`
+(`r` d'Oganesyan-Huse 2007, `r_n=min(s_n,s_{n+1})/max(s_n,s_{n+1})`),
+ne dépend que du spectre déjà caché, aucun choix de « quel axe est
+spatial ». Référence : Poisson (régulier/intégrable, cohérent avec une
+vraie structure nodale) `<r>≈0,3863` ; GUE (hermitien chaotique
+générique) `<r>≈0,5996`. Mesure réelle sur 150 exemples de validation :
+`<r>=0,4664` — intermédiaire, ambigu en apparence. **Contrôle
+indispensable ajouté avant interprétation** : `W_total` est une somme
+de Kronecker exacte (`H_scores⊗I_d + I_T⊗block_ffn`, démontré plus tôt
+dans ce fichier) — une somme de Kronecker de deux spectres quelconques
+produit mécaniquement une statistique intermédiaire même sans aucune
+structure Chladni réelle (effet de convolution des spectres composants).
+Témoin : somme de Kronecker de matrices GUE **aléatoires** indépendantes
+(mêmes tailles `T×T`/`d×d`, 35 tirages, `T=8..20`) → `<r>=0,3866`,
+quasiment identique à Poisson pur. **Le `W_total` réel (0,4664) s'écarte
+nettement de ce témoin — vers GUE, pas vers Poisson.** Les poids Q/K/FFN
+appris introduisent une vraie corrélation spectrale, mais dans le sens
+opposé à l'hypothèse Chladni (plus chaotique que le bruit pur, pas plus
+régulier/nodal).
+
+**Verdict final sur l'hypothèse Chladni : infirmée proprement, avec
+contrôle, sur le seul test des trois exempt d'ambiguïté de choix d'axe.**
+Piste positive en sous-produit, non creusée : l'excès de répulsion
+spectrale (vers le chaos) plutôt que la régularité pourrait relever d'un
+thème de frustration/complexité pour le manuscrit, distinct de la
+résonance ordonnée proposée initialement par Gémini.
+
+**Décomposition architecture/apprentissage (2026-10-02)** — retour de
+Gémini sur ce résultat : lecture "verre de spin"/"frustration
+géométrique" jugée excessive par Bertrand et Claude (la statistique `r`
+signe une répulsion de niveaux générique — conjecture de
+Bohigas-Giannoni-Schmit, chaos quantique ↔ RMT — pas spécifiquement un
+mécanisme de verre de spin ; et `0,4664` reste bien plus proche de
+Poisson que de GUE, pas "à la frontière exacte" comme annoncé). Bertrand
+propose plutôt : symptôme d'un apprentissage défectueux, ou signature
+d'une forte énergie dans les exemples appris — à garder comme intuition,
+pas verdict. Confondant éliminé par un contrôle supplémentaire : squelette
+à poids **totalement aléatoires** (ni projection BERT, ni bootstrap, ni
+MLM) → `<r>=0,4087`, contre `0,3866` pour le témoin Kronecker pur et
+`0,4664` pour le squelette MLM entraîné. **L'effet architectural pur
+(Q/K partagent la même entrée) ne compte que pour +0,022 ; l'apprentissage
+ajoute +0,058 par-dessus, plus de 2x plus que l'effet architectural seul.**
+La corrélation spectrale n'est donc pas qu'un artefact de construction —
+l'apprentissage y contribue réellement, pour la part dominante. Ne
+tranche pas encore entre les deux intuitions de Bertrand (défaut
+d'apprentissage vs énergie des exemples) — cf. `docs/TODO.md` pour la
+piste de suivi, non engagée pour l'instant.
+
+**Tentative de parallélisation du précompute (2026-10-01/02,
+ABANDONNÉE)** — observation de Bertrand : la boucle séquentielle de
+précompute (`eigh` par exemple) ne dépassait pas ~45-60% d'utilisation
+CPU. Testé `ProcessPoolExecutor` à plusieurs configurations :
+- 16 processus x 1 thread, `fork` : **deadlock réel** (0% CPU, 0s de
+  temps CPU après 13 min) — pool de threads OpenMP/MKL hérité dans un
+  état verrouillé incohérent par les processus fils.
+- 4 processus x 4 threads, `fork` : même deadlock (dès que
+  `PRECOMPUTE_THREADS_PER_WORKER>1`).
+- 4 processus x 4 threads, `spawn` (réimport propre, pas de pool
+  hérité) : fonctionne, mais débit mesuré bout en bout **plus lent**
+  que le séquentiel (1,18s/exemple contre 0,795s/exemple) — l'overhead
+  de réimport/pickling par worker dépasse le gain.
+- Micro-benchmark isolé d'un seul `eigh` (T·d≈1792) : gain ~10x de 1 à 8
+  threads (12,3s→1,27s, algorithme *divide-and-conquer* très parallèle
+  en interne), mais **effondrement à 16 threads** (30,15s/eigh, pire
+  qu'1 thread) — 8 threads (défaut PyTorch) était déjà quasi optimal.
+  **Conclusion : la boucle reste séquentielle**, `torch.set_num_threads(8)`
+  fixé explicitement. Consigné en détail dans le code
+  (`build_cached_examples`) pour ne pas retenter cette piste sans
+  relire cette note.
+
+**Reste à faire** : la perte contrastive à marge (option 2 de l'arbitrage
+τ/marge/Born non normalisé) n'a pas encore été testée — seule τ a été
+explorée jusqu'ici. L'option 3 (énergie de Born non normalisée +
+répulsion) reste au backlog (`docs/TODO.md`), jugée plus risquée
+(effondrement de représentation sans terme répulsif, reconnu par
+Gémini). Le sommet exact de τ dans la fenêtre `[1-5]` reste à préciser
+avec un protocole moins bruyant (plus d'exemples de validation et/ou
+plusieurs seeds) avant de le considérer comme acquis.
+
+### Perte de résonance harmonique (v19) — gain illusoire, effondrement
+### de représentation confirmé (2026-10-02/03)
+
+Traduction exécutable de la contribution Gémini
+`représentation_sémentique_résonnante` : `resonance_harmonic_loss`
+(maximise le recouvrement de Born normalisé avec la cible + terme
+répulsif sur négatifs lexicaux échantillonnés, `N_NEG=32`,
+`lambda_dispersion=0.5`). Entraîné sur le cache complet N=4000 (même
+squelette/cache que v15). **Gain de rang de Born spectaculaire** :
+rang médian 3405 contre 19297 pour v15 ; Top-1=4,67% (meilleur de la
+lignée générateur dense depuis v12).
+
+**Invalidé par le test de diversité inter-exemples** (similarité de
+Fubini-Study entre `z_out` de 150 exemples de validation différents) :
+médiane=0,9038, moyenne=0,8522 — très élevé pour des vecteurs
+indépendants en dimension 128. Paires de même mot cible vs cibles
+différentes quasi indistinguables (0,8696 vs 0,8521, écart de 0,0175
+seulement) — le réseau ne discrimine presque pas selon le contexte
+réel. Confirmé par décomposition spectrale (SVD de la matrice des 150
+`z_out`) : **une seule composante explique 86,3% de la variance**, deux
+composantes 94,4%, sur 128 dimensions disponibles — effondrement
+dimensionnel quasi total (rang effectif ≈1-2).
+
+Conclusion : le gain de rang de Born était porté par une direction
+générique partagée par tous les contextes, pas un apprentissage
+contextuel réel — exactement le mode d'échec prédit avant
+l'entraînement (type SimSiam/BYOL sans ancrage suffisant). Le terme
+répulsif sur négatifs lexicaux seul ne suffit pas à empêcher
+l'effondrement inter-exemples (il repousse `z_out` des mots du
+vocabulaire non pertinents, mais ne compare jamais `z_out` de deux
+exemples différents entre eux). Pistes de correction identifiées mais
+non engagées : terme contrastif inter-exemples (nécessite de
+restructurer la boucle en minibatch — actuellement un exemple à la
+fois) et/ou régularisateur de variance/décorrélation type VICReg
+(moins invasif). **v19 abandonnée en l'état.**
+
+### Embeddings — direction de phase indépendante (v20b/v21, 2026-10-03)
+
+**Origine du chantier** : en reprenant le scan d'angles de phase
+(ci-dessus, §Chladni/statistique de niveaux), la distribution mesurée
+montrait un artefact suspect — pic brutal exactement à 0°/180°, pas une
+structure progressive. Diagnostic : la partie imaginaire des embeddings
+ne représentait que **~6% de la norme réelle** en moyenne (`word_embeddings_imag`
+vs `word_embeddings_real`) — héritage du portage BERT, `theta_max=π/10`
+bridé depuis le 2026-09-25 (`graph_laplacian_phase_word_init`) pour
+éviter de corrompre le canal réel (version non bridée testée alors :
+corruption de ~19% du vocabulaire, `cos(θ)` s'effondrant ou changeant
+de signe).
+
+**Audit passif** (`scripts/audits/scan_theta_max_phase_schemes.py`,
+sauvegardé pour re-audit) : comparaison du schéma multiplicatif
+historique (`z=w_BERT·e^{iθ}`) contre un schéma additif (`z_real=w_BERT`
+intact, `z_imag=‖w_BERT‖·sin(θ)`) à plusieurs `theta_max`. Résultat net :
+à `theta_max` égal, même ratio imag/réel pour les deux schémas, mais le
+multiplicatif corrompt le canal réel de façon croissante (3,7% à 60°,
+effondrement numérique total à 90°) alors que l'additif reste à **0% de
+corruption à tout `theta_max` testé**, au prix d'une inflation modeste
+de la norme totale (+4,9% à 90°).
+
+**Objection de Bertrand (2026-10-03), confirmée et corrigée** : dans
+les deux schémas, `z_imag=f(θ)·w_BERT` reste **colinéaire** à `w_BERT`
+— une seule phase globale `θ` par mot appliquée identiquement aux 128
+dimensions (`z_d=w_d·e^{iθ}` pour tout `d`), aucune structure interne
+multi-harmonique possible (analogie : un accord de musique retardé en
+bloc, pas des notes à décalages indépendants). Corrigé par
+`phase_scheme="independent"` dans `graph_laplacian_phase_word_init` :
+réutilise la MÊME décomposition spectrale du graphe k-NN déjà codée,
+mais garde les `d_model` vecteurs propres suivants (pas seulement le
+vecteur de Fiedler) comme direction par mot — intuition de Bertrand,
+confirmée empiriquement quasi-orthogonale à `w_BERT` (`|cos|` moyen
+mesuré = 0,068, `scripts/audits/test_spectral_direction.py` — à
+déplacer dans `scripts/audits/` si repris). Coût de calcul négligeable
+(`eigsh` à `k=d_model+1` au lieu de `k=2` : 27,6s sur bert-tiny,
+30522 tokens, une fois à la construction).
+
+Squelette MLM ré-entraîné avec `phase_scheme="independent"`,
+`theta_max=90°` : `docs/results/trained_mlm_bichannel_v20b_independent_theta90_2026-10-03.pt`
+(`HERMITIAN_MLM_CHECKPOINT` mis à jour — **tous les checkpoints
+d'interface v12-v19 ne sont plus comparables**, entraînés sur l'ancien
+squelette). Accuracy MLM quasi identique à l'original : sonde gelée
+19,88% / fine-tuning complet 22,79% (contre 19,95%/23,05% pour le
+squelette `theta_max=π/10` du 2026-09-27) — aucune régression.
+
+Interface ré-entraînée dessus (v21, cross-entropie τ=2,5, config v15) :
+rang Born quasi identique (19056 vs 19297) mais Top-10/Top-50 en
+retrait (8,0%/25,3% contre 17,3%/33,3%) — la richesse de phase ne s'est
+pas (encore) traduite en gain d'accuracy pour la petite interface
+actuelle.
+
+**Scan d'angles refait sur v21** : l'artefact a disparu — distribution
+lisse et continue (pic à 0°/conjonction, creux à ±90°, remontée douce
+vers ±180°/opposition), pas de pics discrets isolés aux angles d'aspect
+(60°/90°/120°). Résidu hors-plan (`span{vérité1,vérité2}`) encore plus
+élevé qu'avant (93,0%/96,2% contre 90,7%/91,9%) — **jugé normal par
+Bertrand**, pas un signe d'insuffisance du cadre : il n'y a aucune
+raison que la majorité des 30522 mots du vocabulaire entrent en
+relation avec un exemple donné, un résidu élevé en moyenne est attendu.
+
+**⚠️ Invalidation (2026-10-03)** : test de diversité Fubini-Study +
+décomposition spectrale refait sur v21 (demandé par Bertrand après coup,
+jamais fait avant) — **v21 est encore plus effondré que v19** :
+similarité Fubini-Study médiane=0,9918 (contre 0,9038 pour v19), même
+cible vs cibles différentes quasi indiscernables (0,9890 vs 0,9879), et
+**une seule composante explique 98,81% de la variance** de `z_out` sur
+150 exemples (contre 86,3% pour v19). L'effondrement n'est donc pas
+spécifique à la perte harmonique — il se produit aussi avec la
+cross-entropie standard sur ce petit module d'interface, et la
+richesse de phase n'a pas aidé (possiblement donné plus de raccourcis
+à exploiter). **Conséquence directe : le scan d'angles ci-dessus (fait
+sur `z_out` de v21) est probablement contaminé par cet effondrement —
+sa distribution lisse reflète surtout la structure de la table
+d'embeddings vue à travers une direction quasi-fixe, pas une vraie
+variation contextuelle. À ne plus citer comme résultat fiable.** Les
+tests 1 et 2 ci-dessous (couplage d'attention, transmission) ne sont
+PAS affectés : ils travaillent directement sur `layer0.attention.q_proj/
+k_proj` et `layer0.forward` du squelette gelé, sur des phrases brutes,
+sans jamais passer par l'interface entraînée.
+
+### Recadrage de Bertrand sur la lecture du scan d'angles (2026-10-03)
+
+Deux corrections importantes à la lecture initiale du scan :
+1. Chercher un pic net était la mauvaise attente — un gradient doux
+   fort à 0°/180°, plus faible à 90°, EST la structure attendue
+   (hiérarchie d'accessibilité : conjonction/opposition les aspects les
+   plus "évidents" à détecter statiquement, carré ensuite). Avec un
+   orbe réel de 5-10° en pratique astrologique, un pic large est
+   cohérent, pas contraire à l'hypothèse.
+2. **Trigone/sextile ne sont pas censés montrer plus de signal brut**
+   dans un histogramme de magnitude — leur effet relationnel allégué
+   est fonctionnel/dynamique (favoriser le transfert d'énergie,
+   "principe d'aubaine" — un soutien externe non sollicité dans
+   l'action/décision de l'autre partie), pas une fréquence de
+   co-occurrence statique. Référence retrouvée dans les contributions
+   Gémini : `contributions/gémini/Demonstration_turbulance`,
+   lignes ~5635-5726 — trigone (120°) = conduction balistique/transport
+   d'énergie sans résistance (analogie graphène sp², somme des phases
+   nulle `1+e^{i2π/3}+e^{i4π/3}=0`, système fermé auto-nettoyant) ;
+   sextile (60°) = pont structurel façon liens faibles de Granovetter,
+   canal d'échange à fort potentiel de création, exige une impulsion
+   minimale pour s'activer.
+
+### Test 1 — distribution naturelle du déphasage d'attention (2026-10-03)
+
+Script : `scripts/audits/` (à y déplacer si repris —
+actuellement en scratchpad). Mesure `Δθ_ts=arg(S_ts)` où
+`S_ts=β·(q_t·conj(k_s))` (déjà calculé dans
+`build_dense_attention_generator`), sur des paires de tokens réelles
+(150 phrases WikiText-2, squelette v20b), pondéré par `|S_ts|`.
+Correction méthodologique actée avant de coder : comparer `Re(S)` à
+`|S|` en fonction de `Δθ` aurait été une **tautologie**
+(`Re(S)=|S|cos(Δθ)` est vrai par définition de l'argument d'un
+complexe, pas une découverte empirique) — la vraie question testable
+est la distribution naturelle de `Δθ_ts` dans des phrases réelles.
+
+**Résultat (12 bins de 30°)** :
+
+| Région | Fraction de l'énergie `\|S\|` |
+|---|---|
+| Conjonction `[-30°,+30°]` | **78,1%** |
+| `[±30°,±60°]` (zone sextile) | 12,7% |
+| `[±60°,±90°]` (zone carré) | 3,6% |
+| `[±90°,±120°]` | 1,8% |
+| `[±120°,±150°]` (zone trigone) | 1,6% |
+| Opposition `[±150°,180°]` | 2,2% |
+
+Décroissance monotone depuis la conjonction, pas de second pic isolé à
+l'opposition ou au carré. Le langage réel se place presque toujours
+proche de la conjonction en termes de couplage Q/K — conforme à la
+hiérarchie d'accessibilité attendue, encore plus tranchée que prévu.
+Lecture de Bertrand : le sextile/trigone, précisément parce qu'ils sont
+rares dans cette distribution naturelle, restent de bons candidats
+pour l'effet "aubaine" — peu fréquents donc significatifs quand ils
+apparaissent, pas dominants par défaut.
+
+### Test 2 — transmission sans perte / conduction balistique (2026-10-03)
+
+Même squelette, question différente : pas la magnitude de couplage,
+mais l'effet dynamique d'un token sur la trajectoire d'un autre.
+Méthode par perturbation finie : pour chaque token `t` d'une phrase,
+perturbation relative de l'amplitude d'entrée (`±5%`), repassage de la
+couche complète (`layer0.forward`, attention+FFN+normes), mesure du
+coefficient de transfert `T(t→s)=‖Δout_s‖/‖Δin_t‖` pour chaque autre
+position `s`, binné par `Δθ_ts` (même mesure qu'au test 1).
+
+**Résultat brut** : le profil de `T(t→s)` suit presque exactement la
+même forme que le test 1 — maximum à la conjonction (0,161-0,166),
+décroissance monotone jusqu'à l'opposition (0,081-0,092). **Pas de
+bosse isolée à 60-120°** — sous cette mesure, la transmission n'est pas
+spécifiquement "sans perte" aux angles trigone/sextile en valeur
+absolue.
+
+**Calcul dérivé, exploratoire, non pré-enregistré** (à prendre comme
+piste, pas comme confirmation) : en normalisant le transfert par la
+force de couplage `|S|` du bin (efficacité par unité de couplage
+plutôt que magnitude brute), le tableau s'inverse — la conjonction
+devient la zone la **moins efficace** relativement (ratio ≈7200-7580 en
+unités arbitraires) tandis que **tout le reste du cercle est assez
+uniformément plus efficace** (≈10000-14000), sans pic isolé distinctif
+à 60-120° par rapport à 90° ou 150-180°. Ne confirme donc pas
+spécifiquement "sextile/trigone = canal privilégié" — montre plutôt
+que la conjonction, malgré sa force brute dominante, transmet
+proportionnellement moins efficacement que n'importe quel autre angle,
+qui se comportent tous de façon assez similaire entre eux.
+
+**Reste ouvert** : aucun des deux tests ne confirme un effet isolé et
+spécifique à 60°/120° distinct du reste du cercle non-conjonction — si
+cette piste est reprise, il faudrait une mesure encore plus ciblée
+(ex. comparer explicitement la fenêtre 60-120° au reste du
+non-conjonction avec un seuil pré-enregistré, plutôt qu'un calcul
+d'efficacité fait après coup comme ici).
+
+### Étape 1 du programme Gémini « croisée des chemins » — VICReg hermitien, stabilisée (2026-10-03)
+
+**Contexte** : suite directe de v19 (perte de résonance harmonique,
+effondrement de représentation confirmé — `z_out` collapse à 86,3% de
+variance sur 1 composante, cf. section précédente). Programme en 3 étapes
+proposé par Gémini (contribution `croisée_des_chemins`) : (1) régulateur
+anti-effondrement VICReg, (2) relaxation périodique ("sommeil"), (3)
+résonateur. Bertrand : stabiliser l'étape 1 avant d'attaquer 2/3.
+
+**Calibration empirique de `VICREG_GAMMA`** (contredit les deux
+dérivations théoriques en jeu) : mesure directe de `σ_j` (écart-type par
+dimension, à travers un lot de 64 exemples réels différents) sur un
+`cross_attn`/`interface_norm` **non entraînés** : `σ_j` moyen=0,6039
+(plage 0,42-0,996). Ni `γ=1/√d≈0,088` (Gémini, argument `LayerNorm`
+mal posé) ni `γ≈1` (Claude, argument de conservation d'énergie mal
+posé) — les deux dérivations théoriques infirmées par la mesure,
+dans des directions opposées. Script archivé :
+`scripts/audits/calibrate_vicreg_gamma.py`.
+
+**v22b** (`γ=0,54=0,9×0,6039`, `λ_var=1,0`, `λ_cov=0,1` — abaissé de 1,0
+sur proposition de Gémini, `B=32≪d=128` rend l'estimation de covariance
+bruitée) : **victoire géométrique nette** — similarité de Fubini-Study
+médiane 0,7420 (contre 0,9038 pour v19, 0,9918 pour v21), 8 composantes
+nécessaires pour 90% de variance (contre 1 pour v19/v21). VICReg
+déverrouille bien l'espace. **Mais val acc (det/stoch) = 0,0000** sur
+toutes les epochs.
+
+**Diagnostic du 0,0000 (Gémini) — confirmé dans le code** : le
+commentaire `# inerte (perte harmonique ne les utilise pas)` sur
+`alpha`/`beta` (ligne 694, `train_one_config_harmonic_vicreg`) l'atteste
+— ces deux paramètres ne reçoivent jamais de gradient sous la perte
+harmonique (`resonance_harmonic_loss` ne les utilise pas), ils restent
+figés à leur valeur d'initialisation (1,0) pendant tout l'entraînement.
+Or `run_epoch` calculait `total_correct` via `bichannel_hermitian_logits`
+(qui, lui, utilise `alpha`/`beta`) même en mode harmonique — un décodeur
+jamais calibré, indépendamment de la qualité réelle de `z_out`. Confirmé
+par le log : `train acc` (calculée via l'amplitude de Born brute dans
+`train_epoch_harmonic_vicreg`) montait normalement (0,0208→0,0367)
+pendant que `val acc` (logits bicanal) restait scotchée à 0.
+
+**Correctif** (`scripts/train_cross_attention_interface.py`, `run_epoch`) :
+en mode `loss_mode="harmonic"`, l'accuracy de validation et l'early
+stopping se fondent désormais sur le recouvrement de Born brut
+(`|<w_k|z>|²`, même métrique que `train_epoch_harmonic_vicreg` utilise
+déjà pour `train acc`) plutôt que sur les logits bicanal dormants —
+cohérence train/val rétablie.
+
+**v22c** (`λ_var=0,3` — resserré de 1,0, `λ_cov=0,1`/`γ=0,54` inchangés,
+proposition Gémini : « viser un rang de Born sous 3000 tout en gardant
+la dispersion sur plusieurs modes ») :
+
+| | v22b (λ_var=1,0) | **v22c (λ_var=0,3)** |
+|---|---|---|
+| Rang médian de Born | 5563 | **2812** |
+| % variance 1ʳᵉ composante SVD | 74,45% (8 modes/90%) | 87,34% (**3 modes/90%**) |
+| Fubini-Study médiane | 0,7420 | 0,8733 |
+| val acc (det) | 0,0000 | **0,0200** |
+
+**Décision (Bertrand, 2026-10-03) : v22c consigné comme point d'ancrage
+de l'étape 1.** Cibler 2-3 modes actifs pour 90% de variance est jugé
+suffisant et sain (pas besoin de forcer 8 modes comme v22b) — casse
+l'effondrement 1D (v19/v21 : 1 composante) tout en gardant une forte
+cohérence de résonance, rang de Born sous le seuil demandé, val acc
+débloquée. Checkpoint de référence :
+`docs/results/trained_cross_attention_v22c_harmonic_vicreg_best.pt`.
+v22b archivé dans `docs/results/archive_v22b/` (référence, pas
+supprimé — montre l'extrême "trop ouvert").
+
+**Étape 1 stabilisée, close.** Passage à l'étape 2 (relaxation
+périodique/"sommeil") — cf. section suivante.
+
+### Cartographie du graphe computationnel de `mem`/`z_out` — audit complet (2026-10-04)
+
+**Origine** : après la confirmation de v22c comme branche de référence
+(Top-K sémantique=0,1333, rang Born=2812, cf. section précédente), une
+série de sondages a cherché la cause racine de l'effondrement résiduel
+de `z_out` (87,34% de variance sur 1 composante). Consolidé ici sur
+demande explicite de Bertrand, pour fixer le graphe exact et éviter que
+tout raisonnement futur ne reparte sur une fausse piste.
+
+**⚠️ Clarification essentielle, à ne jamais perdre** : il existe DEUX
+pathways d'attention distincts et non substituables dans ce code.
+
+1. **Pathway réel (`layer0.attention.forward`, softmax)** — le vrai
+   passage avant MLM de l'encodeur, utilisé UNIQUEMENT comme référence
+   diagnostique dans cette section (jamais pour construire `mem`).
+2. **Pathway du générateur spectral (`build_dense_attention_generator`)**
+   — LINÉAIRE, **sans aucun softmax** (cf. son propre `INVALIDE_SI` dans
+   `src/hopfield/equivalence.py` : *"pas l'attention réelle du modèle"*).
+   C'est CE pathway, et lui seul, qui construit `W_total`/`eigvecs`/`mem`
+   pour l'interface encodeur/décodeur entraînée dans toute cette session
+   (v9 à v25). Tout raisonnement sur "comment corriger le softmax" est
+   **hors sujet** pour ce pathway — il n'y a pas de softmax à corriger.
+
+**Graphe exact, avec résultat de sonde à chaque nœud** :
+
+```
+Tokens → Embeddings (HermitianEmbeddings)
+       → z0 = embeddings(phrase) aplati (T·D_MODEL), normalisé à norme unité (cache)
+       → x_real0/x_imag0 (reshape T×D_MODEL)
+             SONDE : 60,5% var/1ere composante, 13 composantes/90%
+             (diversité réelle entre tokens, pas encore effondré)
+
+  ┌─────────────────────────────┬─────────────────────────────────────┐
+  │ PATHWAY RÉEL (référence      │ PATHWAY SPECTRAL (construit mem,     │
+  │ diagnostique SEULEMENT,      │ AUCUN softmax)                       │
+  │ jamais utilisé pour mem)      │                                       │
+  ├─────────────────────────────┼─────────────────────────────────────┤
+  │ layer0.attention.forward      │ q_proj, k_proj (ComplexLinear,       │
+  │ (softmax, scale=sqrt(64))     │ D_MODEL entier, PAS par tete)        │
+  │                               │   SONDE poids : SVD top fraction      │
+  │ SONDE attn_weights :          │   ~3,5-4% (NON dégénérés, bien       │
+  │ EXACTEMENT uniforme            │   répartis)                          │
+  │ (entropie=1,0000, std=0,0000) │                                       │
+  │ a TOUTE position (pas         │ H_scores = beta*(QK†), symétrisé     │
+  │ seulement [MASK], n=1781)      │   SONDE : 99,93% var sur 1 valeur    │
+  │ Vérifié NON-bug : logits       │   propre (quasi rang-1), std hors-   │
+  │ bruts std~0,008-0,02 sur       │   diagonale=0,0134 (minuscule)       │
+  │ plage 0,03-0,09, trop petit    │                                       │
+  │ pour survivre a /8             │ Hypothèse testée et RÉFUTÉE : les    │
+  │                               │ tokens d'une même phrase sont-ils    │
+  │ x_real1 (post attn+norm)       │ déjà colinéaires avant Q/K ? NON —   │
+  │   SONDE : 97,57% var/1ere,     │ cosinus intra-phrase moyen=0,1595    │
+  │   1 composante/90%             │ (modéré, pas de colinéarité)         │
+  │   (quasi totalement effondré)  │                                       │
+  │                               │ --> CAUSE DU QUASI RANG-1 DE          │
+  │ layer0.ffn (gelé)              │     H_scores : NON IDENTIFIÉE,        │
+  │   h_FFN : SONDE 96,63%         │     ni poids ni colinéarité d'entrée  │
+  │   var/1ere, 1/90% -- le FFN    │     ne l'expliquent seuls. OUVERT.    │
+  │   PRÉSERVE l'état déjà          │                                       │
+  │   effondré par l'attention,    │ W_total = Kron(H_scores,I_d)+W_ffn   │
+  │   il ne l'écrase pas lui-même  │   → eigh → eigvecs/eigvals (cache)   │
+  │                               │   → superposed_mode_projection        │
+  │                               │     (Born, k=8 pour v22c) → mem       │
+  │                               │   → cross_attn (ENTRAÎNÉ, v22c)       │
+  │                               │     → z_out                           │
+  │                               │   SONDE z_out : 87,34% var/1ere,      │
+  │                               │     3 composantes/90%                 │
+  └─────────────────────────────┴─────────────────────────────────────┘
+
+  Comparaison spectrale directe (distance L1 des profils de décroissance) :
+    z_out ~ h_FFN (dist=0,19)  >>  z_out ~ W_emb (dist=1,57)
+    --> "z_out est un état dynamique (type FFN), pas un point statique
+         du dictionnaire lexical" (hypothèse de Gémini, confirmée)
+
+  W_emb (table statique, embeddings réels des mots CIBLES -- hors de
+  cette chaîne, c'est la cible du décodeur) :
+    SONDE : 9,03% var/1ere composante, 49 composantes/90%
+    (bien réparti -- un vrai dictionnaire à large rang)
+```
+
+**Ce qui est établi, sans ambiguïté** :
+- Le softmax de l'encodeur réel collapse à l'uniforme PARTOUT (pas
+  spécifique à `[MASK]`) -- pertinent pour comprendre le plafond MLM
+  (~22-23%) de ce squelette, mais **hors du pathway qui construit `mem`**.
+- `H_scores` (le pathway qui construit réellement `mem`) est, lui aussi,
+  indépendamment, quasi rang-1 (99,93%) -- mais par un mécanisme non
+  identifié (ni poids dégénérés, ni colinéarité d'entrée intra-phrase).
+- `z_out` (post-interface entraînée) est spectralement bien plus proche
+  d'un état dynamique FFN que d'un point statique du dictionnaire lexical
+  -- le décodage par produit de Born (`z_out` contre `W_emb`) est un vrai
+  désaccord de nature représentationnelle, pas seulement un problème de
+  calibrage de perte/régularisateur.
+
+**Reste ouvert, explicitement, pour la suite** : la cause du quasi
+rang-1 de `H_scores` (le générateur spectral linéaire). Piste non
+testée : effet combiné réel+imaginaire d'un `ComplexLinear` (la SVD a
+été mesurée séparément sur `fc_real.weight`/`fc_imag.weight`, pas sur
+l'opérateur complexe combiné -- pourrait se comporter différemment).
+Non engagé pour l'instant, consigné ici pour reprise ultérieure.
+
+Scripts produits cette session (tous dans `scripts/audits/`, réauditables) :
+`diagnose_semantic_coherence.py`, `diagnose_semantic_topk.py`,
+`diagnose_grammar_vs_concept.py`, `diagnose_grammar_vs_concept_entropy.py`,
+`diagnose_zout_nature.py`, `diagnose_mask_attention_collapse.py`,
+`diagnose_attention_collapse_scope.py`, `diagnose_hscores_dispersion.py`,
+`check_phase_polarity_pattern.py`, `calibrate_vicreg_gamma.py`.
+
 ## Historique des phases complétées
 
 <!-- Déplacer ici les phases terminées avec date de complétion -->

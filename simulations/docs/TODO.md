@@ -14,6 +14,231 @@
 
 ## Priorité normale
 
+- [x] **Étape 1 (VICReg) + Top-K sémantique — v22c consolidé comme
+  référence (2026-10-04)** : VICReg sur perte harmonique (γ=0,54 calibré
+  empiriquement, λ_var=0,3, λ_cov=0,1) casse l'effondrement 1D de v19/v21
+  (3 composantes pour 90% de variance contre 1) ET porte, mesuré sur un
+  Top-K sémantique pré-enregistré (k=20, indépendant du décodeur), le
+  meilleur score de toute la lignée (0,1333, devant v21/v23/v24). Sommeil
+  (étapes v23/v25, deux porteurs testés) : effet faible et négatif sur
+  cette fenêtre d'entraînement courte — gelé pour l'instant, hypothèse de
+  régularisation à long terme non testée (nécessiterait un entraînement
+  prolongé sans arrêt anticipé précoce). Cf. `docs/DevPlan.md` pour le
+  détail complet et la cartographie du graphe computationnel.
+
+- [ ] **Cause du quasi rang-1 de `H_scores` (générateur spectral,
+  2026-10-04)** — `H_scores=β(QK†)` (le pathway LINÉAIRE, sans softmax,
+  qui construit réellement `W_total`/`mem` pour l'interface) est mesuré à
+  99,93% de variance sur une seule valeur propre. Ni les poids `q_proj`/
+  `k_proj` (SVD bien répartie, non dégénérés) ni la colinéarité des
+  tokens intra-phrase (cosinus moyen modéré, 0,1595, réfute l'hypothèse
+  d'anisotropie) ne l'expliquent. Piste non testée : effet combiné
+  réel+imaginaire d'un `ComplexLinear` (SVD mesurée séparément sur
+  `fc_real`/`fc_imag`, pas sur l'opérateur complexe combiné). Cf.
+  `docs/DevPlan.md`, section cartographie du graphe computationnel.
+
+- [ ] **Décalage de nature représentationnelle `z_out`/`W_emb`
+  (2026-10-04)** — `z_out` (sortie de l'interface entraînée) est
+  spectralement ~8x plus proche d'un état FFN dynamique que de la table
+  d'embeddings statique (distance L1 0,19 contre 1,57). Décoder par
+  produit de Born contre `W_emb` est potentiellement un désaccord
+  d'impédance structurel, pas seulement un problème de perte/
+  régularisateur. Piste non engagée : adapter le décodeur pour
+  redéployer les modes de champ de `z_out` vers les modes lexicaux de
+  `W_emb` plutôt que par simple produit scalaire.
+
+- [ ] **Écart grammaire/concept — accuracy confirmée, mécanisme de
+  dispersion différenciée RÉFUTÉ (2026-10-04)** — v22c réussit
+  nettement mieux sur le lexique de contenu (Top-K sémantique=15,83%,
+  n=120) que sur les mots-fonction (3,33%, n=30, échantillon petit).
+  Hypothèse d'un régime de collapse différencié (grammaire=effondrement
+  serré, concept=dispersion) testée directement via l'entropie de la
+  distribution de Born par catégorie : AUCUNE différence significative
+  (z=1,56, écart même dans le sens opposé à l'hypothèse). L'écart
+  d'accuracy est réel mais sa cause reste à expliquer autrement (effet
+  de surface sur un petit ensemble fermé très fréquent, ou bruit
+  d'échantillonnage à n=30) — pas par un mécanisme physique différencié
+  déjà actif.
+
+- [ ] **Perte d'alignement direct d'observable (option 3, énergie de Born
+  non normalisée + répulsion)** (proposé par Gémini, 2026-10-01, discuté
+  avec Bertrand — cf. `docs/DevPlan.md`, section entraînement de
+  l'interface encodeur/décodeur). Suite au diagnostic de rang de Born
+  (2026-10-01, `scripts/diagnose_born_rank.py`) montrant qu'un signal réel
+  existe sous la cross-entropie standard mais plafonne tôt (top-1
+  trompeur), trois pistes de perte évaluées : température `τ` (testée en
+  premier, cf. run v15), marge contrastive, et alignement direct
+  `L=1-|⟨w_target|z_out⟩|²/(‖w_target‖²‖z_out‖²)`. Cette dernière jugée la
+  plus élégante physiquement par Bertrand et Gémini mais **risque
+  d'effondrement de représentation identifié et reconnu par les deux**
+  (aucun terme répulsif — le gradient peut tricher en poussant `z_out`
+  vers une direction générique à fort recouvrement avec tout le
+  vocabulaire plutôt que d'apprendre une discrimination contextuelle,
+  mode d'échec documenté des méthodes auto-supervisées sans négatifs,
+  type SimSiam/BYOL sans stop-gradient). Correction proposée par Gémini :
+  terme de répulsion/frustration sur un échantillon de négatifs
+  (`B_neg`, ~16-32 tokens tirés au hasard par exemple), coût
+  `O(|B_neg|·d)` au lieu de `O(|V|·d)`. **Non engagé** — reporté après le
+  test de `τ` (changement structurel plus risqué, à n'introduire qu'en
+  dernier si `τ` et la marge contrastive s'avèrent insuffisants). Si
+  repris : surveiller l'effondrement dimensionnel avec le même outil que
+  le test de factorisation u⊗v (similarité de Fubini-Study entre
+  `z_out` de différents exemples de validation — une hausse near 1 sur
+  des mots sans rapport signale l'effondrement, pas l'apprentissage).
+  **Mise à jour (2026-10-02)** : `τ` testée (v15/v16/v18, cf.
+  `docs/DevPlan.md`) — meilleur point trouvé τ=2,5 (v15, N=4000), falaise
+  thermique confirmée à τ≥20. Sommet exact dans `[1-5]` encore incertain
+  (balayage resserré v18 bruyant, pas de pic net). **Marge contrastive
+  jamais testée** — reste la prochaine étape avant d'envisager l'option 3.
+
+- [ ] **Perte contrastive à marge (hinge)** — deuxième des trois options
+  de reconception de la perte (cf. point ci-dessus), jamais testée.
+  Garde un terme discriminatif (distracteurs échantillonnés) tout en
+  tolérant la dispersion une fois la marge acquise (gradient nul) —
+  risque d'effondrement bien moindre que l'option 3. Candidat naturel
+  si un balayage `τ` plus propre (voir point suivant) ne suffit pas à
+  dépasser le plafond ~33% de Top-50 observé jusqu'ici.
+
+- [ ] **Protocole `τ` plus propre, moins bruyant** (2026-10-02) : le
+  balayage resserré v18 (τ=1,5/2,0/3,0/3,5, N=1000) n'a pas reproduit
+  un pic net autour de 2,5-3 — résultat probablement dominé par le bruit
+  (N=1000 au lieu de 4000, validation à seulement 150 exemples, un seul
+  seed). Avant de considérer `τ≈2,5` comme acquis, reprendre avec soit
+  un jeu de validation plus grand, soit plusieurs seeds moyennés.
+
+- [x] **Hypothèse Chladni — testée en trois temps, infirmée proprement
+  (2026-10-01/02)**, cf. `docs/DevPlan.md` pour le détail complet.
+  1. Sonde `loss_smooth` sur l'axe `D_MODEL` (proposition Gémini) :
+     défaut méthodologique identifié avant test (ordre arbitraire des
+     dimensions) puis confirmé par un bug — la quantité mesurée ne
+     dépendait même pas du checkpoint entraîné.
+  2. Sonde corrigée sur l'axe TOKEN (poids d'attention appris,
+     `extract_cross_attn_weights`) : validée sur cas synthétiques,
+     confirmée sensible au checkpoint — mais aucune corrélation avec la
+     qualité (Top-50) ni d'explosion à τ=50.
+  3. **Statistique d'espacement des valeurs propres de `W_total`**
+     (statistique `r` d'Oganesyan-Huse) — seul test sans ambiguïté de
+     choix d'axe, avec témoin aléatoire propre (somme de Kronecker de
+     matrices GUE indépendantes, même tailles) : témoin `<r>=0,3866`
+     (≈Poisson, confirme que la structure en somme de Kronecker seule ne
+     produit aucune régularité par défaut) contre `<r>=0,4664` pour le
+     `W_total` réel — **écart net, mais vers GUE (chaotique), pas vers
+     Poisson (régulier/Chladni)**. Les poids Q/K/FFN appris introduisent
+     une vraie corrélation spectrale, dans le sens opposé à l'hypothèse.
+  **Verdict final : infirmée proprement, avec contrôle.** Décomposition
+  architecture/apprentissage faite (2026-10-02, cf. `docs/DevPlan.md`) :
+  squelette à poids aléatoires (aucun entraînement) → `<r>=0,4087` contre
+  `0,3866` pour le témoin Kronecker pur (effet architectural seul,
+  +0,022) et `0,4664` pour le squelette MLM entraîné (apprentissage
+  +0,058 par-dessus, >2x l'effet architectural). **L'apprentissage
+  contribue réellement à la répulsion spectrale, pas qu'un artefact de
+  construction.** Mécanisme non tranché — labels "verre de spin"/
+  "frustration géométrique" jugés excessifs (la statistique `r` ne
+  signe qu'un chaos quantique générique, pas un mécanisme spécifique).
+
+- [ ] **Mécanisme du décalage spectral appris (vers GUE) — non engagé**
+  (2026-10-02, intuition de Bertrand, pas une hypothèse à traiter comme
+  acquise) : deux pistes concurrentes, non distinguées par les tests
+  faits jusqu'ici — (a) symptôme d'un apprentissage défectueux/
+  surapprentissage, (b) signature d'une forte énergie dans les exemples
+  appris (texte complexe/dense). Pour trancher : comparer `<r>` à
+  différents stades d'entraînement (post-projection BERT pré-bootstrap,
+  post-bootstrap pré-MLM, MLM complet) et/ou sur des corpus de
+  complexité différente. Non prioritaire, à reprendre si utile pour le
+  manuscrit ou pour la suite de l'interface encodeur/décodeur.
+
+- [x] **Perte de résonance harmonique (v19) — effondrement de
+  représentation confirmé, abandonnée en l'état** (2026-10-02/03,
+  contribution Gémini `représentation_sémentique_résonnante`, traduite
+  via la correction répulsive déjà validée pour l'option 3 —
+  `resonance_harmonic_loss`, `scripts/train_cross_attention_interface.py`).
+  Gain de rang de Born spectaculaire mesuré (3405 contre 19297 pour v15)
+  mais **invalidé par le test de diversité inter-exemples** (similarité
+  de Fubini-Study entre `z_out` de 150 exemples différents : médiane
+  0,90 ; paires de même cible vs cibles différentes quasi indistinguables,
+  0,87 vs 0,85) et confirmé par décomposition spectrale (**1 seule
+  composante explique 86,3% de la variance**, 2 composantes 94,4%, sur
+  128 dimensions). Le gain de rang était porté par une direction
+  générique, pas un apprentissage contextuel réel — le terme de
+  répulsion vocabulaire seul (`lambda_dispersion`/négatifs lexicaux)
+  ne suffit pas à empêcher l'effondrement inter-exemples, prédit avant
+  l'entraînement (mode d'échec type SimSiam/BYOL). Pistes de correction
+  identifiées mais non engagées (discussion Bertrand) : terme contrastif
+  inter-exemples (nécessite de restructurer la boucle en minibatch,
+  changement d'ampleur) et/ou régularisateur de variance/décorrélation
+  type VICReg (moins invasif, pas testé). **Détourné depuis vers un
+  chantier plus fondamental** (cf. point ci-dessous) avant de reprendre
+  cette piste.
+
+- [x] **Embeddings — direction de phase indépendante (v20b/v21,
+  2026-10-03), chantier complet** : en creusant pourquoi un scan d'angles
+  de phase donnait un artefact (pic brutal à 0°/180°, cf. DevPlan), Claude
+  a découvert que la partie imaginaire des embeddings ne représentait que
+  ~6% de la norme réelle (héritage du portage BERT, `theta_max=π/10`
+  bridé depuis le 2026-09-25 pour éviter de corrompre le canal réel).
+  Audit passif (`scripts/audits/scan_theta_max_phase_schemes.py`) :
+  schéma additif (`z_real=w_BERT` intact) permet de monter `theta_max`
+  à 90° avec **zéro corruption** (contre effondrement numérique du
+  schéma multiplicatif historique au même angle). Objection de Bertrand
+  identifiée et corrigée : dans les deux schémas, `z_imag` restait
+  **colinéaire** à `z_real` (une seule phase globale par mot, aucune
+  structure interne multi-harmonique possible). Corrigé par
+  `phase_scheme="independent"` : réutilise la même décomposition
+  spectrale du graphe k-NN (déjà codée), mais garde les `d_model`
+  vecteurs propres suivants comme direction par mot — quasi-orthogonale
+  à `w_BERT` (`|cos|` moyen mesuré = 0,068). Squelette MLM ré-entraîné
+  (`docs/results/trained_mlm_bichannel_v20b_independent_theta90_2026-10-03.pt`,
+  `HERMITIAN_MLM_CHECKPOINT` mis à jour) : accuracy MLM quasi identique à
+  l'original (19,88%/22,79% contre 19,95%/23,05% — aucune régression).
+  Interface ré-entraînée dessus (v21, cross-entropie τ=2,5, config v15) :
+  rang Born quasi identique (19056 vs 19297) mais Top-10/Top-50 en retrait
+  (8,0%/25,3% contre 17,3%/33,3%) — la richesse de phase ne s'est pas
+  encore traduite en gain d'accuracy. Scan d'angles refait : **artefact
+  disparu**, distribution lisse et continue (pic à 0°/conjonction,
+  creux à ±90°, remontée douce vers ±180°/opposition), **pas de pics
+  discrets aux angles d'aspect** (60°/90°/120°) — ne confirme pas
+  l'hypothèse d'angles privilégiés sous cette forme. Résidu hors-plan
+  encore plus élevé qu'avant (93,0%/96,2%, contre 90,7%/91,9%) — le
+  cadre à 2 vérités (plan) est probablement trop pauvre pour capturer
+  la structure réelle, maintenant que l'espace a une vraie richesse à
+  128 dimensions indépendantes. v12-v19 ne sont plus comparables à v21
+  (squelette différent) — toute comparaison future doit recharger
+  l'ancien `HERMITIAN_MLM_CHECKPOINT` ou ré-entraîner sur le nouveau.
+
+  **⚠️ Invalidation (2026-10-03)** : test de diversité Fubini-Study +
+  SVD refait sur v21 (demandé par Bertrand après coup) — **v21 est
+  encore plus effondré que v19** (similarité médiane 0,9918 contre
+  0,9038 ; même cible vs cibles différentes quasi indiscernables ;
+  1 seule composante explique 98,81% de la variance de `z_out`, contre
+  86,3% pour v19). L'effondrement dimensionnel n'est donc pas
+  spécifique à la perte harmonique (v19) — il se produit aussi avec la
+  cross-entropie standard (v21), et la richesse de phase n'a pas aidé.
+  **Le scan d'angles fait sur v21 (ci-dessus) est donc probablement
+  contaminé et ne doit plus être cité comme fiable** — sa distribution
+  lisse reflète vraisemblablement la table d'embeddings vue à travers
+  une direction quasi-fixe, pas une vraie variation contextuelle de
+  `z_out`. Les tests 1/2 sur le couplage d'attention et la transmission
+  (squelette gelé seul, jamais l'interface entraînée) ne sont pas
+  affectés.
+
+- [ ] **Effondrement de l'interface — problème général, pas spécifique
+  à une perte** (2026-10-03, reclassé suite à l'invalidation ci-dessus) :
+  confirmé maintenant sur DEUX configurations différentes (v19 perte
+  harmonique, v21 cross-entropie + embeddings riches) — l'effondrement
+  dimensionnel de `z_out` sur exemples différents semble être une
+  propriété du petit module `HermitianCrossAttention`/de son régime
+  d'entraînement actuel (un exemple à la fois, supervision par un seul
+  token masqué), pas de la perte ou de la richesse des embeddings.
+  Reprend la priorité des pistes de correction déjà identifiées pour
+  v19 (terme contrastif inter-exemples — nécessite une boucle en
+  minibatch — et/ou régularisateur de variance/décorrélation type
+  VICReg) : désormais nécessaires quelle que soit la perte retenue,
+  avant tout nouveau scan d'angles sur `z_out` d'une interface
+  entraînée. Cadre à plus de 2 "vérités" (3-4 dimensions au lieu d'un
+  plan) pour le scan d'angles, évoqué précédemment, n'a plus de sens
+  tant que cette collapse n'est pas corrigée — mesurer un `z_out`
+  quasi constant avec plus de dimensions ne changerait rien.
+
 - [ ] **⚠️ À signaler pour le manuscrit `RadioHumaine`, pas une tâche
   `simulations/`** : le silence/l'absence de collapse comme réponse
   légitime (« non-résolu / en délibération », pas un échec à corriger
@@ -391,6 +616,45 @@
   (inspection directe des tokens les mieux classés par chaque métrique)
   avant de fonder une refonte de la tokenisation dessus. À reprendre
   seulement après que le spike d'interface actuel soit mené à son terme.
+
+- [ ] **Recherche séparée, long terme — tokenisation réel=concept-racine /
+  imaginaire=axe de polarité-nuance** (intuition de Bertrand, 2026-10-04,
+  distincte de la piste "tore des phaseurs unitaires" ci-dessus : celle-ci
+  proposait des phaseurs purs sans magnitude dédiée au sens ; celle-ci
+  propose une décomposition sémantique explicite — partie réelle = le
+  concept fondamental stable d'un mot, partie imaginaire = un axe continu
+  de nuance/polarité/intermédiaires sémantiques autour de ce concept, ex.
+  "juste"/"injuste"/"arbitraire" comme points de phase différents autour
+  d'un même radical "justice"). Origine : discussion du 2026-10-04 sur le
+  diagnostic de cohérence sémantique (`scripts/audits/diagnose_semantic_coherence.py`)
+  — Gémini a illustré une objection valide (l'audit, mesuré sur le seul
+  canal réel, est aveugle à tout ce que la phase pourrait coder) avec cet
+  exemple ; Bertrand a reconnu que l'exemple reflétait sa propre intuition
+  de conception plutôt qu'un mécanisme réellement implémenté.
+
+  **Statut factuel, important à ne pas perdre** : ce schéma n'est PAS ce
+  que fait l'architecture actuelle. `graph_laplacian_phase_word_init`
+  (`phase_scheme="independent"`, v20b) dérive la direction de phase d'un
+  mot de sa position dans le graphe k-NN de similarité cosinus **du canal
+  réel lui-même** (proximité générale BERT) — pas d'un axe de polarité
+  construit ou appris. Des antonymes comme "justice"/"injustice" sont deux
+  tokens BERT distincts avec deux embeddings RÉELS déjà différents (pas un
+  même radical réel partagé avec deux phases) — le mécanisme décrit par
+  cette piste n'existe dans aucune partie du pipeline actuel.
+
+  **Ce qui rendrait cette piste falsifiable avant tout codage** : vérifier
+  d'abord, sur l'architecture EXISTANTE, si un pattern de polarité émerge
+  malgré tout dans le déphasage `Δθ` entre paires antonymes/nuancées
+  connues (ex. juste/injuste, chaud/froid, possible/impossible) — si oui,
+  la piste a un point d'ancrage empirique réel à exploiter ; si non (plus
+  probable, la phase actuelle n'a jamais été conçue pour ça), ce serait
+  une refonte de tokenisation à construire de zéro (comment forcer la
+  partie imaginaire à apprendre un axe de polarité plutôt qu'une direction
+  arbitraire de voisinage), pas un ajustement de l'existant.
+
+  **Non engagé.** Nécessite de trancher d'abord le spike d'interface en
+  cours et la piste "tore des phaseurs" ci-dessus, qui touchent au même
+  sous-système (`HermitianEmbeddings`) sans se substituer l'une à l'autre.
 
 ## Améliorations / Nice-to-have
 
