@@ -23,6 +23,17 @@ from .norm import HermitianRMSNorm
 
 
 class HermitianBertLayer(nn.Module):
+    """Post-LN (cf. module docstring). `norm_cls` par défaut =
+    `HermitianRMSNorm` (préservation de phase, architecture principale).
+
+    PORTÉE: `norm_cls=HermitianLayerNorm` réservé à la vérification de
+      portage de poids (I-01 étendu) — pas l'architecture principale.
+    INVALIDE_SI: `HermitianLayerNorm` utilisé hors contexte de portage —
+      centre les données avant de diviser, projette sur une variété
+      différente de `RMSNorm` (sphère ∩ hyperplan, pas la sphère simple),
+      ne préserve pas la phase de la même façon.
+    """
+
     def __init__(
         self,
         d_model: int,

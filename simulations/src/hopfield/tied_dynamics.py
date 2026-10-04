@@ -22,7 +22,17 @@ def tied_iteration(
     beta: float,
     norm: HermitianRMSNorm,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Un pas : ξ ← RMSNorm(ξ + hopfield_step(Q=ξ, K, V=K, β))."""
+    """Un pas : ξ ← RMSNorm(ξ + hopfield_step(Q=ξ, K, V=K, β)).
+
+    PORTÉE: `Q=ξ` (l'état lui-même, pas une projection apprise) ET `V=K` —
+      les deux conditions ensemble sont nécessaires pour la garantie
+      d'énergie testée dans ce module.
+    INVALIDE_SI: `Q` devient une projection apprise `W_Q·ξ` avec
+      `W_Q≠I` — casse la symétrie du Jacobien (donc la propriété de
+      gradient) indépendamment de `V=K`, vérifié le 2026-09-20
+      (`docs/DevPlan.md`) : un second trou distinct de `V≠K`, jamais
+      couvert par ce module.
+    """
     attn_real, attn_imag, _ = hopfield_step(
         xi_real, xi_imag, k_real, k_imag, k_real, k_imag, beta
     )

@@ -50,6 +50,18 @@ class HermitianLayerNorm(nn.Module):
     de BERT dans `gamma`/`bias_real` reproduit BERT classique à l'identique
     (même test de régression que pour `ComplexLinear`/`WeightProjector`).
     `bias_imag` distinct de `bias_real`, initialisé à zéro.
+
+    PORTÉE: `eps` (défaut `1e-8`, souvent réduit à `1e-12` pour coller
+      au portage exact) suppose une variance d'entrée non-dégénérée.
+    INVALIDE_SI: l'entrée peut être authentiquement quasi nulle sur
+      certaines lignes (ex. un token à amplitude nulle par construction
+      en amont) — `std=sqrt(variance+eps)` avec un `eps` minuscule ne
+      protège pas contre l'amplification de bruit numérique résiduel :
+      diviser par un `std` proche de zéro peut gonfler ce bruit à une
+      magnitude arbitraire (observé concrètement dans le spike interface
+      encodeur/décodeur, `docs/DevPlan.md`, 2026-09-30 — bug corrigé côté
+      appelant, pas ici). Augmenter `eps` ou garder une garde explicite
+      en amont si ce cas est possible.
     """
 
     def __init__(self, d_model: int, eps: float = 1e-8):

@@ -67,6 +67,20 @@ REPORT_EVERY = 20  # n'imprime qu'une fraction de la grille pour rester lisible
 
 
 def build_layer_operators(layer, x_real, x_imag):
+    """Construit `w_att`/`w_ffn` par blocs `d_model×d_model`, un bloc par
+    token, sur la diagonale de la matrice `T·d_model × T·d_model`.
+
+    PORTÉE: test d'effet d'ordre sur DEUX observables (A=W_att, B=W_ffn)
+      réduit à une dynamique confinée au token saillant (cf.
+      shared_ffn_attractor_projector, corrigé le 2026-09-26).
+    INVALIDE_SI: réutilisé pour une dynamique censée mélanger
+      l'information entre positions de la séquence — w_att ET w_ffn sont
+      construits SANS AUCUN terme hors-diagonale (t,s), t≠s ; leur somme
+      W_total est donc exactement bloc-diagonale, ses vecteurs propres
+      vivent nécessairement à l'intérieur d'un seul bloc-token. Cause
+      racine identifiée de l'extinction à 93% du mode dominant dans le
+      spike interface encodeur/décodeur (cf. docs/DevPlan.md, 2026-09-30).
+    """
     with torch.no_grad():
         k_r, k_i = layer.attention.k_proj(x_real, x_imag)
     T = k_r.shape[1]
@@ -96,7 +110,14 @@ def dominant_eigenvector_projector(eigvecs: torch.Tensor) -> torch.Tensor:
     médiane arbitraire. Utilisé pour `A` (`W_att`) : le spectre y est
     non dégénéré (chaque bloc-token diffère), le vecteur propre dominant
     se localise naturellement sur le token le plus saillant de la
-    phrase — un vrai attracteur dépendant du contenu."""
+    phrase — un vrai attracteur dépendant du contenu.
+
+    PORTÉE: sélection d'UN token saillant (A) dans le test d'effet
+      d'ordre à deux observables.
+    INVALIDE_SI: interprété comme un mode global mélangeant plusieurs
+      tokens — `w_att` est bloc-diagonal (cf. build_layer_operators),
+      ce vecteur propre est structurellement confiné à un seul token.
+    """
     v = eigvecs[:, -1]
     return torch.outer(v, v.conj())
 
@@ -115,7 +136,14 @@ def shared_ffn_attractor_projector(w_ffn: torch.Tensor, num_tokens: int, d_model
     est bloc-diagonal (aucun mélange entre tokens sous `U(Δτ)`), toute
     l'expérience se réduit exactement à une dynamique à deux
     projecteurs de rang 1 confinée dans le sous-espace `C^d` du token
-    saillant `t*` (cf. contribution Gémini du 2026-09-26)."""
+    saillant `t*` (cf. contribution Gémini du 2026-09-26).
+
+    PORTÉE: sélection d'UN mode FFN partagé (B) dans le test d'effet
+      d'ordre à deux observables, confiné au token saillant repéré par A.
+    INVALIDE_SI: réutilisé pour représenter un mélange d'information
+      entre plusieurs positions de la séquence — `w_ffn` est bloc-diagonal
+      (cf. build_layer_operators), aucun terme hors-diagonale.
+    """
     block = w_ffn[:d_model, :d_model]
     _, eigvecs_block = torch.linalg.eigh(block)
     u_max = eigvecs_block[:, -1]

@@ -28,6 +28,52 @@ complet, cf. `docs/SW_Design.md`) :
 import torch
 
 
+def build_dense_attention_generator(
+    q_real: torch.Tensor,
+    q_imag: torch.Tensor,
+    k_real: torch.Tensor,
+    k_imag: torch.Tensor,
+    beta: float,
+) -> torch.Tensor:
+    """Générateur `(T·d)×(T·d)` hermitien avec couplage inter-tokens réel
+    (2026-09-30) — remplace `build_layer_operators`
+    (`scripts/run_order_effect_validation.py`) pour tout usage nécessitant
+    un vrai mélange d'information entre positions de la séquence.
+
+    Construction : `H_scores=(S+S†)/2` (`T×T`, `S=β·QK†`) — même
+    symétrisation que `HermitianSelfAttention` (`h_real,h_imag` en
+    sortie), mais calculée sur toute la séquence plutôt que par token.
+    Puis `W_att = H_scores ⊗ I_d` (produit de Kronecker). Additionné à
+    `W_ffn=I_T⊗M_ffn` (toujours construit ainsi, cf. `build_layer_operators`),
+    la somme `H_scores⊗I_d + I_T⊗M_ffn` est une **somme de Kronecker**
+    (`A⊗I+I⊗B`) : ses vecteurs propres sont des produits
+    `v_A(i)⊗v_B(j)` — `v_A(i)` porte les poids sur les `T` positions,
+    généralement non localisés (sauf si `H_scores` est lui-même
+    quasi-diagonal), contrairement au cas bloc-diagonal pur.
+
+    PORTÉE: fournir un `W_att` à véritables termes croisés `(t,s)`, t≠s,
+      pour la dynamique de collapse de l'interface encodeur/décodeur
+      (cf. `docs/DevPlan.md`, extinction à 93% du 2026-09-30, cause
+      racine = absence de ces termes dans `build_layer_operators`).
+    INVALIDE_SI: utilisé comme s'il reproduisait le calcul réel de
+      `HermitianSelfAttention.forward` (softmax non-linéaire sur `Re(S)`
+      brut, par tête) — c'est un générateur linéaire simplifié pour
+      l'analyse spectrale, pas l'attention réelle du modèle (même classe
+      de réserve que `build_layer_operators`). Coût de `eigh` toujours
+      cubique en `T·d` — le plafond pragmatique `T≲20-30` déjà documenté
+      (`docs/TODO.md`, requalification `κ_i` local) reste inchangé, cette
+      fonction ne le résout pas.
+    """
+    q = torch.complex(q_real, q_imag)
+    k = torch.complex(k_real, k_imag)
+    d = q_real.shape[-1]
+
+    s_scores = beta * (q @ k.conj().transpose(-2, -1))  # (T, T)
+    h_scores = 0.5 * (s_scores + s_scores.conj().transpose(-2, -1))
+    identity_d = torch.eye(d, dtype=h_scores.dtype)
+    return torch.kron(h_scores, identity_d)
+
+
 def hopfield_step(
     q_real: torch.Tensor,
     q_imag: torch.Tensor,
@@ -61,6 +107,19 @@ def hopfield_energy(
 
     s_real : (..., T, T) ; z_real/z_imag : (..., T, d).
     Retourne un tenseur (...,) — une énergie scalaire par batch/tête.
+
+    PORTÉE: `s_real` doit avoir été calculé avec `V=K` (cf. `hopfield_step`
+      appelé avec `k_real=v_real, k_imag=v_imag`) pour que cette énergie
+      garantisse une décroissance de Lyapunov sous la dynamique associée
+      (Ramsauer et al. 2020, condition dérivée le 2026-09-20,
+      `docs/DevPlan.md`).
+    INVALIDE_SI: `s_real` vient d'une attention à `Q,K,V` indépendants
+      (cas général BERT/`HermitianSelfAttention`, portage de poids réel)
+      — la formule reste calculable mais ne garantit alors **aucune**
+      décroissance d'énergie ; l'équivalence de *formule* Hopfield↔attention
+      est inconditionnelle, l'équivalence *dynamique/énergétique* ne
+      l'est pas. Ne jamais citer une décroissance d'énergie Strate 1 sur
+      un modèle à poids réels sans vérifier `V=K` au préalable.
     """
     lse = torch.logsumexp(beta * s_real, dim=-1)  # (..., T), somme sur j
     energy_attraction = -(1.0 / beta) * lse.sum(dim=-1)  # somme sur i

@@ -80,7 +80,16 @@ def laplacian_phase_word_init(
     phase. `theta_max` (petit angle par défaut, `π/10`) garde `cos(θ)`
     proche de 1 (réel quasi intact) tout en donnant à `sin(θ)` un signal
     non nul et corrélé à la proximité sémantique — un compagnon de phase
-    discret, pas une réécriture du canal réel."""
+    discret, pas une réécriture du canal réel.
+
+    PORTÉE: approximation PCA superflue, conservée pour comparaison
+      historique (`use_graph_laplacian=False` dans `project_bert_embeddings`).
+    INVALIDE_SI: utilisée comme la construction de référence — l'axe
+      principal n'explique que 7,3% de variance sur `bert-tiny` et sépare
+      surtout « vocabulaire utilisé » de tokens réservés, pas une vraie
+      proximité sémantique (cf. `graph_laplacian_phase_word_init`, qui
+      corrige ce défaut et est le défaut réel du projet).
+    """
     with torch.no_grad():
         w = word_embeddings_real.weight
         w_centered = w - w.mean(dim=0, keepdim=True)
@@ -100,6 +109,7 @@ def graph_laplacian_phase_word_init(
     reserved_token_mask: torch.Tensor | None = None,
     k_neighbors: int = 15,
     theta_max: float = math.pi / 10,
+    phase_scheme: str = "multiplicative",
 ) -> None:
     """Plongement laplacien **réel** (graphe des `k_neighbors` plus proches
     voisins par similarité cosinus, valeur propre de Fiedler du Laplacien
@@ -126,6 +136,49 @@ def graph_laplacian_phase_word_init(
     n'ont pas convergé en plus de 25 minutes (factorisation coûteuse sur ce
     graphe creux), contre 0,3s pour les plus grandes de `M` (`which='LM'`,
     aucune factorisation) — vérifié empiriquement, cf. `docs/DevPlan.md`.
+
+    PORTÉE: redistribue la phase de mots dont `word_embeddings_real`
+      porte déjà les poids BERT pré-entraînés réels — doit être appelée
+      APRÈS la copie des poids réels, jamais avant/sur une table encore
+      aléatoire.
+    INVALIDE_SI: `reserved_token_mask` omis sur un vocabulaire contenant
+      des tokens `[unusedNNN]`/caractères rares — ils pollueraient le
+      graphe de k-plus-proches-voisins (déjà diagnostiqué comme dominant
+      l'ancien axe PCA). Coût `O(vocab²)` par blocs : praticable pour
+      `bert-tiny` (30522 tokens, k-NN ~1,8s), pas testé à plus grande
+      échelle.
+
+    `phase_scheme` (2026-10-03, proposition Gémini, auditée dans
+      `scripts/audits/scan_theta_max_phase_schemes.py`) :
+      - `"multiplicative"` (défaut, historique) : `z=w_BERT·e^{iθ}` —
+        `cos(θ)` écrase/inverse le canal réel pour les `θ` élevés
+        (corruption mesurée : 3,7% du vocabulaire à `θ_max=60°`,
+        effondrement numérique à `90°`). C'est la raison pour laquelle
+        `theta_max` est resté bridé à `π/10` depuis le 2026-09-25.
+      - `"additive"` : `z_real=w_BERT` intact (zéro corruption possible
+        par construction, à tout `θ_max`), `z_imag=‖w_BERT‖·sin(θ)`.
+        Coût : légère inflation de la norme totale (+4,9% mesuré à
+        `θ_max=90°`, Post-LN alimentée directement par l'embedding —
+        effet mesuré comme faible mais pas nul). Limite partagée avec le
+        schéma multiplicatif, NON résolue par ce changement : `z_imag`
+        reste colinéaire à `w_BERT` (même direction, juste mise à
+        l'échelle par `sin(θ)`) — pour chaque dimension `d`,
+        `z_d=w_d·e^{iθ}` : une seule phase globale par mot sur les
+        `d_model` dimensions, aucune structure interne multi-harmonique
+        possible (objection de Bertrand, 2026-10-03 — bloquant pour
+        toute exploitation du scan d'angles/niveaux de résonance).
+      - `"independent"` (2026-10-03, intuition Bertrand) : `z_real=w_BERT`
+        intact (même garantie que `"additive"`), mais `z_imag` pointe
+        selon une direction dérivée des `d_model` vecteurs propres
+        suivants de la MÊME décomposition spectrale du graphe k-NN (pas
+        seulement le vecteur de Fiedler) — une direction par mot
+        quasi-orthogonale à `w_BERT` (`|cos|` moyen mesuré = 0,068,
+        cf. `scripts/audits/test_spectral_direction.py`), pas colinéaire.
+        Résout la limite de `"additive"`/`"multiplicative"` : chaque
+        dimension peut désormais porter une phase locale différente,
+        pas une seule phase globale par mot. Coût de calcul : `eigsh`
+        passe de `k=2` à `k=d_model+1` (27,6s mesuré sur `bert-tiny`,
+        30522 tokens — négligeable, une fois à la construction).
     """
     import scipy.sparse as sp
     import scipy.sparse.linalg as spla
@@ -162,17 +215,52 @@ def graph_laplacian_phase_word_init(
         d_inv_sqrt = sp.diags((1.0 / degree.clamp_min(1.0).sqrt()).numpy())
         normalized_adjacency = d_inv_sqrt @ adjacency @ d_inv_sqrt
 
-        eigenvalues, eigenvectors = spla.eigsh(normalized_adjacency, k=2, which="LM")
+        d_model = w.shape[1]
+        n_eigvecs = d_model + 1 if phase_scheme == "independent" else 2
+        eigenvalues, eigenvectors = spla.eigsh(normalized_adjacency, k=n_eigvecs, which="LM")
         # eigsh retourne les valeurs propres par ordre croissant : la plus
-        # grande (~1) est le vecteur constant trivial, on garde l'autre.
+        # grande (~1, dernier indice) est le vecteur constant trivial, on
+        # garde les autres. Avec n_eigvecs=2, eigenvectors[:,0] est le
+        # vecteur de Fiedler seul (historique). Avec n_eigvecs=d_model+1
+        # (phase_scheme="independent"), eigenvectors[:,0] reste EXACTEMENT
+        # le même vecteur de Fiedler (même calcul, juste plus de colonnes
+        # demandées) -- rétrocompatible avec le contrôle d'amplitude
+        # existant, cf. plus bas.
         fiedler = torch.from_numpy(eigenvectors[:, 0].copy()).to(torch.float32)
 
         theta = theta_max * torch.tanh(fiedler / fiedler.std())
         theta = torch.where(reserved_token_mask, torch.zeros_like(theta), theta)
-        cos_theta = torch.cos(theta).unsqueeze(1)
         sin_theta = torch.sin(theta).unsqueeze(1)
-        word_embeddings_imag.weight.copy_(w * sin_theta)
-        word_embeddings_real.weight.copy_(w * cos_theta)
+
+        if phase_scheme == "additive":
+            # z_real intact (aucune corruption possible par construction) ;
+            # z_imag colinéaire à w, mis à l'échelle par sin(theta) -- cf.
+            # réserve de portée ci-dessus (pas de direction indépendante).
+            word_embeddings_imag.weight.copy_(w * sin_theta)
+            word_embeddings_real.weight.copy_(w)
+        elif phase_scheme == "independent":
+            # Correctif (2026-10-03, intuition Bertrand) : réutilise la
+            # MÊME décomposition spectrale du graphe k-NN, mais en gardant
+            # les d_model vecteurs propres suivants (pas seulement Fiedler)
+            # comme coordonnées d'une direction PAR MOT dans un espace à
+            # d_model dimensions -- construite à partir de la topologie du
+            # graphe sémantique, sans rapport mathématique avec w_BERT.
+            # Similarité cosinus mesurée entre les deux directions, par mot
+            # (scripts/audits/test_spectral_direction.py) : moyenne=-0,0016,
+            # |cos| moyen=0,068 -- quasi orthogonale, résout la limite
+            # "z_imag colinéaire à w_BERT" des deux schémas précédents.
+            spectral_coords = torch.from_numpy(eigenvectors[:, :d_model].copy()).to(torch.float32)
+            spectral_dir = spectral_coords / spectral_coords.norm(dim=-1, keepdim=True).clamp(min=1e-8)
+            spectral_dir = torch.where(reserved_token_mask.unsqueeze(1), torch.zeros_like(spectral_dir), spectral_dir)
+            w_norm_per_token = w.norm(dim=-1, keepdim=True)
+            word_embeddings_imag.weight.copy_(w_norm_per_token * sin_theta * spectral_dir)
+            word_embeddings_real.weight.copy_(w)
+        elif phase_scheme == "multiplicative":
+            cos_theta = torch.cos(theta).unsqueeze(1)
+            word_embeddings_imag.weight.copy_(w * sin_theta)
+            word_embeddings_real.weight.copy_(w * cos_theta)
+        else:
+            raise ValueError(f"phase_scheme inconnu : {phase_scheme!r} (attendu 'multiplicative', 'additive' ou 'independent')")
 
 
 class HermitianEmbeddings(nn.Module):

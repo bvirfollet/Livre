@@ -23,6 +23,17 @@ from .complex_linear import ComplexLinear
 
 
 class HermitianSelfAttention(nn.Module):
+    """Attention self, Q/K/V indépendants (cf. module docstring).
+
+    PORTÉE: `forward` retourne aussi `(h_real, h_imag)`, la version
+      symétrisée de `S` — réservée à l'inspection/l'exploitation
+      spectrale en aval (ex. `eigh`).
+    INVALIDE_SI: `(h_real, h_imag)` est réutilisée comme si elle avait
+      servi au softmax — ce n'est jamais le cas, le softmax porte sur
+      `Re(S)` brut (non symétrisé). Symétriser avant softmax romprait
+      l'équivalence avec l'attention standard dès que Q≠K.
+    """
+
     def __init__(self, d_model: int, num_heads: int):
         super().__init__()
         if d_model % num_heads != 0:

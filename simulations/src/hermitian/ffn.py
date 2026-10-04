@@ -19,6 +19,18 @@ class HermitianFFN(nn.Module):
     """`FFN(z) = ComplexLinear₂(g(ComplexLinear₁(z)))`, `g` = gate réel
     préservant la phase (cf. `gating.py`). Position-wise, comme le FFN
     BERT classique — mêmes poids appliqués à chaque token.
+
+    PORTÉE: fidèle au FFN BERT (aucun mélange entre positions, par
+      construction — le même bloc de poids agit identiquement, en
+      parallèle, sur chaque token).
+    INVALIDE_SI: un générateur/opérateur linéaire construit à partir de
+      ce FFN (ex. `w1.conj().T @ w1` répété sur la diagonale, cf.
+      `run_order_effect_validation.build_layer_operators`) est supposé
+      porter un couplage entre tokens — le partage de poids
+      position-wise rend ce bloc *exactement* dégénéré de multiplicité
+      `T` (T = longueur de séquence) : cause racine identifiée de
+      l'extinction à 93% du mode dominant dans le spike interface
+      encodeur/décodeur (cf. `docs/DevPlan.md`, 2026-09-30).
     """
 
     def __init__(self, d_model: int, d_ff: int | None = None):

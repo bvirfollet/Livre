@@ -24,6 +24,7 @@ comparaison hermitien/classique porte sur le même masquage.
 """
 
 import argparse
+import math
 import os
 import sys
 
@@ -47,6 +48,8 @@ MASK_SEED = 4747  # dédié : figer les positions masquées, indépendant de tou
 
 N_BOOTSTRAP_SENTENCES = 150
 N_TRAIN_LINES = 1000
+WORD_PHASE_SCHEME = "independent"  # v20b (2026-10-03) : "additive" (zero corruption) gardait z_imag colineaire a w_BERT (une seule phase globale par mot, cf. objection de Bertrand -- aucune structure interne multi-harmonique possible). "independent" reutilise la meme decomposition spectrale du graphe k-NN pour donner a z_imag une direction par mot quasi-orthogonale a w_BERT (|cos| moyen mesure = 0.068, cf. scripts/audits/test_spectral_direction.py), tout en gardant z_real=w_BERT intact (zero corruption).
+WORD_THETA_MAX = math.pi / 2  # v20b : 90deg, ratio imag/reel ~39% mesure, toujours 0% de corruption du canal reel
 N_VAL_LINES = 200
 N_PROBE_EPOCHS = 3
 N_FINETUNE_EPOCHS = 3
@@ -74,8 +77,8 @@ class MLMHead(nn.Module):
         return self.decoder(h)
 
 
-def load_wikitext_lines(n_lines, offset=0):
-    ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1")["train"]
+def load_wikitext_lines(n_lines, offset=0, dataset_config="wikitext-2-raw-v1"):
+    ds = load_dataset("Salesforce/wikitext", dataset_config)["train"]
     lines = []
     for ex in ds:
         text = ex["text"].strip()
@@ -202,6 +205,7 @@ def main() -> None:
     project_bert_embeddings(
         embeddings, teacher.embeddings, imag_std=IMAG_STD,
         structured_position_init=True, structured_word_init=True, word_reserved_mask=word_reserved_mask,
+        word_phase_scheme=WORD_PHASE_SCHEME, word_theta_max=WORD_THETA_MAX,
     )
     project_bert_model(model, teacher, imag_std=IMAG_STD)
 

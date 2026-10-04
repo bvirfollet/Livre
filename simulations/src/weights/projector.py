@@ -20,6 +20,8 @@ avec la résolution `Auto*` des versions récentes de `transformers` (cf.
 `docs/spike-weights-state-dict-mapping.md`).
 """
 
+import math
+
 import torch
 
 from src.hermitian.attention import HermitianSelfAttention
@@ -72,6 +74,13 @@ def project_bert_ffn(hermitian_ffn: HermitianFFN, hf_layer, imag_std: float = 0.
     `hf_layer` : module `encoder.layer[i]` d'un `BertModel` (pas
     `layer.attention` — le FFN est porté par `layer.intermediate`/`layer.output`
     directement).
+
+    PORTÉE: variante « portage BERT » (`HermitianFFN`, `fc1`+`fc2`
+      indépendants) — fidélité exacte à BERT classique à `Im=0`.
+    INVALIDE_SI: appelé sur un `TiedHermitianFFN` (variante « Hopfield
+      hermitien strict », `fc2` n'existe pas comme paramètre séparé, la
+      sortie utilise `conj(fc1.weight)`) — cette fonction ne s'applique
+      pas, `hermitian_ffn.fc2` lèverait une `AttributeError`.
     """
     _project_linear(hermitian_ffn.fc1, hf_layer.intermediate.dense, imag_std)
     _project_linear(hermitian_ffn.fc2, hf_layer.output.dense, imag_std)
@@ -143,6 +152,8 @@ def project_bert_embeddings(
     structured_word_init: bool = False,
     word_reserved_mask: torch.Tensor | None = None,
     use_graph_laplacian: bool = True,
+    word_phase_scheme: str = "multiplicative",
+    word_theta_max: float = math.pi / 10,
 ) -> None:
     """Copie les trois tables d'embeddings (word/position/token_type) et la
     `LayerNorm` d'un `BertEmbeddings` HuggingFace dans un `HermitianEmbeddings`.
@@ -165,6 +176,13 @@ def project_bert_embeddings(
     (`laplacian_phase_word_init`, diagnostiquée trop grossière le
     2026-09-25 — cf. `docs/DevPlan.md`). `word_reserved_mask` (ex. tokens
     `[unusedNNN]`) transmis tel quel au plongement laplacien.
+
+    `word_phase_scheme`/`word_theta_max` (2026-10-03, cf. audit
+    `scripts/audits/scan_theta_max_phase_schemes.py`) : transmis tel quel
+    à `graph_laplacian_phase_word_init`. `"additive"` permet de monter
+    `word_theta_max` bien au-delà de `π/10` (zéro corruption du canal
+    réel mesurée jusqu'à 90°, contre le schéma `"multiplicative"`
+    historique qui corrompt ~3,7% du vocabulaire dès 60°).
     """
     if structured_word_init:
         with torch.no_grad():
@@ -174,6 +192,8 @@ def project_bert_embeddings(
                 hermitian_embeddings.word_embeddings_real,
                 hermitian_embeddings.word_embeddings_imag,
                 reserved_token_mask=word_reserved_mask,
+                theta_max=word_theta_max,
+                phase_scheme=word_phase_scheme,
             )
         else:
             laplacian_phase_word_init(

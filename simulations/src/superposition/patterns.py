@@ -18,7 +18,22 @@ def build_n_pattern_weights(
 ) -> torch.Tensor:
     """W = Σᵢ ξⁱξⁱ† (stockage hebbien complexe, `N` motifs quelconques),
     généralisation de `build_two_pattern_weights`. Hermitien par
-    construction pour tout `N`."""
+    construction pour tout `N`.
+
+    PORTÉE: tester la superposition/collapse entre bassins de poids
+      hebbien **égal** — tous les motifs stockés avec la même norme,
+      par construction.
+    INVALIDE_SI: utilisé pour représenter une asymétrie d'énergie
+      classique réelle entre bassins (ex. un test de type « effet
+      tunnel ») — ce stockage efface l'écart d'énergie réel entre motifs
+      avant même de commencer : `P_B_max=1` exactement dès que le
+      recouvrement est non nul, indépendamment de toute barrière
+      classique (artefact de construction identifié le 2026-09-20,
+      `docs/DevPlan.md` — corrélation gap classique/vitesse de transfert
+      mesurée `r=-0,058`, nulle). Pour une vraie asymétrie, pondérer le
+      stockage ou discrétiser directement le paysage d'énergie (piste
+      tight-binding, même section).
+    """
     w = None
     for pattern in patterns:
         pattern = pattern.to(torch.complex64)
@@ -68,6 +83,14 @@ def local_axis(pattern1: torch.Tensor, pattern2: torch.Tensor, node: int) -> tor
     comme un test *local* au nœud plutôt qu'un test *de sous-système*
     rigoureux au sens de l'intrication (réservé au modèle qubit de
     l'Objectif 2, non implémenté ici).
+
+    PORTÉE: test `Q_i` local dans la représentation phasor scalaire
+      (espace de Hilbert composite unique, pas de produit tensoriel
+      par nœud).
+    INVALIDE_SI: interprété comme une vraie mesure de sous-système au
+      sens de l'intrication quantique (nécessiterait le modèle qubit de
+      l'Objectif 2, jamais implémenté) — ne pas citer comme test
+      d'intrication rigoureux.
     """
     pattern1 = pattern1.to(torch.complex64)
     pattern2 = pattern2.to(torch.complex64)

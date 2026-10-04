@@ -30,6 +30,14 @@ def phase_preserving_gate(
     peut donc admettre aucune fonction de Lagrange au sens de Krotov.
     Réservé à la variante « portage BERT » (`HermitianFFN`), qui n'a
     jamais revendiqué de garantie d'énergie de toute façon.
+
+    PORTÉE: variante « portage BERT » (`HermitianFFN`) — fidélité à
+      `GELU` réel exacte à `Im=0`.
+    INVALIDE_SI: utilisé dans un contexte exigeant une garantie d'énergie/
+      décroissance de Lyapunov (ex. `TiedHermitianFFN`, tying `V=K`) —
+      ce gate n'est pas conservatif (condition de Schwarz violée), aucune
+      fonction de Lagrange n'existe pour lui. Utiliser
+      `conservative_radial_gate` dans ce cas.
     """
     gate = torch.special.ndtr(z_real)  # Φ(Re(z)), la CDF normale standard
     return z_real * gate, z_imag * gate
@@ -48,6 +56,13 @@ def conservative_radial_gate(
     n'est donc *pas* portage-compatible avec `GELU` réel ; réservé à la
     variante « Hopfield hermitien strict » (`TiedHermitianFFN`), qui a
     déjà renoncé au portage exact dès l'étape attention (tying `V=K`).
+
+    PORTÉE: variante « Hopfield hermitien strict » (`TiedHermitianFFN`) —
+      conservatif, admet une fonction de Lagrange (`radial_gate_lagrangian`).
+    INVALIDE_SI: utilisé dans la variante « portage BERT » (`HermitianFFN`)
+      ou tout contexte testant la fidélité à `GELU` réel — se réduit à une
+      fonction impaire de `Re(z)`, pas à `GELU` (non impaire), casserait
+      un test de portage de poids.
     """
     r = torch.sqrt(z_real**2 + z_imag**2)
     gate = torch.special.ndtr(r)

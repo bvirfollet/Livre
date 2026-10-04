@@ -76,6 +76,12 @@ def leggett_garg_k3(
     Retourne un dict avec `k3`, `standard_error` (somme quadratique des 3
     erreurs — les 3 sous-ensembles sont indépendants), et le détail des
     corrélations.
+
+    PORTÉE: `nS=3` uniquement (LG standard) — la formule `C12+C23-C13`
+      est codée en dur, pas une somme générique sur `nS` paires.
+    INVALIDE_SI: réutilisé pour un `nS>3` — nécessiterait une vraie
+      généralisation de la formule de Leggett-Garg (cycle de `nS`
+      corrélations), non implémentée dans ce module.
     """
     c12, se12 = two_time_correlation(z0, w, p_plus, p_minus, 0, 1, dt, m_samples, generator)
     c23, se23 = two_time_correlation(z0, w, p_plus, p_minus, 1, 2, dt, m_samples, generator)

@@ -11,7 +11,19 @@ import torch
 
 def evolution_operator(w: torch.Tensor, dt: float = 1.0) -> torch.Tensor:
     """U = exp(-i W dt). Cast FP32 local avant `matrix_exp`, cf. CLAUDE.md
-    (contrainte de précision sur toute opération spectrale)."""
+    (contrainte de précision sur toute opération spectrale).
+
+    PORTÉE: `dt` fixe, appelé une fois par pas de taille constante
+      (coût `matrix_exp` amorti sur toute une trajectoire).
+    INVALIDE_SI: rappelé à chaque pas avec un `dt` qui varie (ex. un
+      schéma à pas adaptatif) — `matrix_exp` est `O(n³)`, recalculé à
+      chaque valeur de `dt` distincte ; devient le goulot dominant
+      (mesuré : 41 min sur un run qui en prenait 20s après correctif,
+      `docs/DevPlan.md`, 2026-09-27/28). Préférer une diagonalisation
+      unique (`eigh`) puis `exp(-iλdt)` appliqué élément par élément
+      dans la base propre, valable pour n'importe quel `dt` sans nouveau
+      `matrix_exp`.
+    """
     w32 = w.to(torch.complex64)
     return torch.linalg.matrix_exp(-1j * w32 * dt)
 

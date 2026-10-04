@@ -19,6 +19,18 @@ from .gating import conservative_radial_gate
 
 
 class TiedHermitianFFN(nn.Module):
+    """Variante « Hopfield hermitien strict » (cf. module docstring).
+
+    PORTÉE: la garantie d'énergie (`=∇_x ΣF(|h_a(x)|)`) suppose `fc1`
+      sans biais actif.
+    INVALIDE_SI: `self.fc1.bias_real`/`bias_imag` (hérités de
+      `ComplexLinear`, initialisés à zéro mais **entraînables par
+      défaut**) dérivent de zéro pendant l'entraînement — la dérivation
+      de Wirtinger citée ci-dessus ne les inclut pas ; geler ces deux
+      paramètres explicitement si la garantie d'énergie doit tenir
+      pendant l'entraînement, pas seulement à l'initialisation.
+    """
+
     def __init__(self, d_model: int, d_ff: int):
         super().__init__()
         self.fc1 = ComplexLinear(d_model, d_ff)
