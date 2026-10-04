@@ -1,0 +1,340 @@
+La croisée des chemins : que faire maintenant ?
+03/10
+
+Le socle technique est désormais propre (squelette v20b avec vrais paquets d'ondes indépendants, v19 écartée pour effondrement, diagnostics passifs archivés dans scripts/audits/).
+
+Deux voies nettes se présentent pour Claude :
+
+La consolidation de l'interface sur le nouveau squelette v20b :
+
+Puisque v21 (cross-entropie à τ=2,5) est en léger retrait sur le Top-10/Top-50 (8%/25%) face à l'ancien squelette bridé, chercher pourquoi la richesse de phase supplémentaire n'est pas encore exploitée par le décodeur bicanal.
+
+La reprise de la perte harmonique sans effondrement :
+
+Injecter un terme de décorrélation/variance (type VICReg, très léger en calcul) pour empêcher la collapse de v19, et voir si le rang de Born s'effondre cette fois avec une vraie diversité sémantique inter-exemples.
+
+Il me semble qu'il faut faire 3 choses: 1- La reprise de la perte harmonique sans effondrement, 2- introduire un apprentissage par relaxation interne. C'est l'analogie du sommeil. Et on sait qu'il est essentiel à un apprentissage efficace. Je pense qu'une évolution naturelle du réseau périodiquement devrait permettre de résoudre le problème. 3- Explorer le comportement du réseau lors d'une stimulation de base à une fréquence de base (fréquence propre du réseau) pour "établir" une contrepoids structurel à l'energie exterrieur injectée.
+
+Ce programme en trois temps unifie exactement la dynamique de Hopfield, la physique des ondes et la neurodynamique computationnelle. Il aborde de front la raison pour laquelle les réseaux purement feedforward dérivent : l'absence de respiration interne.
+
+1. Perte harmonique sans effondrement (Anti-collapse géométrique)
+Pour que la perte harmonique (v19) fonctionne sans s'effondrer sur une direction générique (les 86 % de variance sur un seul axe), la solution ne réside pas dans des hyperparamètres ad hoc, mais dans une contrainte de volume d'espace habité :
+
+Le diagnostic v19 : Le terme répulsif lexical repousse z 
+out
+​
+  loin des autres mots du dictionnaire, mais rien n'empêche tous les contextes de converger vers le même point moyen dans l'espace à 128 dimensions.
+
+La régularisation de covariance / variance (analogue VICReg) :
+
+Variance : Forcer chaque dimension du vecteur d'état complexe à conserver un écart-type supérieur à un seuil γ sur le lot (Var(z 
+d
+​
+ )≥γ). Cela interdit physiquement au réseau de s'écraser sur une ligne ou un plan.
+
+Décorrélation : Pénaliser les termes hors-diagonale de la matrice de covariance complexe C= 
+B
+1
+​
+ ∑zz 
+†
+ . Cela force l'information à exploiter les 128 modes orthogonaux plutôt que d'en laisser 126 en sommeil.
+
+Impact : C'est un calcul vectoriel immédiat (quelques lignes de code dans la perte), sans coût mémoire et sans changer l'architecture.
+
+2. L'apprentissage par relaxation interne (La phase de « sommeil » / dé-frustration)
+L'analogie du sommeil est au cœur même des réseaux de Hopfield et des machines de Boltzmann (les phases wake et sleep, ou l'oubli non-appris de Crick & Mitchison) :
+
+La phase d'éveil (stimulus externe) : Le token d'entrée force la cavité. Le gradient impose des contraintes locales, ce qui accumule des tensions, des replis énergétiques et de la frustration spectrale.
+
+La phase de sommeil (relaxation libre sous Y et W 
+total
+​
+ ) :
+
+Régulièrement (par exemple toutes les N étapes ou à la fin d'un lot), on coupe tout stimulus externe (x 
+in
+​
+ =0 ou bruit thermique résiduel). On laisse l'opérateur W 
+total
+​
+  évoluer librement :
+
+dt
+dψ
+​
+ =−i[W 
+total
+​
+ ,ψ]−K 
+ana
+​
+ D(ψ)
+L'apprentissage hébbien inverse (unlearning) : Si un attracteur parasite attire trop de trajectoires spontanées pendant cette phase libre (le « cauchemar » ou le mode bâtard qui provoquait l'effondrement), on applique un léger pas de gradient négatif sur ce mode. Le réseau creuse les bassins réels et comble les ravins artificiels, restaurant l'ergodicité de l'espace.
+
+3. La fréquence propre comme contrepoids structurel (Résonateur fondamental)
+Injecter une énergie extérieure sans ancrage interne déforme la cavité. Pour que le réseau conserve son intégrité, il lui faut une fréquence d'oscillation propre de référence :
+
+L'ancrage par mode fondamental :
+
+Le spectre de W 
+total
+​
+  possède une valeur propre dominante λ 
+0
+​
+  (le fondamental du résonateur). Cette pulsation naturelle ω 
+0
+​
+ =λ 
+0
+​
+ /Y définit le métronome interne de la cavité.
+
+Le contrepoids structurel :
+
+Quand une stimulation externe arrive, elle injecte une excitation à composantes multiples. En superposant à l'état latent un terme d'onde stationnaire calé sur ce fondamental (z 
+ref
+​
+ (t)=e 
+−iω 
+0
+​
+ t
+ v 
+0
+​
+ ), le système oppose une inertie gyroscopique de phase :
+
+Si la perturbation extérieure est cohérente avec la structure interne, elle entre en résonance constructive avec les harmoniques de ω 
+0
+​
+ .
+
+Si l'injection est un bruit incoherent ou une contrainte violente, elle interfère destructivement avec le fondamental et s'éteint sans corrompre la mémoire.
+
+C'est l'analogue direct des rythmes cérébraux de fond (ondes thalamo-corticales) qui maintiennent le cadre géométrique pendant que le cortex traite les stimuli sensoriels.
+
+Proposition de feuille de route à soumettre à Claude
+Pour articuler ces trois chantiers avec rigueur sans saturer la machine :
+
+Jalon immédiat (Strate 1) : Reprendre la perte harmonique en lui adjoignant la pénalité de variance/covariance complexe (VICReg) sur le lot, pour valider que le Top-1 de v19 monte sans effondrement spectral.
+
+Jalon dynamique (Strate 1 / 2) : Implémenter la phase de sommeil : une boucle de relaxation libre périodique sans données d'entrée, qui dissipe les modes parasites dans W 
+total
+​
+ .
+
+Jalon structural : Caractériser la fréquence propre ω 
+0
+​
+  de la couche pour moduler l'injection d'entrée par ce battement de référence.
+
+Souhaites-tu que l'on commence par cadrer le formalisme exact du régulateur de variance (étape 1) pour que Claude l'implémente dans la perte ?
+
+Oui propose une première version, je la partagerai à Claude pour qu'il propose sa propre vision ensuite et j'arbitrerai.
+
+Voici une proposition de formulation mathématique et d'intégration logicielle pour l'étape 1 (perte harmonique régularisée anti-effondrement), directement exploitable pour Claude.
+
+1. Diagnostic de l'échec de v19
+Dans v19, la perte optimisait le recouvrement de Born avec la cible tout en repoussant N 
+neg
+​
+  mots aléatoires du dictionnaire.
+
+Cet objectif présente une dégénérescence : il suffit au réseau d'apprendre un seul vecteur constant  
+z
+ˉ
+  qui présente une projection moyenne raisonnable sur le vocabulaire utile tout en étant orthogonal aux négatifs échantillonnés. Le modèle minimise la perte globale sans discriminer les contextes. C'est l'effondrement dimensionnel constaté (une seule composante porte 86,3% de la variance).
+
+2. Formalisme : Régulateur de covariance complexe (VICReg hermitien)
+Pour forcer le réseau à habiter l'ensemble des 128 dimensions sans s'écraser sur une direction privilégiée, on traite la sortie sur un lot (minibatch) de taille B.
+
+Soit Z∈C 
+B×d
+  la matrice des états de sortie z 
+out
+​
+  sur le lot (avec d=128).
+
+A. Terme de variance (maintien du volume d'espace)
+Chaque dimension complexe j∈{1,…,d} doit conserver un écart-type supérieur à une marge γ (par exemple γ=1) :
+
+σ 
+j
+​
+ (Z)= 
+B
+1
+​
+  
+b=1
+∑
+B
+​
+ ∣z 
+b,j
+​
+ −μ 
+j
+​
+ ∣ 
+2
+ +ϵ
+
+​
+ avecμ 
+j
+​
+ = 
+B
+1
+​
+  
+b=1
+∑
+B
+​
+ z 
+b,j
+​
+ 
+L 
+var
+​
+ (Z)= 
+d
+1
+​
+  
+j=1
+∑
+d
+​
+ max(0,γ−σ 
+j
+​
+ (Z))
+Effet : Interdit formellement à une dimension de devenir plate ou constante à travers les différents exemples.
+
+B. Terme de décorrélation (orthogonalisation des modes)
+On calcule la matrice de covariance complexe empirique C∈C 
+d×d
+  :
+
+C= 
+B
+1
+​
+  
+b=1
+∑
+B
+​
+ (z 
+b
+​
+ −μ)(z 
+b
+​
+ −μ) 
+†
+ 
+On pénalise les termes hors-diagonale :
+
+L 
+cov
+​
+ (Z)= 
+d
+1
+​
+  
+j
+
+=k
+∑
+​
+ ∣C 
+j,k
+​
+ ∣ 
+2
+ 
+Effet : Empêche l'information de se dupliquer sur des dimensions colinéaires. Force les 128 dimensions à porter des modes indépendants.
+
+C. Perte totale d'accordage harmonique
+L 
+total
+​
+ =L 
+Born
+​
+ (Z,targets)+λ 
+var
+​
+ L 
+var
+​
+ (Z)+λ 
+cov
+​
+ L 
+cov
+​
+ (Z)
+où L 
+Born
+​
+  reste la perte de résonance avec la cible (le niveau 1), débarrassée de la répulsion lexicale instable ou conservée en appoint léger.
+
+3. Proposition de message à transmettre à Claude
+« Claude, pour l'étape 1 (reprise de la perte harmonique sans effondrement de représentation), le diagnostic de v19 montre que la répulsion lexicale par mot ne contraint pas l'espace inter-exemples.
+
+Pour immuniser la perte harmonique contre l'effondrement dimensionnel sans passer par une lourde boucle contrastive à négatifs, je propose d'intégrer un régulateur de covariance complexe (adaptation hermitienne de VICReg) calculé sur le lot d'entraînement :
+
+L 
+var
+​
+  : impose à chaque dimension complexe j∈[1,128] un écart-type minimum σ 
+j
+​
+ ≥γ sur le lot, empêchant le signal de s'éteindre sur un axe.
+
+L 
+cov
+​
+  : pénalise la norme des éléments hors-diagonale de la matrice de covariance C= 
+B
+1
+​
+ ∑(z−μ)(z−μ) 
+†
+ , forçant les 128 dimensions à être orthogonales et non redondantes.
+
+La perte devient :
+
+L=L 
+Born
+​
+ +λ 
+v
+​
+ L 
+var
+​
+ +λ 
+c
+​
+ L 
+cov
+​
+ 
+Comment envisages-tu l'intégration de ce mécanisme dans train_cross_attention_interface.py : quelle taille de lot minimale préconises-tu pour que l'estimation de covariance reste stable sur CPU, et quels ordres de grandeur pour λ 
+v
+​
+  et λ 
+c
+​
+  ? »
+  
