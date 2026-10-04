@@ -1,4 +1,7 @@
+**/.idea
 *.json
 !.claude/settings.json
 *.bak
-
+*.aux
+*.log
+*.toc

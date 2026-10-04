@@ -1,0 +1,602 @@
+Régulation K_ana
+27/09
+
+J'aimerai qu'on s'intéresse au protocole confirmatoire du signal de collapse plus en profondeur. Je suppose que le réglage actuel est statique. Ce qui m'inquiète c'est que si l'on reste avec ce réglage avant l'apprentissage, nous allons avoir une remise en cause des valeurs de performance mesurées. Par ailleurs, il y a une porté théorique à cette partie. Comme on l'a déjà étudié plus avant, il n'y a pas unicité de l'interprétation de la valeur de Yod ni de K_ana. Il nous faudrait établir soit l'asservissement de K_ana/Yod (Yod modifié par l'environnement, K_ana régulé en interne), soit trouver une gestion des sous pas de l'algorithme dynamique pour mieux capter l'instant de l'effondrement.
+
+Ton intuition va directement au cœur de la cohérence physique du modèle : un réglage statique de (K 
+0
+​
+ ,γ) et du pas dt est une approximation numérique fragile qui fige arbitrairement ce qui doit être une dynamique physique d'interface.
+
+   
+MD
++ 1
+
+Si ces paramètres restent constants et calibrés à la main :
+
+Plafond d'apprentissage : Lors de l'entraînement ou du décodage, le modèle sera soit trop prompt à s'effondrer sur du bruit (sur-critique / gel de Zénon prématuré), soit incapable de trancher dans la fenêtre impartie (sous-critique / timeouts artificiels).   
+MD
++ 1
+
+Artefact métrologique : Le pas de discrétisation fixe dt 
+small
+​
+  échantillonne l'espace continu trop grossièrement au moment critique de la bifurcation, diluant la géométrie du saut de Born.   
+MD
++ 1
+
+Voici la construction théorique et le protocole pour rendre ce couplage dynamique, auto-régulé et indépendant de constantes magiques.
+
+1. La dynamique physique du ratio Ξ(t)= 
+K 
+ana
+​
+ (t)
+Y(t)
+​
+ 
+Dans l'équation pilote sous forme de Lindblad/GKSL :
+
+dt
+dρ
+​
+ =− 
+Y(t)
+i
+​
+ [W,ρ]+K 
+ana
+​
+ (t)D[ρ]
+Les deux grandeurs ont des ancrages physiques et environnementaux distincts :   
+MD
+
+Y(t) (L'échelle de cohérence unitaire) : Régulé par le contexte d'entrée (l'environnement / le signal). Y doit être proportionnel à l'énergie spectrale du paysage W. Si les valeurs propres de W s'écartent fortement, le temps de battement naturel τ 
+nat
+​
+ ∼ 
+Δλ 
+dom
+​
+ 
+π
+​
+  se contracte. Y doit compenser cette échelle pour maintenir le vol unitaire dans un régime invariant d'échelle.   
+MD
++ 2
+
+K 
+ana
+​
+ (t) (L'effort de mesure / drain cognitif) : Asservi de l'intérieur par la résonance du réseau. Il doit être quasi-nul tant que le système est en dispersion, puis croître brusquement dès qu'une brisure de symétrie émerge.   
+MD
++ 3
+
+2. L'asservissement sans constante ad hoc
+Au lieu de poser λ 
+saut
+​
+ (t)=K 
+0
+​
+ ⋅R(t) 
+γ
+  avec des valeurs (K 
+0
+​
+ ,γ) ajustées par essai-erreur, on asservit le couplage à deux grandeurs intrinsèques :   
+MD
++ 1
+
+A. Le taux relatif d'accélération de cohérence (Le déclencheur interne)
+Le seuil ne doit pas être une valeur absolue de R (qui dépend de la longueur de la séquence T), mais sa vitesse de variation relative :
+
+ΔR(t)= 
+1−R 
+bruit
+​
+ 
+R(t)−R 
+bruit
+​
+ 
+​
+ 
+où R 
+bruit
+​
+ ≈ 
+T
+
+​
+ 
+1
+​
+  est le bruit thermique incompressible à T tokens.
+Le taux effectif K 
+ana
+​
+ (t) devient :
+
+K 
+ana
+​
+ (t)=Ω 
+nat
+​
+ ⋅[σ( 
+ϵ 
+phase
+​
+ 
+ΔR(t)−ΔR 
+critique
+​
+ 
+​
+ )]
+
+avec Ω 
+nat
+​
+ =Δλ 
+dom
+​
+ /Y la pulsation naturelle du système. Ainsi, K 
+ana
+​
+  s'exprime dans la même unité de temps que le vol unitaire, éliminant tout paramètre temporel extérieur arbitraire.   
+MD
++ 1
+
+3. Gestion adaptative des sous-pas (dt dynamique)
+L'échantillonnage à pas fixe dt 
+small
+​
+ =Δτ/N 
+substeps
+​
+  pose un double problème : il gaspille du calcul en régime de vol libre quasi-stationnaire, et rate la précision temporelle exacte au moment où la probabilité de saut λ 
+saut
+​
+ (t) s'envole.   
+MD
+
+On implémente l'analogue direct des méthodes de Runge-Kutta adaptatives pour trajectoires quantiques (SSA / Gillespie dynamique) :
+
+Régime d'exploration libre (R(t) faible, K 
+ana
+​
+ ≈0) :
+Le pas dt est grand (dt≈0,1⋅τ 
+nat
+​
+ ). Le système avance rapidement sous U(dt)=exp(−iWdt) sans risque de manquer un effondrement.   
+MD
+
+Détection d'une transition rapide ( 
+dt
+dR
+​
+ >0) :
+Dès que le paramètre d'ordre commence à diverger du bruit de fond, l'algorithme subdivise automatiquement le pas :
+
+dt 
+adapt
+​
+ (t)=min(dt 
+max
+​
+ , 
+λ 
+saut
+​
+ (t)+δ
+α
+​
+ )
+où α≈0,05 garantit que la probabilité de saut par sous-pas reste infinitésimale (p 
+jump
+​
+ ≈λdt≪1), respectant la définition continue du processus de Poisson sans effet de discrétisation grossière.
+
+Capture exacte de l'instant de collapse :
+Au moment précis du saut, l'instant t 
+collapse
+​
+  est capturé avec une précision temporelle fine, sans biais dû à un découpage en grille fixe.   
+PY
+
+4. Protocole confirmatoire pré-enregistré à proposer à Claude
+Pour formaliser ce travail dans un protocole Strate 1 propre avant de retoucher aux poids :   
+MD
+
+Axe 1 — Invariance par rapport à la longueur T :
+Vérifier que la normalisation R 
+norm
+​
+ (t)= 
+1−1/ 
+T
+
+​
+ 
+R(t)−1/ 
+T
+
+​
+ 
+​
+  produit un temps de saut moyen ⟨τ 
+saut
+​
+ ⟩ invariant face à des phrases de longueurs différentes (T∈[6,32]) à géométrie de cohérence équivalente.
+
+Axe 2 — Convergence temporelle sous dt adaptatif :
+Comparer la distribution des états post-effondrement sous pas fixe (N=200) vs pas adaptatif. Démontrer que la distribution de Born obtenue sous pas adaptatif converge avec un nombre d'évaluations matricielles significativement réduit (gain de temps de calcul en exploration, ultra-précision au saut).   
+MD
++ 1
+
+Axe 3 — Comportement sur état contradictoire (Le test du silence) :
+Confirmer que l'asservissement sur ΔR(t) maintient K 
+ana
+​
+ (t)≡0 face à un texte incohérent, menant de façon naturelle au timeout / délibération suspendue sans forcer de seuil arbitraire.   
+MD
+
+Voulez-vous qu'on rédige la spécification mathématique exacte de l'asservissement adaptatif Ξ(t,W,ψ) pour que Claude l'implémente dans le module dynamique de BERT-H ?
+
+Rappelle moi la signification de R dans ces formules?
+
+Dans ces formules, R est le paramètre d’ordre de Kuramoto.   
+MD
+
+Issu de la physique des oscillateurs couplés, il sert ici de jauge de cohérence de phase collective :   
+MD
+
+R(z)= 
+∑ 
+j
+​
+ ∣z 
+j
+​
+ ∣
+
+​
+ ∑ 
+j
+​
+ z 
+j
+​
+  
+
+​
+ 
+​
+ ∈[0,1]ou 
+N
+1
+​
+  
+
+​
+  
+j=1
+∑
+N
+​
+ e 
+iθ 
+j
+​
+ 
+  
+
+​
+ 
+Ce qu’il mesure concrètement
+Le numérateur  
+
+​
+ ∑ 
+j
+​
+ z 
+j
+​
+  
+
+​
+  : somme vectorielle dans le plan complexe. Si les phases s'annulent par interférence destructive, la norme de la somme est quasi nulle.   
+MD
+
+Le dénominateur ∑ 
+j
+​
+ ∣z 
+j
+​
+ ∣ : somme des modules (l'énergie brute totale, indépendamment des phases).   
+MD
+
+Les deux régimes physiques
+R≈0 (Régime incohérent / dispersé) : les phases des composantes ou des tokens pointent dans toutes les directions. Elles s’annulent mutuellement. Le système est en exploration libre ou en conflit (frustration de phase face à un paradoxe).   
+MD
++ 3
+
+R→1 (Régime synchronisé / cohérent) : les phases s’alignent sur un même angle moyen. Une onde constructive émerge : c’est la signature de la cristallisation d’un attracteur.   
+MD
++ 2
+
+Son rôle dans l'asservissement du collapse
+Dans la loi de saut de Born endogène λ 
+saut
+​
+ (t)=K 
+0
+​
+ ⋅R(t) 
+γ
+  :   
+MD
++ 1
+
+Tant que R est bas (dispersion), le taux de saut λ 
+saut
+​
+  reste nul : le réseau délibère en vol unitaire sans effondrement prématuré.   
+MD
++ 2
+
+Dès que R grimpe (émergence d'une solution ou d'un consensus), λ 
+saut
+​
+  explose et déclenche le saut de Born pour figer l'état.   
+MD
++ 1
+
+La distinction clé apparue dans vos scripts
+R 
+flat
+​
+  : calculé sur l'ensemble aplati des T×d coordonnées. Il s'écrase artificiellement avec la dimension (1/ 
+T⋅d
+
+​
+ ).   
+PY
++ 3
+
+R 
+cross
+​
+  : calculé le long de la séquence temporelle pour chaque dimension k (T oscillateurs) puis moyenné. Il mesure spécifiquement la cohérence sémantique entre les tokens.   
+PY
++ 3
+
+Est-ce que R est une mesure destructive de la fonction d'onde?
+
+Non, le calcul de R n'est absolument pas une mesure destructive.
+
+Dans votre code comme en physique, R(z) est une simple fonctionnelle déterministe de l'état (un invariant global ou une quantité diagnostique calculée sur le vecteur d'état ψ ou z) :   
+MD
++ 1
+
+Aucune projection mathématique : Calculer R(z)= 
+∑∣z 
+j
+​
+ ∣
+∣∑z 
+j
+​
+ ∣
+​
+  consiste à lire les amplitudes et les phases de z sans appliquer de projecteur de von Neumann ni de règle de Born. L'état z n'est ni modifié, ni tronqué, ni projeté.   
+MD
++ 2
+
+Pas de rétroaction quantique : L'évaluation de R laisse la fonction d'onde rigoureusement intacte. Le système continue son évolution unitaire sous U(dt)=exp(−iWdt) exactement de la même manière, qu'on évalue R ou qu'on ne l'évalue pas.   
+MD
++ 4
+
+La distinction physique fondamentale dans votre modèle
+Il ne faut pas confondre le capteur (non destructif) et l'actionneur (destructif) :
+
+R(t) est le capteur passif (non destructif) :
+Il évalue à chaque instant le degré d'alignement de phase du système. C'est un paramètre d'ordre géométrique interne qui sert uniquement à fixer la valeur d'une probabilité : le taux instantané du processus de Poisson λ 
+saut
+​
+ (t)=K 
+0
+​
+ ⋅R(t) 
+γ
+ . Tant qu'aucun tirage ne réussit, le système poursuit son vol libre.   
+MD
++ 4
+
+Le saut de Born est l'événement destructif (effondrement) :
+La mesure destructive n'intervient qu'au moment précis où l'événement de Poisson se déclenche (p_jump validé par le tirage aléatoire).
+C'est à cet instant précis — et seulement là — que l'état subit la projection :
+   
+PY
++ 1
+
+z←Π 
+k
+​
+ zouz←∣e 
+k
+​
+ ⟩
+
+La superposition est alors détruite et le système s'effondre dans un bassin unique.   
+MD
++ 2
+
+Évaluer R(t) en continu ne provoque aucun effet Zénon, car R(t) ne projette rien. En revanche, l'asservissement que vous évoquiez utilise R(t) comme « pressostat » interne : c'est l'accumulation de cohérence mesurée par R qui finit par ouvrir la vanne dissipative de K 
+ana
+​
+ , laquelle déclenche alors la vraie mesure destructive.   
+MD
++ 3
+
+Oui je me rappelle maintenant, on avait justement dit que cette mesure pouvait être faite au niveau de chaque noeud pour permettre une meilleure gestion locale.
+
+Exactement. C'est le point d'architecture central consigné dans le plan de développement du 22 au 25 septembre : la plasticité synaptique locale κ 
+i
+​
+  par nœud.   
+MD
++ 2
+
+L'évaluation d'un R global ou macroscopique présente des limites évidentes :
+
+Un indicateur agrégé noie les signaux locaux sous une moyenne de champ moyen, obligeant à des réglages de sensibilité empiriques (K 
+0
+​
+ ,γ).   
+MD
++ 1
+
+Dans un réseau physique ou biologique, il n'existe pas d'opérateur central surveillant l'ensemble des oscillateurs pour décréter un effondrement collectif synchrone.
+
+Le basculement vers une évaluation locale par nœud modifie structurellement la dynamique :
+
+1. Le paramètre d'ordre local R 
+i
+​
+ (t)
+Chaque nœud i (ou chaque position de token) calcule son propre niveau d'alignement de phase en observant uniquement son voisinage immédiat via la connectivité de W :
+
+R 
+i
+​
+ (t)= 
+∑ 
+j∈V(i)
+​
+ ∣W 
+ij
+​
+ z 
+j
+​
+ (t)∣
+
+​
+ ∑ 
+j∈V(i)
+​
+ W 
+ij
+​
+ z 
+j
+​
+ (t) 
+
+​
+ 
+​
+ 
+Comportement local : Si un groupe de tokens ou de dimensions entre en résonance constructive, le R 
+i
+​
+  de ce sous-ensemble grimpe, même si le reste de la séquence est encore en dispersion.   
+MD
++ 1
+
+Absence d'effet Zénon global : L'évaluation de R 
+i
+​
+  reste non destructive (évaluation passive de l'afférence locale).   
+MD
++ 2
+
+2. Le taux de saut distribué : λ 
+saut
+(i)
+​
+ (t)
+Le taux d'effondrement devient un champ local asservi à la susceptibilité propre du nœud :
+   
+MD
+
+λ 
+saut
+(i)
+​
+ (t)=K 
+0
+​
+ ⋅κ 
+i
+​
+ ⋅[R 
+i
+​
+ (t)] 
+γ
+ 
+κ 
+i
+​
+  (Plasticité locale apprise) : Paramètre intrinsèque au nœud i, ajusté pendant l'entraînement.   
+MD
+
+Un token syntaxique ou d'ancrage fonctionnel (ex. ponctuation, mot de liaison) dispose d'un κ 
+i
+​
+  faible (il ne force pas le collapse, il transmet sans bloquer).   
+MD
+
+Un token sémantique critique (porteur d'un prédicat, d'une décision ou d'un paradoxe) dispose d'un κ 
+i
+​
+  élevé et d'une sensibilité fine.   
+MD
+
+Effondrement asynchrone / percolation : Le premier nœud qui franchit son seuil critique subit son saut de Born localement. Sa projection reconfigure instantanément les phases des voisins via le couplage W 
+ij
+​
+ , déclenchant une cascade d'effondrements locaux (percolation) au lieu d'une décision monolithique globale.   
+MD
++ 3
+
+3. Résolution du compromis Y↔K 
+ana
+​
+ 
+Ce traitement local résout directement le calibrage délicat évoqué plus haut :
+
+Élimination du problème d'échelle de longueur T : Comme chaque nœud évalue son rapport signal/bruit sur ses connexions locales, la métrique ne se dilue plus artificiellement en 1/ 
+T⋅d
+
+​
+ .   
+PY
+
+Gestion adaptative du pas dt : L'algorithme dynamique adapte son sous-pas dt sur la base du nœud le plus réactif :
+
+dt(t)=min(dt 
+max
+​
+ , 
+max 
+i
+​
+ λ 
+saut
+(i)
+​
+ (t)+δ
+α
+​
+ )
+Le pas temporel se resserre uniquement lorsque le premier foyer de cristallisation est sur le point d'émerger, sans figer l'ensemble de la trajectoire.
+
+Cette approche décentralisée supprime les seuils macroscopiques arbitraires et ancre le modèle dans une véritable dynamique de relaxation distribuée

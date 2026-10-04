@@ -14,6 +14,19 @@
 
 ## Priorité normale
 
+- [ ] **⚠️ À signaler pour le manuscrit `RadioHumaine`, pas une tâche
+  `simulations/`** : le silence/l'absence de collapse comme réponse
+  légitime (« non-résolu / en délibération », pas un échec à corriger
+  par un fallback forcé), trouvé en corrigeant le spike de transmission
+  synaptique événementielle (Bertrand, 2026-09-27, cf. `docs/DevPlan.md`,
+  section « Spike — Transmission synaptique événementielle », point 3,
+  et `docs/design_bert_h_conversationnel_comparatif_2026-09-27.md`).
+  Rompt délibérément avec le paradigme « je te donne un texte, tu me
+  réponds tout de suite » — touche directement au Garant de la Cohérence
+  (fonction de recontextualisation, §5) et au chapitre IA réservé
+  (question « de gré ou de force »). À transmettre à une session
+  manuscrit pour intégration à `methodologie/` — pas à traiter ici.
+
 - [ ] **Protocole confirmatoire — effet d'ordre opérationnel
   attention/FFN** (posé par Bertrand, 2026-09-26, cf. `docs/DevPlan.md`,
   section « Effet d'ordre opérationnel sur le réseau entraîné »).
@@ -305,17 +318,41 @@
   sur ces comportements collectifs. Dépend indirectement de la Phase 3
   (harnais GLUE), jamais commencée.
 
-- [ ] **`K_ana` local par nœud — plasticité synaptique différenciée**
-  (posé par Bertrand, 2026-09-25, traité à part du premier entraînement
-  pour ne pas cumuler les inconnues) : au lieu d'un `K_ana` global,
-  chaque nœud/dimension porterait sa propre capacité de plasticité
-  apprise `κᵢ`, entrant dans la loi de saut comme facteur local
-  (`λ_saut⁽ⁱ⁾(t)=K0·κᵢ·signal(t)^γ`) — l'analogue réseau de la
-  plasticité synaptique différenciée en biologie. Cohérent avec la
+- [ ] **`K_ana` local par nœud — plasticité synaptique différenciée —
+  requalifié verrou de passage à l'échelle pour les contextes longs
+  (2026-09-28)** (posé par Bertrand, 2026-09-25, initialement traité à
+  part du premier entraînement pour ne pas cumuler les inconnues) : au
+  lieu d'un `K_ana` global, chaque nœud/dimension porterait sa propre
+  capacité de plasticité apprise `κᵢ`, entrant dans la loi de saut comme
+  facteur local (`λ_saut⁽ⁱ⁾(t)=K0·κᵢ·signal(t)^γ`) — l'analogue réseau de
+  la plasticité synaptique différenciée en biologie. Cohérent avec la
   distinction phase d'entraînement (mode 1, tout s'apprend ensemble) vs
   exploitation (mode 2, dynamique `K_ana`) actée le 2026-09-22/25.
-  Non commencé, à reprendre après un premier entraînement de base
-  fonctionnel.
+
+  **Requalification (2026-09-28)** : ce n'était initialement qu'une
+  amélioration architecturale différée. Le spike de découplage
+  événementiel encodeur/décodeur (2026-09-27,
+  `spike_encoder_decoder_handoff.py`) et son protocole confirmatoire
+  (`spike_collapse_signal_confirmatory.py`) ont établi que la
+  diagonalisation monolithique de `W_total` (dimension `T·d_model`, coût
+  `eigh` cubique) est un **mur de scalabilité concret, pas seulement
+  théorique** — impraticable au-delà de `T≈20-30`. Or Bertrand signale
+  (2026-09-28) que le contexte long est un objectif en soi : les
+  manifestations réelles de l'exploration simultanée de bassins
+  d'attraction (superposition) sont attendues précisément quand le
+  contexte s'allonge — un plafond `T` bas écarterait donc le phénomène
+  que le projet cherche à observer, pas seulement une limite
+  d'implémentation secondaire. Le calcul de `R_i(t)` restreint au
+  voisinage local (`W_ij`, cf. contribution Gémini `Regulation_K_ana`,
+  2026-09-27) est la seule voie identifiée qui répond aux deux besoins à
+  la fois : physique (percolation/cascade de collapses locaux, pas
+  d'opérateur central décrétant un effondrement synchrone) et
+  computationnelle (évite la diagonalisation de l'espace `T·d` entier).
+  **Toujours non commencé** — reste séquencé après un premier
+  entraînement de base fonctionnel de l'interface encodeur/décodeur
+  (plafond pragmatique `T≤20` maintenu pour ce premier entraînement),
+  mais sa priorité relative dans la feuille de route Phase 3 est
+  désormais plus élevée qu'initialement estimé.
 
 - [ ] **Recherche séparée — compression hermitienne pour portage mobile**
   (cf. `docs/DevPlan.md`, section dédiée) : objectif et protocole posés
@@ -324,6 +361,36 @@
   codage : arbitrer la ou les valeurs de `d` cible et la métrique de
   succès (fidélité de reconstruction / perplexité / score GLUE — ne pas
   mélanger).
+
+- [ ] **Recherche séparée, long terme — tokenisation native sur le tore
+  des phaseurs unitaires** (proposition Gémini, 2026-09-29, en marge de
+  l'ablation phase/amplitude du décodeur d'interface — cf. `docs/DevPlan.md`,
+  section entraînement de l'interface encodeur/décodeur). Constat de
+  départ : `HermitianEmbeddings` dérive sa partie imaginaire d'un
+  découpage/projection de poids réels pré-entraînés (bruit gaussien ou
+  plongement laplacien structuré, cf. Phase 1/2) — la phase initiale d'un
+  token résulte d'un calibrage indirect, pas d'une géométrie de phase
+  pensée pour porter le sens nativement. Proposition : des embeddings de
+  mots construits directement comme phaseurs purs, amplitude unitaire
+  constante (`w_k=e^{iθ_k}`), sur le tore `𝕋^d` — ouvrirait la possibilité
+  d'un bouclage de bout en bout sans mesure destructive intermédiaire
+  (l'état complexe de sortie `z_out` d'un bloc pourrait être réinjecté
+  directement comme état initial d'un bloc suivant, sans passage forcé
+  par un `argmax` discret puis un ré-encodage).
+
+  **Non engagé, refonte architecturale majeure — pas une suite du spike
+  d'interface en cours.** Point de départ empirique déjà disponible avant
+  tout codage : l'ablation phase/amplitude du 2026-09-28/29 a montré que
+  ni la phase seule ni l'amplitude seule ne discriminent sur l'interface
+  actuelle (0% top-1 chacune, contre 4,67% pour leur somme) — un résultat
+  qui ne confirme pas proprement l'hypothèse « la phase porte le sens,
+  l'amplitude est aveugle au calibrage » (l'amplitude, invariante de
+  jauge, aurait dû s'en sortir seule si c'était le cas). Interprétation
+  causale (« bassin restreint par l'amplitude, sélection fine par la
+  phase ») proposée mais **non vérifiée empiriquement** — à confirmer
+  (inspection directe des tokens les mieux classés par chaque métrique)
+  avant de fonder une refonte de la tokenisation dessus. À reprendre
+  seulement après que le spike d'interface actuel soit mené à son terme.
 
 ## Améliorations / Nice-to-have
 

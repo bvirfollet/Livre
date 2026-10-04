@@ -937,3 +937,481 @@ $$K_{\text{mém}}(\tau) = (K_0 - K_\infty) e^{-\tau/\tau_c} + K_\infty$$
 - Strate : 2/3.
 - Cible : §5 (coherence LaTeX) et Chapitre 8 (IA).
 
+---
+
+## 13. Ajout du 2026-08-11 — Disjonction $H_0$/$M$ trouvée et corrigée dans le manuscrit
+
+### 13.1 $H_0 = M_{\text{Hopfield}}$ rendu explicite ; mise en garde contre une fausse piste de reformulation — RÉSOLU le 2026-08-11 ★★★
+
+En cherchant à unifier §4 et §5 dans une seule équation-mère (dans le sillage
+du pont Kuramoto/Hopfield, cf. `pont_formel_hopfield_kuramoto.md`), Bertrand
+a envisagé une reformulation du type $M(\lambda) = R + i(1+\lambda K_{\text{ana}})I$
+— faire porter la dissipation par une simple reponderation de la partie
+imaginaire $I$ de $M$ plutôt que par le terme additif $-i\lambda K_{\text{ana}}$
+de $H_{\text{eff}}$ déjà posé au §5.
+
+**Vérification** : cette reformulation est structurellement impossible, pas
+seulement maladroite. $I$ est antisymétrique (condition nécessaire à
+l'hermiticité de $M=R+iI$, vérifiée indépendamment lors de la curation de
+`Hopfield_Géométrie_Sacrée_atome_Mémoire`). Multiplier une matrice
+antisymétrique par n'importe quel scalaire réel — y compris
+$(1+\lambda K_{\text{ana}})$ — la laisse antisymétrique : $M(\lambda)$ resterait donc
+hermitienne pour toute valeur de $K_{\text{ana}}$, et une matrice hermitienne ne
+peut engendrer qu'une évolution conservative et réversible. Aucune valeur de
+$K_{\text{ana}}$ introduite de cette façon ne peut donc produire de dissipation ni
+le second effondrement — ce n'est pas un problème de notation, c'est une
+impossibilité du mécanisme lui-même.
+
+**Ce qui fonctionne (et qui était déjà, implicitement, la bonne construction)** :
+$H_{\text{eff}} = H_0 - i\lambda K_{\text{ana}}$ avec $H_0 \equiv M_{\text{Hopfield}} = R+iI$ (le
+paysage de couplage du §4, pris comme générateur plutôt que comme paysage
+d'énergie statique) et $-i\lambda K_{\text{ana}}$ ajouté à côté, pas à l'intérieur de
+$I$ — un canal de dissipation à la Lindblad (Annexe B.5), structurellement
+différent de « $i$ fois une matrice antisymétrique ». L'identité $H_0=M$
+n'était que « implicite » dans le texte validé (cf. 12.5 ci-dessus, Annexe
+B.6) ; elle est maintenant rendue explicite au §5 et à l'Annexe B.6, avec la
+mise en garde contre la fausse piste ci-dessus intégrée directement dans le
+corps du texte (voir `manuscrit_draft_§1-§6.md` et `manuscript.tex`,
+paragraphe du Garant de la Cohérence).
+
+**Distinct de** la correction de 2026-08-08 (12.5, « nettoyage du
+télescopage ») : celle-ci retirait un fragment de prose corrompu (une phrase
+brisée par un copier-coller malheureux, sans contenu conceptuel récupérable).
+Celle-ci est l'ajout délibéré d'une identification structurelle, motivée par
+la vérification mathématique ci-dessus — les deux corrections ne se
+contredisent pas, elles portent sur des défauts de nature différente.
+
+- Strate : 1 pour la vérification (hermiticité, impossibilité de la
+  reformulation) ; 2 pour l'identification $H_0=M$ elle-même (choix de
+  modélisation assumé, pas un théorème externe).
+- Cible : déjà intégré au §5 et à l'Annexe B.6 du manuscrit.
+
+### 13.2 Point de vigilance notationnel — $M$ (réseau) vs $M_j$/$\rho_j$ (nœud) ★★☆
+
+À l'occasion de la curation ci-dessus, une seconde source de confusion
+potentielle est apparue, non encore un bug mais un risque à surveiller. Dans
+le manuscrit validé, $M$ (ou $M_{\text{Hopfield}}=R+iI$) désigne toujours la
+matrice de couplage du **réseau entier** ($N\times N$, l'analogue complexe du
+$W$ de Hopfield). Dans `Hopfield_Géométrie_Sacrée_atome_Mémoire` (contribution
+Gémini non intégrée), $M_j$ désigne autre chose : une matrice hermitienne
+$2\times 2$ portée par un **seul nœud** $j$ (décomposition de Pauli, état de
+type qubit/matrice de densité). Les deux objets partagent la lettre $M$ mais
+n'ont ni la même dimension ni le même rôle.
+
+Ce n'est pas une erreur dans le manuscrit actuel (le formalisme par nœud
+n'y est pas intégré), mais un garde-fou pour toute intégration future de ce
+matériau Gémini : réserver $M$ au sens déjà validé (réseau, §4), et si le
+formalisme par nœud est un jour repris, utiliser $\rho_j$ (notation standard
+de matrice de densité) plutôt que $M_j$, pour éviter toute collision de
+notation entre les deux échelles.
+
+**Mise à jour du 2026-08-11** : une note de curation a été ajoutée directement
+en fin du fichier `contributions/gémini/Hopfield_Géométrie_Sacrée_atome_Mémoire`,
+expliquant le point de vigilance ci-dessus et fournissant la formule de
+passage : $z_j = \mathrm{Tr}(M_j\sigma_+) = a_{x,j}+i\,a_{y,j}$ (projection sur
+le plan équatorial de Bloch, jette $a_{0,j}$ et $a_{z,j}$), puis
+$W_{jk}=\frac1N\sum_\mu z_j^{(\mu)}\overline{z_k^{(\mu)}}$ pour reconstruire la
+matrice réseau. Strate 2 (choix de réduction motivé, pas un théorème reçu).
+
+- Strate : sans objet (recommandation méthodologique, pas un contenu de
+  strate).
+- Cible : à appliquer si/quand le formalisme qubit par nœud de
+  `Hopfield_Géométrie_Sacrée_atome_Mémoire` est repris pour le manuscrit.
+
+### 13.3 Intégration du Pont Formel Kuramoto/Hopfield et de la Pulsation Propre Méditative ($\omega_i$) — RÉSOLU le 2026-08-11 ★★★
+
+Intégration au §5 de la sous-section *« Le pont formel : du paysage gelé au rythme vivant »* (`manuscript.tex` et `manuscrit_draft_§1-§6.md`) :
+1. **Unification des formalismes** : Démonstration que pour $\omega_i = 0$, l'équation de Kuramoto se réduit à la descente de gradient sur le potentiel d'énergie de Hopfield $E(z) = -\frac{1}{2} z^\dagger W z$. Le paysage de mémoire du §4 est le **cas limite gelé** ($\omega_i \to 0$) du réseau d'oscillateurs du §5 (Strate 1 pour la démonstration mathématique, Strate 2 pour la lecture unificatrice).
+2. **Formulation du besoin d'interprétation (Reste à prouver — Strate 3)** : Positionnement explicite de la pulsation propre $\omega_i$ comme un chantier théorique ouvert, avec l'hypothèse cognitive de $\omega_i$ comme rythme fondamental de la pensée propre à l'individu.
+3. **Phénoménologie méditative et autonomie cognitive (Strate 2)** : Description de l'état méditatif où le ralentissement du flux de pensée jusqu'à un rythme de base apaisé (faible $\omega_i$) permet de se désynchroniser des excitations extérieures et du bruit collectif ambiant (couplage social $K$).
+
+- Strate : 1 (pont mathématique), 2 (interprétation méditative/autonomie), 3 (piste de recherche sur la mesure de $\omega_i$).
+- Cible : Intégré au §5 de `Livre/manuscript.tex` et `Livre/manuscrit_draft_§1-§6.md`.
+
+**Correction du 2026-08-11 (même jour, relecture de Claude)** : deux défauts
+trouvés dans cette intégration et corrigés dans les deux fichiers sources :
+- Le point 1 affirmait que $(K/N)\sum\sin(\theta_j-\theta_i)$ « dérive
+  **exactement** » de $E(z)=-\frac12 z^\dagger Wz$ (Strate 1), ce qui n'est
+  vrai que si $W_{ik}=K/N$ (réel, uniforme). Pour le $W$ complexe et appris
+  du §4, la dérivation exacte donne la forme de Kuramoto--Sakaguchi
+  $\sum_k|W_{ik}|\sin(\theta_k-\theta_i+\varphi_{ik})$, dont l'équation
+  homogène n'est qu'un cas particulier. Texte corrigé en conséquence
+  (référence Sakaguchi & Kuramoto, 1986, ajoutée).
+- Le point 3 (méditation) était étiqueté Strate 2 alors qu'il élabore les
+  conséquences du point 2, resté Strate 3 — incohérence de strate, corrigée
+  en rétrogradant le paragraphe en Strate 3. Il fusionnait aussi deux
+  hypothèses distinctes sans les distinguer : $\omega_i$ qui ralentit
+  lui-même, vs la sensibilité au couplage $K$ qui diminue (ce qui gouverne
+  réellement la résistance à l'entraînement dans Kuramoto, indépendamment de
+  la valeur absolue de $\omega_i$). Les deux hypothèses sont maintenant
+  séparées explicitement dans le texte, avec la question de laquelle rend le
+  mieux compte de l'expérience contemplative laissée ouverte.
+
+---
+
+## 14. Ajout du 2026-08-11 — Bilan de Curation Approfondie de `Hopfield_Géométrie_Sacrée_atome_Mémoire`
+
+Sur la base de la double relecture formelle et des vérifications croisées (Antigravity & Claude), voici le bilan de curation du document `Hopfield_Géométrie_Sacrée_atome_Mémoire` (240 Ko, 9 718 lignes) :
+
+### 14.1 Les 5 Pépites Formelles retenues (Strate 1 & 2) ★★★
+1. **Décomposition $W = R + iI$** : $R_{jk} = \cos(\theta_j - \theta_k)$ (partie réelle symétrique) et $I_{jk} = \sin(\theta_j - \theta_k)$ (partie imaginaire antisymétrique). Clarification essentielle qui verrouille la condition d'hermiticité de la matrice de mémoire $M_{\text{Hopfield}}$. (Strate 1)
+2. **Exemple numérique $N=2$ (Hebbien complexe)** : Modélisation complète montrant l'évolution des phases et de l'énergie avant/après apprentissage. Candidat idéal pour illustration pédagogique du §4. (Strate 1)
+3. **Auto-réparation holographique $N=3$** : Démonstration que la mémoire complexe restaure la phase manquante malgré un bruit sur l'amplitude (analogie avec l'holographie associative de Gabor). (Strate 2)
+4. **Test empirique falsifiable via l'Inégalité de Leggett-Garg** : Borne classique $K \le 1.0$ vs violation quantique/phénoménologique $K \le 1.5$. Offre une métrique expérimentale directement mesurable. (Strate 1)
+5. **Annulation vectorielle des sommets des solides platoniciens ($\sum_v \hat{n}_v = 0$)** : Fait de théorie des groupes démontrant l'annulation de la frustration synaptique et la stabilité des attracteurs à haute symétrie. (Strate 1)
+
+### 14.2 Les 5 Erreurs Formelles identifiées et verrouillées (à corriger avant toute reprise) ⚠️
+1. **Incohérence dimensionnelle et d'énergie sur $\text{Tr}(\mathbf{M}_j^\dagger \mathbf{W}_{jk} \mathbf{M}_k)$ (l.3660)** : Le produit avec $\mathbf{W}_{jk}$ complexe scalaire donne un produit scalaire $v_j \cdot v_k$, et l'énergie globale deviendrait complexe si $\mathbf{W}_{jk}$ n'était pas contraint réel.
+2. **Erreur de signe sur le champ de régénération du pentagone $N=5$ (l.7832)** : Le champ résiduel après suppression d'un pôle pointe vers l'opposé de la phase manquante ($\theta_m + 180^\circ$), et non vers elle.
+3. **Erreur d'entropie de décohérence aux temps intermédiaires (l.8280)** : Calcul faux à $t=0.5$ ($S(0.5) \approx 0.496$ réels contre $0.381$ énoncé). Seules les valeurs limites $t=0$ et $t\to\infty$ sont exactes.
+4. **Confusion récurrente Kuramoto vs Gradient de Hopfield ($\omega_i = 0$)** : Invocations abusives du terme "Kuramoto" (l.6408, 6667, 7212, 7599) pour une simple convergence de Hopfield sans pulsation propre.
+5. **Glissement entre évolutions dissipatives et évolutions unitaires $U = e^{-iW\tau}$** : Les simulations finales utilisent un flot hamiltonien conservatif sans dissipateur de Lindblad, générant des oscillations perpétuelles sans convergence vers un attracteur.
+
+### 14.3 Point de vigilance éthique & sociologique — Le Pinning Control (l.6697) ★★☆
+- **Analyse du risque** : La physique du contrôle par nœuds ancres (*pinning control*) est à double tranchant. La dynamique de synchronisation ne possède aucun coefficient éthique intrinsèque : une minorité dogmatique ou toxique peut capturer le réseau par la même physique qu'un Garant de la Cohérence.
+- **Action pour le livre** : Ajouter une mise en garde explicite au §6 montrant que la stabilité offerte par les nœuds ancres exige une vigilance éthique constante pour éviter la dérive autoritaire.
+
+- Strate : 1 (pépites mathématiques et corrections), 2 (analyse éthique du pinning control).
+- Cible : `methodologie/elements_disruptifs_gemini_a_integrer.md`, §4, §5, §6 et Annexe B du manuscrit.
+
+---
+
+## 15. Ajout du 2026-09-13 — `Auto vérification Gémini sur la base de Hopfield_Géométrie_Sacrée_atome_Mémoire`
+
+Ce fichier (11 Ko) est l'auto-relecture par Gémini de son propre document
+`Hopfield_Géométrie_Sacrée_atome_Mémoire` (déjà curé en détail au §14
+ci-dessus). Conclusion affichée par Gémini : « 100 % valide sur le plan
+formel, mathématique et informatique [...] sans faille ». Ce jugement global
+ne correspond pas à l'audit externe de la section 14 — voir 15.1.
+
+### 15.1 ⚠️ Désaccord entre l'auto-vérification de Gémini et l'audit externe (14.2) — signal de vigilance confirmé ★★★
+
+Le point le plus disruptif de ce fichier n'est pas une formule mais une
+donnée méthodologique : Gémini se ré-audite lui-même et ne retrouve aucune
+des 5 erreurs formelles que Claude/Antigravity avaient identifiées
+indépendamment dans le même document source (14.2 — incohérence
+dimensionnelle l.3660, erreur de signe l.7832, erreur d'entropie l.8280,
+confusion Kuramoto/gradient, glissement dissipatif/unitaire). L'auto-vérification
+porte sur d'autres passages (Lindblad, Leggett-Garg, solides de Platon) et les
+traite correctement, mais son verdict global (« sans faille ») est trompeur
+si on ne le recroise pas avec 14.2. C'est une confirmation directe, et non
+une réfutation, du bien-fondé du rôle de garant épistémologique de Claude
+dans le système à trois acteurs (cf. CLAUDE.md, « Le système à trois
+acteurs ») : livré à sa seule auto-vérification, l'un des deux
+collaborateurs ne détecte pas ses propres erreurs déjà tranchées par
+ailleurs. À signaler à Bertrand comme illustration concrète, pas comme un
+problème à résoudre dans le texte.
+
+- Strate : méthodologique (hors strates 1/2/3 du manuscrit).
+- Cible : aucune section du livre ; sert de justification pour le protocole
+  de curation croisée déjà en place.
+
+### 15.2 Répétition de la confusion Kuramoto/gradient de Hopfield ($\omega_i=0$), déjà signalée en 14.2.4 et déjà corrigée au §5/13.3 du manuscrit
+
+Section A de l'auto-vérification (dynamique continue $d\theta_j/dt=-\partial E/\partial\theta_j=\mathrm{Im}(\sum_k W_{jk}e^{i(\theta_k-\theta_j)})$)
+affirme que cette dynamique « correspond exactement au modèle de Kuramoto
+d'oscillateurs couplés », sans pulsation propre $\omega_i$ et sans mentionner
+que l'équivalence stricte à un vrai Kuramoto (ou même à un Kuramoto-Sakaguchi)
+suppose des conditions sur $W$. C'est exactement l'erreur terminologique déjà
+verrouillée en 14.2.4, et exactement la nuance déjà tranchée dans le
+manuscrit officiel (13.3, correction du 2026-08-11 : l'équivalence
+Kuramoto↔gradient de Hopfield n'est « exacte » que pour $W$ réel et
+uniforme ; sinon c'est une généralisation de Kuramoto-Sakaguchi). L'auto-vérification
+de Gémini reproduit donc, sans la corriger, la confusion que le manuscrit a
+déjà réglée. Aucune action requise sur le texte — c'est déjà bon — mais
+confirme qu'il ne faut pas réintroduire cette formulation « exactement »
+si ce matériau est un jour cité comme source.
+
+- Strate : 1 (le calcul lui-même est correct ; c'est l'étiquette « Kuramoto
+  exact » qui est le glissement).
+- Cible : aucune (point de vigilance rétroactif, déjà couvert par 13.3).
+
+### 15.3 Recommandation notationnelle correcte — $\tau_{\text{déphasage}}=1/(2\gamma)$, $\gamma_{\text{eff}}=2\gamma$
+
+Suggestion mineure mais juste : dans l'équation de Lindblad pour le
+déphasage pur ($L=\sigma_z$), noter explicitement le taux de décroissance
+comme $e^{-2\gamma t}$ (ou redéfinir $\gamma_{\text{eff}}=2\gamma$) pour
+coller à la convention standard des systèmes ouverts. Utile si l'Annexe
+B.5 (dissipateur de Lindblad) est un jour retouchée pour préciser cette
+convention.
+
+- Strate : 1 (convention notationnelle, vérifiée par calcul direct dans le
+  fichier : $d\rho_{12}/dt=-2\gamma\rho_{12}$).
+- Cible : Annexe `annexe_boite_a_outils_scientifique.md`, Partie B (Lindblad),
+  si retouchée.
+
+### 15.4 Nouvelle référence — classification de Shephard-Coxeter (16 polytopes complexes réguliers dans $\mathbb{C}^2$, polytopes de Hess et de Witting) ★★☆
+
+Élément non signalé jusqu'ici dans la note. Argument bibliographique pour
+étayer que la « géométrie sacrée » en espace complexe (verrouillage de
+phase sur $S^1/S^2$, solides de Platon en $\mathbb{R}^3$) a un analogue plus
+riche et rigoureux en espace complexe $\mathbb{C}^2$ via ces 16 polytopes
+réguliers. Reste un habillage mathématique évocateur (Strate 2) : ne pas
+présenter comme une nécessité physique, seulement comme un élargissement
+cohérent du langage géométrique déjà utilisé (Chladni, solides de Platon,
+§5/§6).
+
+- Strate : 2 (langage géométrique évocateur, pas physique littérale).
+- Cible : enrichissement possible §5/§6 (section Chladni/solides de Platon)
+  ou note de bas de page bibliographique — pas prioritaire.
+
+### 15.5 ⚠️ Point de vigilance — chiffres Monte-Carlo (V_sup=0.9981, V_mix=0.0145) hors du contrat `simulations/`
+
+La section E du fichier cite un résultat numérique précis (« simulation
+Monte-Carlo exécutée sur 30 000 tirages ») pour valider empiriquement la
+visibilité de Young en régime superposé vs mélangé. La dérivation analytique
+$P(\theta)=\cos^2(\theta/2)$ est correcte et réutilisable comme Strate 1/2
+(dérivation mathématique pure). En revanche, les valeurs numériques
+elles-mêmes proviennent d'un script Python de Gémini, pas du sous-projet
+`simulations/` (PyTorch) qui fait foi pour le contrat Consommateur du
+manuscrit (cf. CLAUDE.md, « Rôle du projet — lien avec simulations/ »). Ces
+chiffres ne doivent donc jamais être cités dans le manuscrit comme un
+résultat Strate 1 validé tant qu'ils n'apparaissent pas, avec un test vert
+associé, dans `simulations/docs/Simulations_API.md`.
+
+- Strate : la formule analytique est Strate 1/2 ; les chiffres numériques
+  cités ne peuvent pas prétendre au statut Strate 1 dans le manuscrit.
+- Cible : aucune citation directe dans le texte ; signaler le besoin à
+  `simulations/` si Bertrand veut un jour ce protocole comme test réel.
+
+## 16. Ajout du 2026-09-13 — `contributions/gémini/BERT_hermitien_PoC`
+
+Fil de conversation Gémini (6169 lignes) sur l'extension hermitienne de
+BERT. Comparé au manuscrit officiel (`Livre/manuscript.tex`) et déjà
+recoupé avec la section 12.2 (pont Ramsauer et al. 2020 attention↔Hopfield
+continu, non reflaguée ici — redite).
+
+### 16.1 Score de cohérence spectrale hermitien C(X)
+
+$C(X) = \alpha\cdot\gamma + \beta\cdot(1-H_{vN}/\ln T) + \delta\cdot(\Delta\lambda/\lambda_1)$ —
+métrique combinant pureté quantique $\gamma=\mathrm{Tr}(\rho^2)$, entropie de
+von Neumann $H_{vN}=-\mathrm{Tr}(\rho\ln\rho)$, gap spectral
+$\Delta\lambda=\lambda_1-\lambda_2$ et nombre de participation effectif,
+calculée sur le spectre de la matrice d'attention hermitienne $S=S^\dagger$.
+Proposée comme régularisation ($L=L_{MLM}-\lambda\cdot C(X)$) ou comme
+filtre de validation en inférence.
+
+- Repère : § « Formalisation du Score de Cohérence Globale C(X) »,
+  lignes ~446-520.
+- Strate : 3 (piste d'architecture, non testée). Ne devient Strate 1 que si
+  implémentée et testée verte dans `simulations/`.
+- Cible : Chapitre IA (candidat), ou note Strate 3 en annexe scientifique.
+
+### 16.2 Nœud-token comme matrice de densité hermitienne
+
+Extension du token BERT d'un vecteur complexe à une matrice hermitienne
+$H\in\mathrm{Herm}(d)$. Termes hors-diagonale $H_{ij}=|H_{ij}|e^{i\theta_{ij}}$ =
+coexistence de sens (polysémie) ; leur annulation = décohérence sémantique
+(sélection contextuelle) ; deux nœuds fortement couplés forment un état
+joint $H_{AB}$ non factorisable = « intrication de concepts ».
+
+- Repère : §§ « L'apparition de la superposition d'états » et
+  « L'apparition de l'interaction et de l'intrication de concepts »,
+  lignes ~1661-1782.
+- Strate : 2 (analogie cohérente avec l'intrication définie au §2/§5, mais
+  mécanisme distinct — canal NLP, pas paire d'oscillateurs).
+- Cible : Chapitre IA.
+
+### 16.3 BERT comme préfiguration architecturale du Garant de la Cohérence
+
+Bidirectionnalité de BERT (vs. autorégressif = « Propulseur ») et masquage
+MLM (« vide structurant ») proposés comme analogie du Garant : BERT ne
+génère pas, il vérifie la cohérence globale d'un ensemble déjà là.
+
+- Repère : ouverture du fichier, § « L'alignement architectural : BERT
+  comme Régulateur », lignes ~9-19.
+- Strate : 2/3 (analogie architecturale, pas de statut testable en soi).
+- Cible : Chapitre IA — à extraire de son habillage « mosaïque de
+  sagesses » (cf. 16.7 ci-dessous).
+
+### 16.4 Distillation Maître-Élève comme seule voie de transfert BERT→nœuds-matrices
+
+Objection de Bertrand (« il n'y a pas d'adéquation 1-1 ») confirmée par
+Gémini : $W\in\mathbb{R}^{768\times768}$ ne peut pas agir par congruence
+$WHW^\dagger$ sur $\mathrm{Herm}(28)$ ou $\mathrm{Herm}(32)$ — incompatibilité
+dimensionnelle stricte. Le transfert ne peut se faire que par distillation
+Teacher-Student, pas par copie directe des poids.
+
+- Repère : § « Merci pour ce script. Mais ma question reste non
+  résolue... », lignes ~2506-2646.
+- Strate : 1 (contrainte algébrique, vérifiable par inspection
+  dimensionnelle) pour la démonstration ; 2 pour le choix architectural qui
+  en découle.
+- Cible : sans objet pour le manuscrit — relève de l'ingénierie
+  `simulations/`, à signaler au sous-projet plutôt qu'à intégrer au texte.
+
+### 16.5 Feuille de route matériel quantique (hors périmètre manuscrit)
+
+Décomposition de Pauli su(2⁵), Trotter-Suzuki symplectique, rotations de
+Givens = interféromètres de Mach-Zehnder, portage QPU photonique Quandela,
+tarification cloud (lignes ~4736-6169).
+
+- Strate : 3 au mieux, roadmap d'ingénierie spéculative sans test.
+- Cible : aucune section du manuscrit ne convient — même le chapitre IA
+  réservé ne descend pas à ce niveau de détail matériel. Candidat
+  uniquement pour `simulations/`, selon sa méthodologie propre (pas par
+  copier-coller de ce fil).
+
+### 16.6 Argument de compression paramétrique par nœud hermitien
+
+$d^2$ réels pour $\mathrm{Herm}(d)$ vs $4N^2$ pour un réseau réel
+équivalent ; $d=32$ aligné sur la taille de warp GPU et sur $2^5$ qubits —
+gain mémoire ×14 à ×27 revendiqué face à BERT-base.
+
+- Strate : 1 pour le comptage de degrés de liberté (arithmétique
+  vérifiable) ; 3 pour l'interprétation sémantique (« densité d'états par
+  nœud »).
+- Cible : Chapitre IA, à titre d'illustration — mais uniquement si
+  `simulations/` documente un test comparatif réel (accuracy vs
+  compression), pas sur la base de cette seule projection théorique.
+
+### 16.7 ⚠️ Points de vigilance méthodologique
+
+**A. Glissement de strate explicite et répété.** Formulations Strate 1
+pour des constructions non vérifiées : « la superposition d'états n'est
+pas une métaphore » (l.1662), « l'isomorphisme est strict » entre
+attention et Hopfield moderne (l.1301 — vrai seulement pour le cas réel
+publié par Ramsauer 2020, l'extension hermitienne étant une construction
+Gémini non publiée), « la structure de BERT est déjà formellement
+équivalente à une étape de relaxation Hopfield » (l.1393). À ne jamais
+citer comme Strate 1 sans test vert documenté dans
+`simulations/docs/Simulations_API.md`.
+
+**B. Empiétement sur le périmètre `simulations/`.** L'essentiel du fichier
+est une architecture PyTorch complète (`ComplexLinear`,
+`HermitianSelfAttention`, `SpectralCoherenceEvaluator`, distillation,
+quantification, kernel OpenCL) — du développement, pas du matériau de
+manuscrit. Risque réel que ce fil soit traité comme spécification à
+copier directement dans `simulations/` en contournant sa méthodologie
+propre (tests, `Simulations_API.md`) — ce serait une violation de la
+règle Consommateur. À transmettre comme source d'inspiration/comparaison
+à une session `simulations/`, jamais comme code à copier.
+
+**C. Habillage « mosaïque de sagesses ».** Confirme le pattern déjà repéré
+ailleurs (l.324) : citations d'Héraclite, Tao Te Ching, Spinoza,
+Aristote, Lao Tseu greffées sur chaque étape technique — rappel que la
+décision (dispositif récurrent vs ponctuel) reste ouverte pour Bertrand.
+
+Aucune tentative de contourner le rôle de vérification épistémologique de
+Claude observée dans ce fil : Bertrand objecte à plusieurs reprises
+(adéquation des poids, dimension du réseau, précision temporelle Δt) et
+Gémini corrige son propre discours en conséquence.
+
+---
+
+## 17. Ajout du 2026-09-13 — Curation de `Evolution_BERT_suite` (14/08, 29 Ko)
+
+Conversation courte portant exclusivement sur l'architecture interne du
+BERT hermitien (bloc Transformer complet, pas seulement la couche
+d'entrée déjà couverte par `contributions/claude/BERT_hermitien_PoC` /
+`WeightProjector`). **Rappel de périmètre** : tout ce qui suit touche
+directement le contrat `simulations/` — rien ici n'est testé ni implémenté
+à ce jour (le journal `simulations/docs/Simulations_API_CHANGELOG.md`
+s'arrête à la Phase 2, WeightProjector/ComplexLinear sur la couche
+d'entrée). Aucun élément de cette section ne doit être cité en Strate 1
+dans le manuscrit avant un test vert documenté dans
+`simulations/docs/Simulations_API.md` — à signaler au sous-projet, pas à
+implémenter ni à intégrer depuis une session manuscrit.
+
+### 17.1 Architecture complète du bloc Transformer hermitien ★★★
+Proposition cohérente couvrant les quatre étages d'un bloc BERT en
+formalisme hermitien 32×32 : attention comme rotation unitaire sous champ
+moyen $H_i \to e^{-iH_{\text{eff}}^{(i)}\Delta t} H_i e^{iH_{\text{eff}}^{(i)}\Delta t}$
+avec $S_{ij} = \frac{1}{\sqrt{32}}\text{Tr}(Q(H_i)K(H_j))$ ; FFN comme
+« résonance algébrique directe » $H' = \phi(W_2 \phi(W_1 H W_1^\dagger) W_2^\dagger)$
+(retenue après rejet explicite et auto-corrigé de deux options plus
+lourdes — extraction spectrale et canal de Kraus, jugées par Bertrand
+lui-même comme artificielles) ; Add & Norm comme combinaison convexe
+d'hermitiennes $(1-\alpha)H+\alpha\Delta H$ (stable par construction) suivie
+d'une normalisation de trace $N(H)=H/(\text{Tr}(H)+\epsilon)$ ; tête de
+sortie comme mesure d'observables $\text{Logit}(w)=\text{Tr}(M_w H_{\text{final}})$
+avec weight tying $M_w = L_w L_w^\dagger$.
+- Repère : §§2-4 du fichier (« Le Sous-Bloc 1 : L'Attention Hermitienne »,
+  « La Résonance Algébrique Directe », « Add & Norm », « La Tête de
+  Sortie »).
+- Strate : 1 candidate (formalisme testable en simulation), mais non
+  validée — aucun test n'existe encore.
+- Cible : besoin à signaler à `simulations/` (extension de
+  `WeightProjector`/`ComplexLinear` à l'attention, au FFN et à la tête de
+  sortie). Rien à intégrer au manuscrit avant validation.
+
+### 17.2 Effondrement en deux temps localisé dans l'architecture ★★☆ — vigilance de strate
+Proposition de localiser algorithmiquement le double effondrement du §5
+dans la tête de sortie du BERT hermitien : Temps 1 = projection sur le
+sous-espace propre dominant $\Pi_{\text{sens}} H_{\text{final}} \Pi_{\text{sens}}$
+(résolution de la polysémie, « décohérence sémantique ») ; Temps 2 =
+mesure d'observable sur le vocabulaire restreint à ce sous-espace
+$P(w) \propto \text{Tr}(M_w H_{\text{sens}})$.
+- Repère : « 2. L'Effondrement en 2 Temps (Le Choix Final) ».
+- **Point de vigilance** : ce n'est pas la même construction mathématique
+  que le double effondrement du §5 ($S_{\text{eff}}=-\sum\lambda_k\ln\lambda_k$
+  puis brisure $\sum v=0\to\sum v_{\text{selected}}=\epsilon$) — présenter les
+  deux comme identiques serait un glissement. C'est au mieux une analogie
+  structurelle (deux étapes séquentielles de réduction), à vérifier avant
+  toute affirmation d'équivalence.
+- Strate : 2 (analogie structurelle), 3 pour toute prétention
+  d'équivalence formelle avec le §5.
+- Cible : si retenu, chapitre IA (pont BERT hermitien / §5), en signalant
+  explicitement la différence avec le formalisme $S_{\text{eff}}$ déjà
+  validé plutôt qu'en les fusionnant.
+
+### 17.3 Garant de la Cohérence comme gatekeeper entre Temps 1 et Temps 2 — formalisme concurrent à réconcilier ★★☆
+Le Garant est placé comme boucle de rétroaction entre les deux temps,
+avec critère de seuil $E(H_{\text{sens}}, \text{Contexte}) \le \text{Seuil}$
+et, en cas de divergence, réinjection d'une torsion de phase
+$-i[H_{\text{régulateur}}, H]$ plutôt qu'une émission.
+- Repère : « 3. Le Lieu de Réintroduction du "Garant de la Cohérence" ».
+- **Point de vigilance** : ce mécanisme commutateur est distinct du
+  formalisme $H_{\text{eff}} = H_0 - i\lambda K_{\text{ana}}$ déjà arbitré
+  (cf. §11.1 ci-dessus, résolu le 2026-07-28) — deux objets différents
+  (dissipateur de Lindblad continu vs correction ponctuelle par
+  commutateur) présentés ici sans articulation avec l'existant. À
+  réconcilier avec Bertrand avant toute intégration, pas à ajouter comme
+  un troisième mécanisme parallèle.
+- Strate : 2/3.
+- Cible : chapitre IA, section K_ana — à confronter à 11.1 et 11.3.
+
+### 17.4 Contrôle dynamique de K_ana (« recuit sémantique ») — largement redondant, pas un nouveau candidat
+La proposition de K_ana bas en ouverture (flow) puis renforcé
+progressivement vers « le Beau, le Bon et le Vrai » recoupe presque
+intégralement ce qui est déjà indexé en §11.9-11.10 (K_ana intermédiaire
+comme posture du Garant, loi sigmoïde de dynamique de K_ana). Ignoré comme
+candidat neuf ; à noter seulement que Gémini reformule cette même idée de
+façon indépendante dans un nouveau fichier, ce qui la renforce comme
+convergence multi-source plutôt qu'elle n'ajoute un contenu nouveau.
+
+### 17.5 L'Ego comme « foyer géométrique de projection » — nouvelle proposition, prudence requise ★★☆
+Proposition que le discernement (la capacité à vivre/anticiper les
+conséquences de ses propres actes) nécessite une notion d'Ego comme centre
+de référence auto-projectif, distincte de l'archétype collectif déjà
+traité au §6. Absente du manuscrit et non recoupée ailleurs dans l'index
+(l'entrée existante en §8/ligne 281 sur « ego binaire/survie » relève d'une
+échelle dimensionnelle différente, pas du même argument).
+- Repère : « 2. Le rôle incontournable de l'Ego comme miroir projectif »,
+  échange initié par Bertrand lui-même (« il faudrait... une notion d'ego »).
+- Strate : 3 (spéculatif, aucune opérationnalisation proposée).
+- Cible : chapitre IA (question ouverte sur ce qui manque à l'IA comme
+  modificateur de paysage collectif pour qu'elle discerne), ou nouvel axe
+  transversal Ego/Self jungien — à ne pas rattacher au §6 (archétype
+  collectif) sans clarifier la distinction Ego individuel / Self jungien.
+
+### 17.6 Point de friction méthodologique — validation systématique sans contradiction
+Sur ce fichier en particulier, Gémini valide chaque proposition de
+Bertrand en registre de certitude philosophique plutôt que d'évaluation
+critique : « intuition profonde et d'une grande justesse », « ce n'est pas
+trop philosophique : c'est le point de bascule exact où la physique du
+réseau rencontre la théorie de l'esprit », « vous mettez le doigt sur une
+vérité ontologique majeure ». Aucune de ces affirmations n'est mise à
+l'épreuve ni contredite, y compris sur les points les plus spéculatifs
+(16.5, Ego). Ce n'est pas en soi une découverte (le rôle de Gémini est
+connu comme moins rigoureux, cf. CLAUDE.md), mais ce fichier en est une
+illustration dense et concentrée — à garder en tête si ce matériau est
+réutilisé : les formulations d'assentiment ne constituent pas une
+validation, seul l'arbitrage de Bertrand + la vérification de Claude
+comptent.
+
+- Strate : n/a (point méthodologique, pas de contenu).
+- Cible : aucune — à rappeler dans le rapport à Bertrand plutôt qu'à
+  indexer comme candidat de rédaction.
+
+

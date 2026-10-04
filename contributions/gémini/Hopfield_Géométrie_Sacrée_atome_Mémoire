@@ -9715,3 +9715,53 @@ Le Discriminant : Ce test prouve numériquement que seule la présence de termes
  
 
 =0 dans le réseau permet de générer une visibilité V>0.
+
+---
+
+NOTE DE CURATION (Claude, 2026-08-11) — Ajoutée en fin de contribution,
+sans modifier le dialogue ci-dessus.
+
+Point de vigilance notationnel : ce document utilise M_j pour désigner une
+matrice hermitienne 2×2 portée par UN SEUL nœud j (décomposition de Pauli,
+état de type qubit/matrice de densité — cf. plus haut, section B). Ce n'est
+PAS le même objet que M (ou M_Hopfield = R + i·I) tel qu'il est utilisé dans
+le manuscrit officiel (§4 et §5) : là, M désigne la matrice de couplage du
+RÉSEAU ENTIER (N×N, complexe, l'analogue de la matrice de poids W de
+Hopfield étendue aux complexes). Les deux objets partagent la même lettre
+mais n'ont ni la même dimension ni le même rôle — l'un décrit l'état interne
+d'un nœud, l'autre décrit les liens entre tous les nœuds. C'est trompeur en
+l'état ; à corriger si ce matériau est un jour repris pour le livre, en
+réservant M au sens réseau déjà validé et en utilisant ρ_j (notation
+standard de matrice de densité) pour l'objet par nœud.
+
+Formule de passage de M_j (par nœud) à M (réseau complet) :
+
+À partir de la décomposition de Pauli M_j = a₀ⱼI + a_xⱼσ_x + a_yⱼσ_y + a_zⱼσ_z,
+seule la partie hors-diagonale (transverse, dans le plan équatorial de la
+sphère de Bloch) porte une information de phase directement comparable au
+phasor scalaire z_j = R_j e^{iθ_j} utilisé au §4/§5. On l'extrait par :
+
+  z_j = Tr(M_j · σ₊) = a_xⱼ + i·a_yⱼ ,   où σ₊ = (σ_x + iσ_y)/2 = [[0,1],[0,0]]
+
+(c'est l'élément (2,1) de M_j dans la convention de ce document). R_j=|z_j|
+et θ_j=arg(z_j) sont alors le rayon et l'angle du vecteur de Bloch transverse
+— nuls aux pôles (état factuel pur, sans nuance interprétative), maximaux à
+l'équateur (superposition maximale). Cette extraction est une PROJECTION :
+elle jette a₀ⱼ (le poids/l'intensité globale du nœud) et a_zⱼ (le
+déséquilibre de population entre les deux états de base), qui n'ont pas
+d'équivalent dans le modèle scalaire — le passage au réseau appauvrit donc
+délibérément l'information par nœud pour la rendre compatible avec le
+formalisme déjà validé.
+
+Une fois les z_j extraits pour tous les nœuds et pour chaque motif appris μ,
+la matrice de réseau se construit exactement comme dans le formalisme
+scalaire déjà posé plus haut dans ce document et au §4 :
+
+  W_jk = (1/N) Σ_μ z_j^(μ) · conj(z_k^(μ))
+
+Cette construction reste hermitienne (W_kj = conj(W_jk)), pour la même
+raison déjà vérifiée dans ce document : c'est un produit extérieur z z†
+sommé sur les motifs. Statut : Strate 2 — c'est un choix de réduction
+motivé et cohérent, pas le seul possible ni un théorème reçu de la
+littérature ; à traiter comme une proposition de pont, pas comme un fait
+établi, si jamais intégré au manuscrit.

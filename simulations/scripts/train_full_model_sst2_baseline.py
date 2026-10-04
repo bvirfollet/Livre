@@ -9,6 +9,7 @@ Aucune phase de distillation ici (un modèle classique n'a pas besoin
 d'être « traduit » vers lui-même).
 """
 
+import argparse
 import os
 import sys
 
@@ -96,6 +97,11 @@ def train_full_finetune(backbone, head, examples, epochs, lr):
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--save-checkpoint", type=str, default=None,
+                         help="chemin où sauvegarder le squelette+tête entraînés (torch.save)")
+    args = parser.parse_args()
+
     torch.manual_seed(SEED)
 
     tokenizer = BertTokenizer.from_pretrained("prajjwal1/bert-tiny")
@@ -129,6 +135,10 @@ def main() -> None:
     print(f"Accuracy validation (fine-tuning complet) : {acc_after:.4f}\n")
 
     print(f"Résumé : sonde gelée={acc_before:.4f}  ->  fine-tuning complet={acc_after:.4f}")
+
+    if args.save_checkpoint:
+        torch.save({"backbone": backbone.state_dict(), "head": head.state_dict()}, args.save_checkpoint)
+        print(f"Checkpoint sauvegardé : {args.save_checkpoint}")
 
 
 if __name__ == "__main__":

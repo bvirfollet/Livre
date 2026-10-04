@@ -85,13 +85,20 @@ GAMMA_HOPFIELD = 1e-4  # couplage explicite ||V-K||^2+||W2-W1^T||^2, cf. discuss
 
 
 class ClassificationHead(nn.Module):
-    def __init__(self, d_model: int, num_labels: int = 2):
+    def __init__(self, d_model: int, num_labels: int = 2, bichannel: bool = False):
         super().__init__()
-        self.pooler = nn.Linear(d_model, d_model)
+        self.bichannel = bichannel
+        in_dim = d_model * 2 if bichannel else d_model
+        self.pooler = nn.Linear(in_dim, d_model)
         self.classifier = nn.Linear(d_model, num_labels)
 
-    def forward(self, cls_real: torch.Tensor) -> torch.Tensor:
-        pooled = torch.tanh(self.pooler(cls_real))
+    def forward(self, cls_real: torch.Tensor, cls_imag: torch.Tensor = None) -> torch.Tensor:
+        if self.bichannel:
+            assert cls_imag is not None, "cls_imag must be provided when bichannel is True"
+            feat = torch.cat([cls_real, cls_imag], dim=-1)
+        else:
+            feat = cls_real
+        pooled = torch.tanh(self.pooler(feat))
         return self.classifier(pooled)
 
 
@@ -222,8 +229,8 @@ def evaluate(embeddings, model, head, examples):
     correct, total = 0, 0
     with torch.no_grad():
         for input_ids, label in examples:
-            out_real, _ = forward_backbone(embeddings, model, input_ids)
-            logits = head(out_real[:, 0, :])
+            out_real, out_imag = forward_backbone(embeddings, model, input_ids)
+            logits = head(out_real[:, 0, :], out_imag[:, 0, :])
             pred = logits.argmax(dim=-1).item()
             correct += int(pred == label)
             total += 1
@@ -238,9 +245,9 @@ def train_head_only(embeddings, model, head, examples, epochs, lr):
         total_loss, n = 0.0, 0
         for input_ids, label in examples:
             with torch.no_grad():
-                out_real, _ = forward_backbone(embeddings, model, input_ids)
+                out_real, out_imag = forward_backbone(embeddings, model, input_ids)
             optimizer.zero_grad()
-            logits = head(out_real[:, 0, :])
+            logits = head(out_real[:, 0, :], out_imag[:, 0, :])
             loss = F.cross_entropy(logits, torch.tensor([label]))
             loss.backward()
             optimizer.step()
@@ -259,8 +266,8 @@ def train_full_finetune(embeddings, model, head, examples, epochs, lr, gamma_hop
         total_loss, n = 0.0, 0
         for input_ids, label in examples:
             optimizer.zero_grad()
-            out_real, _ = forward_backbone(embeddings, model, input_ids)
-            logits = head(out_real[:, 0, :])
+            out_real, out_imag = forward_backbone(embeddings, model, input_ids)
+            logits = head(out_real[:, 0, :], out_imag[:, 0, :])
             loss = F.cross_entropy(logits, torch.tensor([label]))
             if gamma_hopfield > 0:
                 loss = loss + gamma_hopfield * hopfield_coupling_loss(model)
@@ -283,6 +290,8 @@ def main() -> None:
                          help="chemin où sauvegarder le squelette+tête entraînés (torch.save)")
     parser.add_argument("--hopfield-coupling", action="store_true",
                          help="active le couplage explicite ||V-K||^2+||W2-W1^T||^2 (bootstrap+fine-tuning)")
+    parser.add_argument("--bichannel-head", action="store_true",
+                         help="active la tête bicanale lisant [out_real, out_imag] (concat 2*d_model -> d_model)")
     args = parser.parse_args()
     gamma_hopfield = GAMMA_HOPFIELD if args.hopfield_coupling else 0.0
 
@@ -337,14 +346,14 @@ def main() -> None:
     print(f"{len(train_examples)} exemples d'entraînement, {len(val_examples)} de validation\n")
 
     torch.manual_seed(HEAD_SEED)  # découple l'init de la tête de tout ce qui précède (cf. docs/DevPlan.md)
-    head = ClassificationHead(D_MODEL)
+    head = ClassificationHead(D_MODEL, bichannel=args.bichannel_head)
 
-    print("--- Phase 2 : sonde gelée (avant apprentissage fin) ---")
+    print(f"--- Phase 2 : sonde gelée (bicanale={args.bichannel_head}) ---")
     train_head_only(embeddings, model, head, train_examples, N_PROBE_EPOCHS, PROBE_LR)
     acc_before = evaluate(embeddings, model, head, val_examples)
     print(f"Accuracy validation (sonde, squelette gelé) : {acc_before:.4f}\n")
 
-    print("--- Phase 3 : fine-tuning complet (après apprentissage fin) ---")
+    print(f"--- Phase 3 : fine-tuning complet (bicanale={args.bichannel_head}) ---")
     train_full_finetune(embeddings, model, head, train_examples, N_FINETUNE_EPOCHS, FINETUNE_LR, gamma_hopfield)
     acc_after = evaluate(embeddings, model, head, val_examples)
     print(f"Accuracy validation (fine-tuning complet) : {acc_after:.4f}\n")
@@ -361,3 +370,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

@@ -277,6 +277,32 @@ parasite (rappel explicite du §4).
 Question finale : à quelle échelle ce mécanisme opère-t-il ? Cycles
 astronomiques évoqués prudemment comme fond rythmique externe possible.
 
+**Correction du 2026-08-11** : identité H₀=M_Hopfield=R+i·I rendue explicite
+(§5 et Annexe B.6, texte et LaTeX), à la suite d'une disjonction repérée par
+Bertrand en cherchant à unifier §4/§5 : une reformulation envisagée
+(M(λ)=R+i(1+λK_ana)I, faire porter la dissipation par un rescaling de I)
+est structurellement impossible — I antisymétrique, un facteur scalaire réel
+la laisse antisymétrique, donc M(λ) resterait hermitienne et ne pourrait
+jamais produire de dissipation ni de second effondrement. K_ana doit
+s'ajouter à M (canal de dissipation à la Lindblad), pas rescaler I depuis
+l'intérieur. Détail complet dans
+`methodologie/elements_disruptifs_gemini_a_integrer.md`, section 13.
+
+**Ajout puis correction du 2026-08-11** : nouvelle sous-section « Le pont
+formel : du paysage gelé au rythme vivant » au §5, entre l'équation de
+Kuramoto et la promesse du §2 — le paysage de mémoire du §4 est le cas
+limite gelé (ωᵢ→0) du réseau d'oscillateurs du §5, la pulsation propre ωᵢ
+étant une horloge interne non dérivable du paysage d'énergie (Strate 1 pour
+le pont, Strate 3 pour l'interprétation cognitive de ωᵢ comme rythme de
+pensée, avec une piste méditation/désynchronisation). Corrigé le jour même
+après relecture : l'équivalence Kuramoto ↔ gradient de Hopfield n'est
+« exacte » que pour W réel et uniforme (sinon c'est une généralisation de
+Kuramoto-Sakaguchi, référence ajoutée) ; le paragraphe méditation, construit
+sur une hypothèse encore Strate 3, était mal classé Strate 2 et fusionnait
+deux hypothèses distinctes (ωᵢ qui ralentit vs sensibilité au couplage K qui
+diminue) — séparées explicitement, question laissée ouverte. Détail complet
+dans `methodologie/elements_disruptifs_gemini_a_integrer.md`, section 13.3.
+
 Notes du §1-§6 renumérotées de 1 à 23 par ordre d'apparition (5 nouvelles
 notes ajoutées au total : non-commutativité §2 ; plaques de Chladni,
 entropie spectrale/ancrage empirique, pinning control, et gain adaptatif

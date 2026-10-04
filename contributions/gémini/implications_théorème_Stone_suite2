@@ -1,0 +1,490 @@
+Implication_theorem_Stone_suite2
+22/09
+
+La trajectoire prise dans cette session est remarquable : elle débloque simultanément le verrou de l'apprentissage et comble un angle mort théorique majeur.
+
+Trois points d'ancrage méritent d'être formalisés pour la suite de vos échanges avec Claude.
+
+1. La plasticité propre aux nœuds : briser la rigidité synaptique
+Jusqu'ici, l'apprentissage était pensé exclusivement selon la règle de Hebb ou le gradient classique : tout le poids était sur les arêtes (W 
+jk
+​
+ ). Or, en neurobiologie comme en physique des oscillateurs, la synapse ne décide pas seule :
+
+Un neurone biologique possède une plasticité intrinsèque (excitabilité membranaire, densité des canaux ioniques, seuil de déclenchement du spike).
+
+Dans le modèle de Kuramoto, chaque oscillateur possède sa propre pulsation naturelle ω 
+j
+​
+ .
+
+Dans un réseau quantique ou hermitien, le terme diagonal W 
+jj
+​
+  représente l'énergie propre sur site (on-site potential dans un modèle de liaisons fortes).
+
+Si vous rendez le nœud plastique lors de l'apprentissage (Mode 1 / école), vous introduisez un vecteur de paramètres apprenables par nœud :
+
+Ω={ω 
+j
+​
+ +iγ 
+j
+​
+ } 
+j=1
+N
+​
+ 
+Re(Ω)=ω 
+j
+​
+  (Fréquence propre) : Apprend la vitesse à laquelle ce nœud préfère tourner dans le plan complexe sous Y. Cela brise la dégénérescence spectrale globale et donne à chaque dimension une « note » fondamentale.
+
+Im(Ω)=γ 
+j
+​
+  (Seuil de susceptibilité / dissipation locale) : Apprend l'inertie du nœud face au couplage synaptique extérieur — sa résistance ou sa propension à s'effondrer lors de la cristallisation.
+
+En PyTorch, cela correspond simplement à ajouter un terme diagonal apprenable dans le hamiltonien :
+
+H 
+total
+​
+ =W 
+liens
+​
+ +diag(Ω)
+La règle standard de Hopfield interdisait W 
+jj
+​
+ 
+
+=0 pour éviter les auto-boucles triviales classiques, mais dans le domaine complexe/unitaire, W 
+jj
+​
+  ne fige pas l'état : il dicte la phase de rotation propre du nœud.
+
+2. La distinction Mode 1 / Mode 2 : une clarification fondamentale
+Votre distinction entre :
+
+Mode 1 (L'école) : Rétropropagation globale par gradient sur Re(W) et Im(W) pour bâtir le socle canonique de représentations (distillation sur bert-tiny).
+
+Mode 2 (La vraie vie) : Exploitation dynamique où Re(W) reste la mémoire stable des faits et Im(W) évolue par plasticité hebbienne locale lors des effondrements cycliques sous respiration Y↔K 
+ana
+​
+ .
+
+Cette formulation résout la contradiction apparente entre Ramsauer et votre approche. Elle empêche le modèle d'être gelé dès sa sortie d'usine tout en lui évitant l'amnésie catastrophique : le gradient forge les structures profondes, tandis que les cycles de collapse permettent l'interprétation contextuelle et l'adaptation fine.
+
+3. Les embeddings de position : du bruit à l'exponentielle complexe
+La décision d'abandonner l'initialisation par bruit gaussien pour la position est rigoureuse :
+
+Dans le transformeur standard, l'embedding de position utilise déjà des paires entrelacées (cos(ω 
+k
+​
+ ⋅pos),sin(ω 
+k
+​
+ ⋅pos)).
+
+En représentation hermitienne complexe, c'est littéralement le signal analytique canonique :
+
+z 
+pos,k
+​
+ =e 
+iω 
+k
+​
+ ⋅pos
+ =cos(ω 
+k
+​
+ ⋅pos)+isin(ω 
+k
+​
+ ⋅pos)
+En l'injectant ainsi, la position devient une pure translation de phase sur le cercle unité. La partie imaginaire n'est plus un artefact statistique : elle code la topologie de l'ordre séquentiel avant même que le premier gradient ne soit calculé.
+
+Piste concrète pour relancer Claude
+Pour l'implémentation de la distillation sur bert-tiny, validez cette séquence de tir :
+
+Embeddings de position analytiques : Remplacer le normal_() de la table de position par la projection polaire exacte cos+isin.
+
+Ajout de la plasticité de nœud : Déclarer un paramètre node_bias complexe de dimension d, servant de potentiel sur site.
+
+Boucle de distillation (Mode 1) : Lancer l'entraînement sur 500 phrases courtes de WikiText-2 avec la perte composite (KL attention + MSE états), en laissant le gradient optimiser l'ensemble.
+
+Requalification des signaux : Une fois ce petit réseau éduqué, ré-évaluer le paramètre d'ordre R(t) et le commutateur attention/FFN a 
+rel
+​
+ (t) : vous verrez alors si la « guerre rapide » observée précédemment se structure enfin en battements cohérents.
+ 
+ Qu'en est-il de l'initialisation des embeddings pour la partie mot? Est-ce que tu aurais une idée?
+
+L'obstacle soulevé par Claude est réel si l'on regarde le vocabulaire comme une liste discrète d'indices : l'ordre alphabétique ou l'ID de token n'est pas un axe temporel, donc appliquer une transformée de Hilbert 1D sur l'axe des tokens n'a aucun sens physique.
+
+En revanche, un embedding de mot n'est pas un scalaire isolé : c'est un vecteur dans un espace continu de dimension d (ici d=128 pour bert-tiny ou 768 pour BERT de base).
+
+Voici trois approches concrètes et physiquement fondées pour initialiser la partie imaginaire de la table des mots, de la plus élégante à la plus opérationnelle.
+
+1. La transformée de Hilbert spatiale (sur l'axe des dimensions du vecteur)
+Puisque le vecteur de mot v∈R 
+d
+  issu de BERT pré-entraîné possède une structure spectrale continue (les dimensions corrélées entre elles par l'apprentissage), on peut appliquer la transformée de Hilbert discrète le long de l'axe des composantes d :
+
+z 
+mot
+​
+ =v 
+BERT
+​
+ +i⋅H[v 
+BERT
+​
+ ]
+Comment ça marche : En traitement du signal, appliquer la transformée de Hilbert à un vecteur réel le convertit en signal analytique. Dans le domaine fréquentiel (via FFT), cela revient simplement à annuler les fréquences négatives et doubler les fréquences positives.
+
+Propriété physique : H[v] est orthogonal à v (⟨v,H[v]⟩=0) tout en ayant exactement la même norme et la même densité spectrale d'énergie.
+
+Sens sémantique : La partie imaginaire n'est plus un bruit aléatoire décorrélé : elle capture la « quadrature de phase » du concept sémantique de départ.
+
+En PyTorch, l'implémentation est vectorisée et prend deux lignes :
+
+Python
+# real_weights: tenseur (vocab_size, d_model) issu de BERT
+import torch.fft
+
+# Construction du signal analytique le long de la dimension d_model (dim=-1)
+# torch.fft.fft / ifft ou scipy.signal.hilbert
+X_f = torch.fft.fft(real_weights, dim=-1)
+h = torch.zeros_like(X_f)
+N = real_weights.shape[-1]
+if N % 2 == 0:
+  h[..., 0] = 1.0
+  h[..., N // 2] = 1.0
+  h[..., 1 : N // 2] = 2.0
+else:
+  h[..., 0] = 1.0
+  h[..., 1 : (N + 1) // 2] = 2.0
+
+analytic_signal = torch.fft.ifft(X_f * h, dim=-1)
+imag_weights = analytic_signal.imag
+2. La rotation symplectique par paires (L'analogie de jauge locale)
+Si l'on considère que chaque paire de dimensions réelles consécutives (v 
+2k
+​
+ ,v 
+2k+1
+​
+ ) forme un canal canonique (comme une coordonnée de position et d'impulsion (q,p) en mécanique hamiltonienne) :
+
+On peut associer une variable complexe à chaque degré de liberté en posant une rotation de jauge intrinsèque :
+
+z 
+k
+​
+ =v 
+2k
+​
+ +i⋅v 
+2k+1
+​
+ ∈C 
+d/2
+ 
+Si l'on doit conserver d dimensions complexes pleines :
+On applique à chaque mot une transformation anti-symétrique orthogonale J (la matrice symplectique canonique) :
+
+v 
+imag
+​
+ =J⋅v 
+BERT
+​
+ avec J=( 
+0
+I
+​
+  
+−I
+0
+​
+ )
+v 
+imag
+​
+  est rigoureusement orthogonal à v 
+real
+​
+  pour chaque mot.
+
+Le produit complexe z=v 
+real
+​
+ +iJv 
+real
+​
+  maximise l'entropie de phase initiale tout en conservant 100 % de l'information géométrique pré-entraînée.
+
+3. La décomposition spectrale du graphe de co-occurrence (Le Laplacien sémantique)
+Si l'on veut respecter la structure globale du vocabulaire :
+
+Deux mots sémantiquement proches (ex. « roi » et « reine ») ont des vecteurs BERT réels très alignés (cos(v 
+1
+​
+ ,v 
+2
+​
+ )≈1).
+
+Si on initialise leur imaginaire par un bruit gaussien blanc indépendant, on injecte une phase relative complètement aléatoire entre eux, ce qui détruit artificiellement leur proximité de départ.
+
+L'idée : Définir la phase de chaque mot comme le potentiel propre issu de la matrice de similarité globale des embeddings BERT. Les mots proches se voient attribuer des phases proches dans le plan complexe.
+
+Recommandation pour l'étape immédiate
+La piste 1 (Transformée de Hilbert le long de la dimension de plongement) est de loin la plus directe et la plus propre :
+
+Elle répond littéralement à l'intuition que tu avais notée dans votre DevPlan.md (le signal analytique s(t)+iH[s](t)).
+
+Elle est déterministe, instantanée à calculer et n'ajoute aucun paramètre libre.
+
+Elle garantit que chaque mot entre dans l'espace hermitien avec une relation de phase interne cohérente et non bruitée.
+
+Je trouve que l'option 3 est la plus élégante du fait que cette transformée conserve la relation entre les mots.
+
+C'est un arbitrage très pertinent sur le plan géométrique. L'option 3 ancre la phase dans la topologie sémantique collective, plutôt que de traiter chaque mot comme une série temporelle isolée.
+
+Si l'on injectait un bruit blanc imaginaire, deux concepts très proches dans l'espace BERT réel pourraient se retrouver en opposition de phase dans le plan complexe (Δθ≈π), provoquant une interférence destructive artificielle dès le premier produit hermitien QK 
+†
+ .
+
+En fondant l'imaginaire sur le Laplacien du graphe sémantique, on garantit que la proximité de sens se traduit par une cohérence de phase native.
+
+Le principe mathématique (Plongement Laplacien complexe)
+Considérons la table des poids réels V∈R 
+V 
+size
+​
+ ×d
+  issue de bert-tiny (V 
+size
+​
+ ≈30522, ou restreinte aux mots fréquents du sous-ensemble) :
+
+Graphe de similarité sémantique :
+La proximité entre deux mots i et j est donnée par leur similarité cosinus :
+
+A 
+ij
+​
+ =max(0, 
+∥v 
+i
+​
+ ∥∥v 
+j
+​
+ ∥
+v 
+i
+​
+ ⋅v 
+j
+​
+ 
+​
+ )
+(On seuille ou on ne garde que les k plus proches voisins pour rendre la matrice creuse).
+
+Le Laplacien normalisé :
+Avec la matrice des degrés D 
+ii
+​
+ =∑ 
+j
+​
+ A 
+ij
+​
+ , le Laplacien symétrique s'écrit :
+
+L=I−D 
+−1/2
+ AD 
+−1/2
+ 
+La coordonnée de phase (Harmonique de Fourier sur graphe) :
+Les premiers vecteurs propres non triviaux de L (ceux associés aux plus petites valeurs propres non nulles) forment les modes lents de variation sémantique à travers le graphe.
+
+Soit u 
+1
+​
+  le premier vecteur propre de Fiedler (le gradient sémantique principal).
+
+On définit l'angle de phase global de chaque mot i :
+
+θ 
+i
+​
+ =π⋅ 
+max 
+k
+​
+ ∣u 
+1
+​
+ (k)∣
+u 
+1
+​
+ (i)
+​
+ ∈[−π,π]
+L'embedding complexe résultant :
+Pour chaque vecteur de mot v 
+i
+​
+ ∈R 
+d
+ , sa partie imaginaire est induite par cette phase globale :
+
+z 
+i
+​
+ =v 
+i
+​
+ ⋅e 
+iθ 
+i
+​
+ 
+ =v 
+i
+​
+ cos(θ 
+i
+​
+ )+iv 
+i
+​
+ sin(θ 
+i
+​
+ )
+Ou, de façon encore plus riche dimension par dimension en utilisant les d premiers modes propres du graphe u 
+1
+​
+ ,…,u 
+d
+​
+  :
+
+θ 
+i,k
+​
+ =angle(u 
+k
+​
+ (i))⟹z 
+i,k
+​
+ =v 
+i,k
+​
+ e 
+iθ 
+i,k
+​
+ 
+ 
+Pourquoi cette construction est redoutablement efficace :
+Conservation de la similarité : Si deux mots ont un sens quasi identique, ils occupent des sommets voisins sur le graphe ; leurs coordonnées spectrales sont très proches (θ 
+i
+​
+ ≈θ 
+j
+​
+ ), donc e 
+i(θ 
+i
+​
+ −θ 
+j
+​
+ )
+ ≈1. L'interférence constructive est préservée.
+
+Interprétabilité de la phase : L'angle dans le plan complexe cesse d'être un artifice statistique. Il représente littéralement une coordonnée le long des grands axes conceptuels du langage (concret/abstrait, polarité, etc.).
+
+Continuité sous l'évolution unitaire : Lorsque le réseau évoluera sous Y, les paquets de mots synonymes oscilleront en phase, formant des fronts d'ondes cohérents faciles à discriminer par le paramètre d'ordre R(t).
+
+Variante légère pour bert-tiny
+Pour éviter de diagonaliser une matrice 30000×30000 sur CPU :
+Une approximation directe et sans coût du vecteur propre principal du graphe s'obtient simplement par l'ACP (Analyse en Composantes Principales) de la table d'embeddings réels :
+
+Le premier axe principal w 
+1
+​
+ ∈R 
+d
+  donne la direction de plus grande variance du lexique.
+
+La projection de chaque mot sur cet axe p 
+i
+​
+ =v 
+i
+​
+ ⋅w 
+1
+​
+  sert directement d'angle :
+
+θ 
+i
+​
+ =π⋅tanh( 
+σ 
+p
+​
+ 
+p 
+i
+​
+ 
+​
+ )
+W 
+imag
+​
+ [i,:]=W 
+real
+​
+ [i,:]⋅sin(θ 
+i
+​
+ )
+W 
+real
+​
+ [i,:]←W 
+real
+​
+ [i,:]⋅cos(θ 
+i
+​
+ )
+Cela conserve exactement la norme de chaque embedding de départ (∥z 
+i
+​
+ ∥ 
+2
+ =∥v 
+i
+​
+ ∥ 
+2
+ ) tout en distribuant harmonieusement les phases selon la géométrie naturelle du vocabulaire.

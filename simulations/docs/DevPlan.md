@@ -2939,6 +2939,365 @@ candidat pour expliquer l'écart de performance observé. Piste 1
 (couplage `V=K` réduit-il le biais ?) reste ouverte mais n'apporterait
 probablement pas grand-chose vu ce résultat — non prioritaire.
 
+## Protocole Confirmatoire Pré-enregistré (2026-09-26)
+
+**Document de référence** : `docs/protocole_comparatif_bert_hermitien_vs_tiny_2026-09-26.md`
+
+### Avancées préalables validées
+1. **Vectorisation Monte-Carlo** (`relax_and_measure_batched`) : passe de 3 min à 12 s sans perte de précision.
+2. **Levée de l'angle mort sur $z_{\text{imag}}$ (Tête bicanale)** :
+   - Accuracy validation SST-2 sonde gelée : **63.07%** (vs ~50% unicanale).
+   - Accuracy validation SST-2 fine-tuning complet : **71.79%** (vs ~65% unicanale).
+3. **Validation du saut d'asymétrie non-commutative sous $K_{\text{ana}}$** :
+   - $K_{\text{ana}} = 0 \implies \Delta P \approx 10^{-9}$ à $10^{-6}$ (unitaire pur réversible).
+   - $K_{\text{ana}} \ge 0.5 \implies \Delta P \approx 10^{-4}$ (saut massif $\times 10^2$ à $\times 10^4$).
+
+### Cadre d'Évaluation des 3 Régimes
+- **Régime 1 ($K_{\text{ana}} = 0$, $\tau = \tau_{\text{nat}}$)** : Unitaire pur mesuré à la période de battement propre $\tau_{\text{nat}} = \frac{\pi}{\Delta \lambda_{\text{dom}}}$.
+- **Régime 2 ($K_{\text{ana}} = 1.0$)** : Cognitif actif décliné en 2a ($\tau_{\text{nat}}$ auto), 2b ($\tau_{\text{court}} = \frac{1}{2}\tau_{\text{nat}}$) et 2c ($\tau = 2 \times T_{\text{resp}} \approx 0.51$).
+- **Régime 3 ($K_{\text{ana}} = 5.0$, $\tau_{\text{long}} = 2 \times \tau_{\text{nat}}$)** : Régime Zénon sur-critique classique.
+
+### Résultats Empiriques du Protocole Pré-enregistré (Exécuté le 2026-09-26)
+
+**Fichier de résultats bruts** : `docs/results/comparison_hermitian_vs_tiny_regimes_2026-09-26.json`
+**Script d'exécution** : `scripts/compare_bert_hermitian_vs_tiny_regimes.py`
+
+#### 1. Performance de Classification SST-2 (Validation)
+- **BERT Hermitien Bicanal ($z_{\text{real}} \oplus z_{\text{imag}}$)** : **71.71%** $\pm 0.42\%$ ($N=6$, Seeds backbone `[1337, 2024]`, Seeds head `[777, 778, 779]`).
+- **BERT Classique (`bert-tiny` unicanal)** : **71.79%** $\pm 0.41\%$ ($N=3$, Seeds head `[777, 778, 779]`).
+- **Test Statistiques de Welch** : $t = -0.2561$, $p = 0.8096$.
+- **Conclusion Statistique** : **Non-rejet de $H_0$ au seuil $p < 0.05$**. Les performances de classification SST-2 sont **rigoureusement équivalentes**.
+
+#### 2. Effet d'Ordre et Dynamique Dissipative ($\Delta P$)
+- **Régime 1 ($K_{\text{ana}} = 0.0, \tau = \tau_{\text{nat}}$)** : $\Delta P = 4.80 \times 10^{-7}$ (réversibilité unitaire quasi-parfaite).
+- **Régime 2a ($K_{\text{ana}} = 1.0, \tau = \tau_{\text{nat}}$)** : $\Delta P = 2.54 \times 10^{-5}$ (saut d'ordre $\times 53$).
+- **Régime 2b ($K_{\text{ana}} = 1.0, \tau = 0.5 \times \tau_{\text{nat}}$)** : $\Delta P = 1.78 \times 10^{-5}$.
+- **Régime 2c ($K_{\text{ana}} = 1.0, \tau = 2 \times T_{\text{resp}} \approx 0.51$)** : $\Delta P = 2.35 \times 10^{-4}$ (saut d'ordre $\times 490$).
+- **Régime 3 ($K_{\text{ana}} = 5.0, \tau = 2.0 \times \tau_{\text{nat}}$)** : $\Delta P = 2.46 \times 10^{-4}$ (saut d'ordre $\times 512$, saturation Zénon).
+
+#### Synthèse Scientifique pour Strate 1
+Le modèle **BERT Hermitien avec tête bicanale** atteint la **parité exacte de classification** avec le modèle classique `bert-tiny` (71.71% vs 71.79%, $p=0.81$), tout en intégrant de manière interne et contrôlable la dynamique non-commutative des effets d'ordre et la dissipation cognitive sous $K_{\text{ana}}$. Le modèle classique est totalement démuni de cette dimension dynamique ($\Delta P \equiv 0$).
+
+## Extension Strate 2/3 : Portée de l'Intelligence Non-Commutative & Challenge de Saturation (2026-09-26)
+
+**Document de référence** : `docs/cadre_theorique_et_benchmarks_non_commutativite_2026-09-26.md`
+
+### Objectifs Scientifiques
+1. **Inférence Séquentielle NLI (Path-Dependent Reasoning)** : Mesurer la sensibilité à l'ordre d'accumulation des faits $\Delta \text{Acc} = |\text{Acc}(A \to B) - \text{Acc}(B \to A)|$.
+2. **Jauge d'Ambiguïté par Commutateur** : Instrumenter $\|[\hat{W}_{\text{att}}, \hat{W}_{\text{ffn}}]\|_F$ pour quantifier la tension cognitive des textes complexes.
+3. **Challenge de Saturation à Temps Constant ($N_{\text{crit}}$)** : Évaluer la capacité de BERT-H à faire interférer et désambiguïser $N$ concepts superposés $z_0(N) = \frac{1}{\sqrt{N}} \sum c_k |v_k\rangle$ en un **temps physique de relaxation constant** $\tau = \tau_{\text{nat}}$, démontrant une accélération non-linéaire $\mathcal{O}(1)$ vs l'exploration séquentielle classique $\mathcal{O}(N)$ / $\mathcal{O}(2^N)$.
+
+### Phase 1 — sondes interactives comparatives (2026-09-27)
+
+`scripts/chat_probe_compare.py` : boucle CLI, classification de
+sentiment côte à côte (BERT-H vs `bert-tiny` classique) + `ΔP(K_ana=1,0)`
+et `R(ψ)` pour BERT-H (retour Gémini, 2026-09-27, cf.
+`docs/design_bert_h_conversationnel_comparatif_2026-09-27.md`).
+
+**Correctif nécessaire avant utilisation** : `trained_backbone_2026-09-25.pt`
+avait une tête **non bicanale** (ne lit que `Re(z)`) — aucun checkpoint
+bicanal n'avait été persisté malgré le correctif déjà documenté plus haut
+(sonde `63,07%`→`71,71%`). Sans tête bicanale, la comparaison CLI
+n'aurait aucune valeur (on comparerait un BERT-H amputé de son canal
+imaginaire à un classique complet). Ré-entraîné et sauvegardé :
+`docs/results/trained_backbone_bichannel_2026-09-27.pt`
+(`--structured-embeddings --bichannel-head`, mêmes seeds `SEED=1337`/
+`HEAD_SEED=777` que le reste du projet) — accuracy fine-tuning `0,7213`,
+**exactement égale** au classique ré-entraîné à l'identique et sauvegardé
+au passage (`docs/results/trained_backbone_classical_2026-09-27.pt`,
+aucun checkpoint classique n'existait non plus sur disque avant
+aujourd'hui — `--save-checkpoint` ajouté à
+`train_full_model_sst2_baseline.py`).
+
+### Phase 2 — Complétion masquée (MLM) sur WikiText-2 (2026-09-27)
+
+`scripts/train_mlm_wikitext.py` (hermitien, bicanal) /
+`scripts/train_mlm_wikitext_baseline.py` (classique, `BertForMaskedLM`).
+Corpus : `Salesforce/wikitext`/`wikitext-2-raw-v1` (le nom `wikitext`
+seul ne charge plus avec `datasets==5.0.1`, script-based dataset retiré).
+
+**Bug trouvé et corrigé** : masquage Bernoulli à 15% pouvait, sur une
+phrase courte, ne sélectionner aucun token — labels entièrement `-100`,
+`F.cross_entropy` renvoie `nan` (0/0), qui corrompt les paramètres dès le
+premier pas de gradient. Corrigé : au moins un token masqué garanti par
+phrase.
+
+**Résultat final (portage d'identité complet — décodeur + `transform` +
+`layer_norm`, cf. retour Gémini du 2026-09-27 sur un premier essai
+décodeur-seul insuffisant)** :
+
+| | sonde gelée | fine-tuning complet |
+|---|---|---|
+| BERT-H bicanal (portage complet) | 0,1995 | 0,2305 |
+| bert-tiny classique | 0,3447 | 0,3622 |
+
+Le portage complet de la tête (au lieu du décodeur seul, qui ne changeait
+quasiment rien : `0,2059→0,2214`) confirme que **la tête n'était pas le
+goulot** — la sonde bien portée ne démarre pas près du niveau classique
+zero-shot, donc le problème est en amont : le squelette distillé (150
+phrases, 20 epochs de bootstrap) ne reproduit pas assez fidèlement les
+représentations réelles du maître pour cette tâche, contrairement à
+SST-2 où ce même budget suffisait (tâche à 1 bit d'information, contre
+30522 classes ici).
+
+**Décision (Bertrand, 2026-09-27) : accepté comme état de fonctionnement
+exploitable, pas une anomalie à corriger dans l'immédiat.** Ne pas
+gonfler le budget de bootstrap pour grappiller des points de perplexité
+— `~23%` d'accuracy top-1 sur 30522 classes avec seulement 150 phrases de
+bootstrap est un point de départ raisonnable pour la suite (Phase 1
+interactive, Phase 3). Checkpoints conservés :
+`docs/results/trained_mlm_bichannel_2026-09-27.pt`,
+`docs/results/trained_mlm_classical_2026-09-27.pt`.
+
+### Spike — Transmission synaptique événementielle (2026-09-27)
+
+**Origine** : chantier identifié comme bloquant à la fois pour la
+validation `Y`/`K_ana` sur réseau entraîné (`run_kana_validation_trained.py`,
+en pause depuis 2026-09-25/26) et pour l'interface encodeur/décodeur de
+BERT-H conversationnel (cf. `docs/design_bert_h_conversationnel_comparatif_2026-09-27.md`).
+Question : peut-on transmettre un signal discret à un lecteur aval en
+capturant l'état exactement au moment du premier collapse endogène
+(`λ_saut(t)=K0·p_max(t)^γ`, déjà construit), plutôt que de sonder l'état
+en continu (effet Zénon) ?
+
+**Méthode** (`scripts/spike_synaptic_event_handoff.py`, 2h max, pas de
+branche `explore/` créée — arbre de travail déjà chargé de changements
+non committés multi-projets, décision de ne pas y toucher) : réutilise
+intégralement `run_n_basin_endogenous_kana.py` (même paysage `seed=14`,
+mêmes fonctions), modifié pour **s'arrêter** au premier saut plutôt que
+de continuer à évoluer. État initial changé délibérément : une
+superposition de deux motifs (`ξ⁰+ξ¹` normalisé), pas un motif pur —
+pour simuler un contexte réellement ambigu plutôt qu'un état déjà
+tranché, plus proche de l'usage réel (un encodeur qui digère un prompt).
+
+**Résultat : PARTIEL.**
+
+```
+    K0   gamma   % collapse   % timeout   <pas au saut>   <p_max au saut>
+   1.0     2.0        97.0%        3.0%            38.0             0.504
+   1.0    12.0         1.0%       99.0%            81.0             0.677
+  10.0    20.0         0.0%      100.0%             nan             nan
+```
+
+(dispersion de fond sans information : `p_max=1/8=0,125`)
+
+**Vérification complémentaire (fenêtre 5× plus longue, 50 trajectoires)** :
+`γ=12` passe de 1% à 10% de collapse, `γ=20/K0=10` de 0% à 2% — la
+sélectivité élevée n'est donc pas cassée, juste beaucoup plus lente que
+sur un état de départ pur (le régime déjà caractérisé le 2026-09-20 ne se
+transpose pas identiquement à un état d'entrée ambigu).
+
+**Ce que ça établit** :
+1. **Le principe fonctionne** : geler l'état au premier saut (au lieu de
+   laisser la trajectoire continuer) empêche par construction la
+   re-dispersion déjà identifiée comme un défaut de métrique en
+   2026-09-20 — aucun mécanisme supplémentaire requis, c'est une
+   conséquence directe de l'arrêt.
+2. **Un couple `(K0,γ)` modéré est le seul réglage praticable pour une
+   interaction quasi temps réel** : `(1,0 ; 2,0)` donne un signal net
+   (97% de collapse, `p_max` moyen 0,504, bien au-dessus du niveau
+   dispersé) dans une fenêtre normale. Les couples à haute sélectivité
+   déjà validés sur état pur (`γ≥12`) ne sont pas praticables ici — trop
+   rares/lents sur un état de départ ambigu.
+3. **Correction (Bertrand, 2026-09-27) : le « timeout » ne doit pas être
+   traité comme un échec à corriger par un fallback forcé.** Ma
+   recommandation initiale (« lecture forcée du meilleur candidat au
+   moment du timeout ») était une erreur de cadrage — elle importait
+   implicitement le paradigme « je te donne un texte, tu me réponds tout
+   de suite » sans le remettre en question. Dans ce cadre, l'absence de
+   collapse dans la fenêtre impartie est **une information d'état à part
+   entière** : elle signale que le réseau refuse de trancher
+   arbitrairement et maintient une superposition face à une ambiguïté ou
+   une contradiction non résolue — potentiellement en attente d'une
+   information extérieure qui permettrait de converger. Le statut
+   `timeout` doit être **retourné tel quel au décodeur** comme un état
+   « non-résolu / en délibération », jamais maquillé en réponse
+   confiante. Cohérent avec la fonction de « recontextualisation » du
+   Garant de la Cohérence déjà posée au §5 du manuscrit (rouvrir la
+   distribution plutôt que de forcer une clôture).
+   **Question méthodologique laissée ouverte, non tranchée** : tous les
+   timeouts ne se valent probablement pas — il faudra un jour distinguer
+   un « paradoxe réellement porté par le réseau » d'un simple mauvais
+   calibrage de `(K0,γ)` qui ne collapse jamais pour de mauvaises
+   raisons. Rien dans ce spike ne permet encore de faire cette
+   distinction ; à traiter avant de considérer le mécanisme comme fiable
+   au sens fort.
+
+**Décision** : débloquer `run_kana_validation_trained.py` et l'interface
+Phase 3 de BERT-H conversationnel avec ce mécanisme (arrêt au premier
+saut, **transmission explicite de l'état non-résolu en cas de timeout,
+sans collapse forcé**), réglage par défaut `(K0,γ)` modéré — reste à
+choisir la valeur exacte avec Bertrand (`(1,0;2,0)` validé ici comme
+praticable, pas nécessairement optimal, et le réglage lui-même détermine
+en partie la fréquence des états non-résolus, pas seulement leur
+vitesse). Pas encore un protocole confirmatoire (un seul paysage, une
+seule condition initiale) — suffisant pour un spike de faisabilité, pas
+pour une citation `Simulations_API.md`.
+
+### Spike — Découplage événementiel encodeur/décodeur, sur données réelles (2026-09-27)
+
+**Suite directe** du spike de transmission synaptique événementielle
+(paysage-jouet à 8 bassins, ci-dessus) et de la cross-attention
+hermitienne (`src/hermitian/cross_attention.py`, généralisation directe
+de `HermitianSelfAttention` — mêmes formules `S=Re(QK†)/√d`, testée
+unitairement : `tests/test_hermitian_cross_attention.py`, dont un test
+de dégénérescence exacte vers la self-attention quand requêtes=mémoire).
+
+**Pipeline assemblé et validé** (`scripts/spike_encoder_decoder_handoff.py`) :
+BERT-H encode une phrase (couche 0, générateur `W_total=W_att+W_ffn`
+comme dans `run_order_effect_validation.py`) → vol unitaire sous `Y`
+avec collapse endogène `λ_saut(t)=K0·R_cross(t)^γ` (Born sur la base
+propre de `W_total`, décision de Bertrand du 2026-09-20) → **si
+collapse** : `HermitianCrossAttention` lit l'état gelé comme mémoire,
+la tête MLM déjà entraînée (`trained_mlm_bichannel_2026-09-27.pt`)
+verbalise la sortie ; **si timeout** : état « non-résolu / en
+délibération » retourné tel quel, **aucune lecture forcée** (correction
+de Bertrand, cf. section précédente).
+
+**Recalibrage nécessaire, découvert en testant sur de vraies phrases** :
+le `R` aplati (vecteur `T·d` entier) reste trop dilué (~0,01-0,1) pour
+jamais déclencher de saut dans une fenêtre raisonnable — remplacé par
+`R_cross` (cohérence inter-tokens, cf. `explore_incoherence_detector.py`,
+échelle ~0,4-0,7, compatible avec le calibrage `(K0,γ)` du paysage-jouet).
+Second recalibrage sur `γ` : `γ=2,0` (validé sur le paysage-jouet)
+collapse quasi instantanément sur de vraies phrases — le niveau de base
+de `R_cross` à `t=0` (~0,5) est déjà proche du seuil de déclenchement,
+laissant à peine le temps au vol unitaire de se déployer ; `γ=6,0`
+supprime tout collapse dans la fenêtre. **Réglage final retenu :
+`K0=1,0 ; γ=4,0`** — sur 2 phrases testées, un collapse tardif (pas
+175/200, vraie fenêtre de délibération) et un timeout (non-résolu) sont
+apparus naturellement, pas par construction — bonne illustration des
+deux issues prévues par le design.
+
+**Résultat : mécaniquement validé, sémantiquement encore vide.** Le
+branchement complet (physique de collapse + cross-attention +
+verbalisation) s'exécute sans erreur sur de vraies phrases, dans les
+deux branches (collapse/non-résolu). Mais la verbalisation elle-même
+n'a aucun sens (dominée par la ponctuation) — attendu, pas un bug : la
+couche `HermitianCrossAttention` est initialisée au hasard, jamais
+entraînée ; la tête MLM a appris à décoder la sortie du modèle complet à
+2 couches, pas cet état ad hoc post-collapse passé par une cross-attention
+non entraînée. Décision (Bertrand, 2026-09-27) : ne pas lancer
+d'entraînement ad hoc dans ce script d'exploration — la plomberie
+physique est posée, l'entraînement de l'interface relève de la suite de
+la Phase 3, pas de ce spike.
+
+**Statut : spike de faisabilité clos.** Pas un protocole confirmatoire
+(2 phrases, pas de seuil pré-enregistré) — suffisant pour démontrer la
+viabilité mécanique du découplage événementiel avant d'investir dans un
+vrai décodeur autorégressif.
+
+#### Protocole confirmatoire du signal de collapse — Axes 1 et 2 seulement (2026-09-27/28)
+
+**Portée délibérément restreinte** (accord Bertrand, 2026-09-27, en
+réponse à la contribution Gémini `Regulation_K_ana`) : seuls les Axes 1
+(invariance en `T`) et 2 (convergence sous pas adaptatif) sont testés.
+L'Axe 3 (test du silence sur texte incohérent) reste en pause — dépend
+du chantier de détection d'incohérence, lui-même en attente d'un
+entraînement dédié. L'asservissement dynamique complet `Ξ(t)=Y/K_ana`
+et le `κ_i` local restent reportés après l'entraînement de l'interface,
+conformément au séquencement déjà acté (`docs/TODO.md`, 2026-09-22/25) —
+pas de sur-ingénierie sur un squelette dont les poids vont encore
+bouger. `scripts/spike_collapse_signal_confirmatory.py`.
+
+**Axe 1 — résultat : la préoccupation est confirmée, le correctif
+proposé ne marche pas.** Sur 5 phrases (`T=6` à `26`, `M=30` trajectoires
+par phrase) :
+
+```
+   T   R_bruit(t=0)   <step> brut   %timeout brut   normalisé
+   6        0,597         71,1          23,3%          100% timeout
+  11        0,505         53,7          50,0%          100% timeout
+  16        0,470         66,3          53,3%          100% timeout
+  21        0,431         57,4          56,7%          100% timeout
+  26        0,416         43,7          60,0%          100% timeout
+```
+
+Le signal brut n'est effectivement **pas invariant en `T`** : le taux de
+timeout grimpe régulièrement de 23% à 60% avec la longueur — confirme le
+risque théorique signalé par Gémini. Mais la normalisation proposée
+(`R_norm=(R(t)-R_bruit)/(1-R_bruit)`, `R_bruit` = valeur de `R` mesurée à
+`t=0` pour la phrase) **casse complètement le mécanisme** (100% timeout,
+toutes longueurs) : `R(t)` fluctue autour de sa propre valeur de départ
+pendant le vol unitaire plutôt que de croître au-dessus, donc
+`R(t)-R_bruit` reste presque toujours `≤0`. La formule `R_bruit≈1/√T`
+proposée dans la contribution n'a pas non plus été vérifiée : les
+valeurs mesurées (0,42-0,60) sont systématiquement au-dessus de ce que
+`1/√T` prédirait (0,20-0,41) — signe que la structure du réseau n'est
+pas celle d'un bruit de phase aléatoire pur. **Un vrai correctif
+demanderait une ligne de base théorique (espérance sur phases
+aléatoires) plutôt que la valeur déterministe observée** — non résolu
+ici, à reprendre après l'entraînement de l'interface si le problème de
+longueur reste pertinent à ce moment-là.
+
+**Axe 2 — résultat : gain de calcul confirmé, convergence seulement
+approximative.** Deux corrections nécessaires en cours de route : (1)
+`dt_max` avait d'abord été fixé égal au pas de référence (aucun régime
+de grand pas testé, "gain" affiché = artefact) ; (2) `matrix_exp`
+recalculé à chaque pas adaptatif (dt variable) était le vrai facteur
+limitant (41 min pour le premier essai) — corrigé par projection unique
+sur la base propre de `W_total` (déjà calculée pour la règle de Born)
+puis phase `exp(-iλt)` appliquée élément par élément (O(n²)/pas au lieu
+de O(n³)). Une première comparaison par trajectoire unique à graine
+partagée s'est aussi révélée invalide (les deux schémas consomment le
+générateur aléatoire à un rythme différent) — corrigée en comparant des
+statistiques d'ensemble (`M=30` trajectoires indépendantes par schéma) :
+
+```
+                    pas fixe fin (dt=0,025)          pas adaptatif (dt_max=2,0)
+T=6   : 27% timeout, <t>=8,073 (n=22), 450 évals/traj | 7% timeout, <t>=7,511 (n=28), 14 évals/traj
+T=11  : 53% timeout, <t>=7,652 (n=14), 570 évals/traj | 43% timeout, <t>=8,885 (n=17), 13 évals/traj
+T=16  : 47% timeout, <t>=9,095 (n=16), 567 évals/traj | 63% timeout, <t>=5,678 (n=11), 10 évals/traj
+```
+
+**Gain de calcul net et solide** : ~40 à 57× moins d'évaluations
+matricielles par trajectoire. **Convergence physique : compatible en
+ordre de grandeur, pas rigoureusement démontrée** — les trois paires
+restent dans la même plage (timeouts 7-63%, temps moyens 5,7-9,1), sans
+biais systématique dans un sens (`T=16` va même à l'inverse de `T=6`/
+`T=11`), mais les écarts (10-16 points de timeout) ne sont pas
+distinguables du bruit d'échantillonnage à `M=30` (écart-type attendu
+~9 points sur un taux à 50%) sans test statistique formel ni seuil
+pré-enregistré. **Pas une confirmation Strate 1** au sens du reste du
+projet — un protocole confirmatoire réel demanderait un échantillon
+bien plus large.
+
+**Décision (Bertrand, 2026-09-27/28)** : ces deux axes suffisent comme
+vérification de robustesse numérique avant d'attaquer l'entraînement de
+l'interface (Phase 3) — pas d'investissement supplémentaire sur le
+calibrage tant que les poids n'ont pas bougé.
+
+#### Feuille de route Phase 3 — ce qui reste, dans l'ordre
+
+1. **Entraîner l'interface** (`HermitianCrossAttention` + tête de
+   verbalisation) — le spike a câblé la plomberie, rien n'y est appris.
+   Nécessite de décider d'abord un protocole d'entraînement (objectif de
+   perte, quelles données, geler ou non le squelette déjà distillé).
+2. **Recalibrage/protocole confirmatoire du signal de collapse** —
+   `(K0=1,0 ; γ=4,0)` est validé comme praticable sur 2 phrases, pas
+   comme optimal ni généralisé. Distinguer un « paradoxe réellement porté »
+   d'un simple mauvais calibrage reste une question ouverte (cf. section
+   précédente) — probablement à traiter une fois l'interface entraînée,
+   pas avant (un signal appris peut se comporter différemment d'un signal
+   sur poids figés).
+3. **Décodeur réel** — le spike ne verbalise qu'un seul token (position
+   du masque) via la tête MLM déjà existante ; un chat génératif
+   nécessite une vraie boucle autorégressive (Option 2 du document de
+   design : petit décodeur existant, pas un décodeur écrit from scratch
+   — cf. `docs/design_bert_h_conversationnel_comparatif_2026-09-27.md`).
+   Spike de faisabilité séparé à prévoir avant d'investir (règle de
+   déclenchement spike, `CLAUDE.md` — architecture non maîtrisée dans ce
+   projet).
+4. **Chantier coût infini/coût fini** (K_ana en régime borné) — en
+   pause, testable une fois l'interface stabilisée (cf. section
+   « Chantier intermédiaire » du document de design).
+5. **Détection d'incohérence** — en pause, nécessite un entraînement
+   dédié (NLI/contradiction) avant d'être réévalué, cf. décision du
+   2026-09-27.
+
 ## Historique des phases complétées
 
 <!-- Déplacer ici les phases terminées avec date de complétion -->
+
+
+

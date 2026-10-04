@@ -730,7 +730,7 @@ microscopiques à travers le bois. Ce n'était pas une coïncidence.
 C'était une loi.
 
 La généralisation mathématique de ce phénomène --- le \emph{modèle de
-Kuramoto} (1975)\footnote{Kuramoto, Y. (1975). Self-entrainment of a population of coupled non-linear oscillators. \emph{Lecture Notes in Physics}, vol.~39. Springer. Introduction accessible : Strogatz, S. (2003). \emph{Sync: How Order Emerges from Chaos in the Universe, Nature, and Daily Life}. Hyperion.} --- s'écrit sous forme d'équation différentielle couplée :
+Kuramoto} (1975)\footnote{Kuramoto, Y. (1975). Self-entrainment of a population of coupled non-linear oscillators. \emph{Lecture Notes in Physics}, vol.~39. Springer. Introduction accessible : Strogatz, S. (2003). \emph{Sync: How Order Emerges from Chaos in the Universe, Nature, and Daily Life}. Hyperion. Sur la généralisation à un couplage et un déphasage propres à chaque paire : Sakaguchi, H. \& Kuramoto, Y. (1986). A soluble active rotator model showing phase transitions via mutual entrainment. \emph{Progress of Theoretical Physics}, 76(3), 576--581.} --- s'écrit sous forme d'équation différentielle couplée :
 \[ \frac{d\theta_i}{dt} = \omega_i + \frac{K}{N} \sum_{j=1}^N \sin(\theta_j - \theta_i) \]
 où chaque oscillateur $i$, animé de sa fréquence propre $\omega_i$, est tiré vers la phase
 moyenne de ses voisins par un couplage de force K. Ce modèle décrit
@@ -741,6 +741,18 @@ du seuil : chacun bat à sa propre fréquence, l'ensemble est incohérent,
 le signal collectif est du bruit. Au-dessus du seuil : une fraction
 croissante des oscillateurs s'aligne, une fréquence collective émerge,
 le signal collectif acquiert une cohérence --- une \emph{phase commune}.
+
+\soussection{Le pont formel : du paysage gelé au rythme vivant}
+
+Il devient alors possible d'uniformiser le formalisme entre la mémoire de Hopfield introduite au §4 et la dynamique des oscillateurs posée ici au §5, en levant une ambiguïté centrale.
+
+Dans l'équation de Kuramoto, le second terme --- la somme $\frac{K}{N}\sum_{j=1}^N \sin(\theta_j - \theta_i)$ --- dérive du paysage d'énergie complexe $E(z) = -\frac{1}{2} z^\dagger W z$ du réseau de Hopfield dans le cas particulier où le couplage $W_{ik}$ est réel et identique pour toutes les paires ($W_{ik}=K/N$) : c'est alors exactement $-\frac{\partial E}{\partial \theta_i}$. \emph{(Strate 1)} Pour le réseau appris et généralement complexe du §4, où $W_{ik}$ varie d'une paire à l'autre, la même dérivation donne une forme plus riche --- $\sum_k |W_{ik}| \sin(\theta_k - \theta_i + \varphi_{ik})$, avec un déphasage propre $\varphi_{ik} = \arg(W_{ik})$ à chaque paire, une généralisation dite de Kuramoto--Sakaguchi --- dont l'équation homogène posée plus haut n'est donc elle-même qu'un cas particulier. Dans les deux cas, si l'on annule les fréquences propres ($\omega_i = 0$), l'équation se réduit strictement à une descente de gradient $\dot{\theta}_i = -\frac{\partial E}{\partial \theta_i}$ qui converge vers un attracteur fixe. Le paysage de mémoire du §4 n'est donc pas une mécanique d'une autre nature que le réseau d'oscillateurs du §5 : il en est le \textbf{cas limite gelé} ($\omega_i \to 0$), l'état où la pulsation interne s'est tue pour ne laisser subsister que la géométrie des empreintes passées.
+
+Ce qui distingue l'oscillateur vivant de la mémoire figée est précisément le premier terme : la pulsation propre $\omega_i$. C'est une horloge interne autonome, non dérivable du paysage d'énergie, qui empêche le système de s'immobiliser dans une cuvette d'attraction passive.
+
+\emph{(Reste à prouver et piste de recherche --- Strate 3)} Donner une interprétation physique et cognitive définitive à cette pulsation propre $\omega_i$ constitue un chantier théorique ouvert. La piste la plus prometteuse réside dans la phénoménologie de l'attention : $\omega_i$ représenterait le \textbf{rythme fondamental de la pensée propre à l'individu} --- le battement de fond de sa propre activité mentale spontanée.
+
+\emph{(Strate 3, reste à prouver)} Cette piste trouve une illustration possible dans les pratiques contemplatives et méditatives --- à condition de ne pas fondre en une seule deux hypothèses distinctes. La première : la méditation ralentirait et stabiliserait $\omega_i$ lui-même --- l'observateur expérimente un ralentissement progressif du flux de ses pensées, jusqu'à toucher un rythme de base apaisé. La seconde, différente : dans le modèle de Kuramoto, la résistance à l'entraînement collectif ne dépend pas de la lenteur absolue de $\omega_i$, mais de son écart à la fréquence moyenne du groupe rapporté à l'intensité du couplage $K$ --- un oscillateur très lent mais encore fortement couplé serait tout autant entraîné. Ce que la pratique contemplative modifierait ne serait donc pas nécessairement $\omega_i$ lui-même, mais la sensibilité au couplage $K$ : une forme de découplage volontaire, distincte d'un changement de rythme propre. À l'inverse, une pulsation interne rapide ou désordonnée, conjuguée à un couplage fort, rend l'esprit poreux et hyper-réactif, happé et réaligné de force par le bruit collectif. La maîtrise de $\omega_i$ et celle de la sensibilité à $K$ pourraient l'une et l'autre contribuer à l'autonomie cognitive --- reste à déterminer laquelle des deux hypothèses, ou quelle combinaison des deux, rend le mieux compte de l'expérience contemplative.
 
 Les oscillateurs nous donnent enfin le langage nécessaire pour tenir la
 promesse faite au §2. Deux oscillateurs intriqués $i$ et $j$ ont chacun leur
@@ -974,11 +986,19 @@ sentiment que quelque chose ne colle plus. C'est cette chaleur qui
 excite la pression analytique dont nous avons besoin pour nommer la
 bascule vers l'acte. $\Gamma$ n'est donc pas un concurrent du paramètre que
 nous allons introduire : c'est l'opérateur dont la sédimentation
-accumulée le déclenche. Nommons $K_{\text{ana}}$ cette pression analytique elle-même --- l'intensité qui pousse le système du premier effondrement vers le second. On peut l'écrire sous la forme d'un Hamiltonien effectif $H_{\text{eff}} = H_0 - i\lambda K_{\text{ana}}$, où $H_0$ gouverne l'évolution libre du flot hamiltonien --- sans lui, l'équation se réduit à une
-évolution purement réversible, qui préserve toute la richesse de la
-distribution initiale sans jamais rien trancher --- et où le terme
-$-i\lambda K_{\text{ana}}$ introduit une dissipation : $\lambda \in [0,1]$ en règle l'intensité,
-et c'est ce terme, seul, qui rend le second effondrement possible. À
+accumulée le déclenche. Nommons $K_{\text{ana}}$ cette pression analytique elle-même --- l'intensité qui pousse le système du premier effondrement vers le second. On peut l'écrire sous la forme d'un Hamiltonien effectif $H_{\text{eff}} = H_0 - i\lambda K_{\text{ana}}$, où $H_0$ n'est pas un objet nouveau : c'est très précisément la matrice complexe $M_{\text{Hopfield}} = R + i \cdot I$ posée au §4 --- le paysage de couplage lui-même, hermitien, dont l'hermiticité garantit que sans dissipation
+l'évolution reste purement réversible et préserve toute la richesse de la
+distribution initiale sans jamais rien trancher. \emph{(Précision technique)} Le terme
+$-i\lambda K_{\text{ana}}$ qui introduit la dissipation s'ajoute à ce paysage, il ne le
+modifie pas de l'intérieur : ce n'est pas un ajustement de l'intensité de la
+phase $I$ déjà présente dans $M$, mais un second mécanisme, de nature
+différente, superposé au premier --- un canal de dissipation à la Lindblad
+(voir Annexe B.5). Multiplier $I$ par un facteur qui dépendrait de $K_{\text{ana}}$
+laisserait $M$ hermitienne, donc l'évolution purement réversible : cela ne
+produirait aucune dissipation, et le second effondrement resterait
+impossible. C'est bien parce que $-i\lambda K_{\text{ana}}$ s'ajoute à $M$ sans se
+confondre avec sa partie imaginaire que ce terme, seul, rend le second
+effondrement possible : $\lambda \in [0,1]$ en règle l'intensité. À
 $K_{\text{ana}}$ très faible, le système reste dans un flot ouvert, riche, mais
 incapable de se cristalliser en un acte : le second effondrement n'a
 jamais lieu. À $K_{\text{ana}}$ très élevé, le système se fige en catégories
@@ -2056,7 +2076,7 @@ Ce même couple — rotation hamiltonienne réversible d'un côté, dissipation 
 
 Au §4, il est implicite dans le passage d'une mémoire de Hopfield à sa version complexe : le paysage d'énergie $E = -\frac{1}{2}\sum w_{ij} s_i s_j$ décrit un système qui \textbf{descend} vers un minimum, exactement comme un dissipateur de Lindblad fait migrer un point vers l'intérieur de la sphère de Bloch — l'extension complexe $M = R + i \cdot I$ (voir A.6) ajoute la dimension de phase que seule une description hamiltonienne complète peut porter.
 
-Au §5, il devient explicite : $H_0$ est le flot hamiltonien du flow, $K_{\text{ana}}$ est le coefficient de dissipation qui pousse vers le second effondrement, et le tenseur de friction $\Gamma$, avec sa sédimentation $K_{\text{mém}}(\tau)$ (voir A.11), est ce qui module l'intensité même de ce coefficient — l'équivalent, dans le langage de cette annexe, d'un $\gamma_k$ qui n'est pas constant mais qui s'accumule avec l'historique des contacts passés.
+Au §5, il devient explicite : $H_0$ est précisément cette même matrice $M = R + i \cdot I$ du §4, prise cette fois comme générateur de l'évolution plutôt que comme paysage d'énergie statique — $K_{\text{ana}}$ est le coefficient de dissipation qui pousse vers le second effondrement, et le tenseur de friction $\Gamma$, avec sa sédimentation $K_{\text{mém}}(\tau)$ (voir A.11), est ce qui module l'intensité même de ce coefficient — l'équivalent, dans le langage de cette annexe, d'un $\gamma_k$ qui n'est pas constant mais qui s'accumule avec l'historique des contacts passés. Point de vigilance : $K_{\text{ana}}$ s'ajoute à $M$ (comme un $\gamma_k$ de Lindblad s'ajoute au Hamiltonien), il ne rescale jamais la partie imaginaire $I$ de $M$ elle-même — une telle reformulation laisserait $M$ hermitienne et donc l'évolution réversible, incapable de produire la moindre dissipation.
 
 Au §6, enfin, ce même couple est réemployé à l'échelle d'un champ continu tout entier : l'équation de diffusion du tissu social oppose un terme de propagation libre (l'équivalent collectif du flot hamiltonien) à un terme $K_{\text{ana}}(x) \cdot L_{\text{Lindblad}}[\Psi]$ explicitement nommé d'après ce même formalisme — la pression de conformité qui, localement, fait migrer l'opinion collective vers un état plus rigide, plus figé, moins riche en nuances.
 
