@@ -14,6 +14,25 @@
 
 ## Priorité normale
 
+- [ ] **Recherche séparée, long terme — professeur/tokenizer FRANÇAIS
+  (2026-10-04)** : préférence explicite de Bertrand (francophone,
+  notamment pour l'évaluation de la finesse du langage — nuance,
+  interprétation, encore plus pertinent avec des modèles plus avancés).
+  Chantier de reconstruction de fond, PAS un ajustement de l'existant :
+  nouveau portage depuis un professeur français (ex. CamemBERT, FlauBERT),
+  nouvelle distillation MLM, nouveau squelette — tout le pipeline actuel
+  (`HERMITIAN_MLM_CHECKPOINT`, embeddings à direction de phase
+  indépendante v20b) est bâti sur `bert-tiny`/WikiText-2 anglais, non
+  réutilisable tel quel. Note de prudence actée au passage (2026-10-04,
+  discussion sur le fil grammaire/concept) : le français n'élimine pas
+  l'ambiguïté de rôle grammatical en soi (`"que"`/`"si"`/`"comme"` sont
+  tout aussi polysémiques que leurs équivalents anglais) — l'intérêt du
+  passage au français est la préférence de Bertrand et la finesse
+  d'évaluation visée, pas une simplification technique du problème de
+  catégorisation grammaire/concept en cours. Non engagé — séquencé après
+  le fil grammaire/concept actuel (testé sur l'anglais/`bert-tiny`
+  existant, cf. point ci-dessous).
+
 - [x] **Étape 1 (VICReg) + Top-K sémantique — v22c consolidé comme
   référence (2026-10-04)** : VICReg sur perte harmonique (γ=0,54 calibré
   empiriquement, λ_var=0,3, λ_cov=0,1) casse l'effondrement 1D de v19/v21
