@@ -60,6 +60,10 @@ from transformers import BertTokenizer
 
 from run_order_effect_validation import D_MODEL, D_FF, MAX_POSITION, NORM_EPS, NUM_HEADS, NUM_LAYERS, TYPE_VOCAB_SIZE, VOCAB_SIZE, build_layer_operators
 from src.hopfield.equivalence import build_dense_attention_generator
+from src.hopfield.lanczos import lanczos_basis
+from src.utils.profiling import PhaseTimer
+
+TIMER = PhaseTimer()  # 2026-10-05 : mesure par phase (tokenisation, precompute, forward, backward, pas d'optimiseur) -- cf. TIMER.report() en fin de main()
 
 # Correctif (2026-09-30) : `build_layer_operators` construit `w_att` en
 # bloc-diagonal pur (aucun terme croisé (t,s), t≠s) — cause racine de
@@ -81,6 +85,49 @@ T_MAX = 20
 N_TRAIN, N_VAL = 4000, 150  # v14 (2026-10-01) : test discriminant "plus de données" vs "maturation lente" — x5 par rapport à v9-v13, k/epochs/patience inchangés, cf. docs/DevPlan.md
 PRECOMPUTE_WORKERS = 1  # v17d (2026-10-01) : multiprocessing abandonné (débit mesuré bout en bout plus lent que le séquentiel à 8 threads, cf. build_cached_examples) — conservé pour compatibilité de signature uniquement
 K_CACHE = 16  # v14 : mur mémoire identifié (eigvecs (T·d)x(T·d) complet x4150 exemples -> OOM) — n'affecte que le cache d'ENTRAÎNEMENT (déterministe, k_modes<=K_CACHE suffit), jamais la validation (run_adaptive_collapse a besoin de la base complète)
+LEXICAL_PHASE_SEED = 20261008  # 2026-10-08 (hypothèse Bertrand/Gémini, "phase lexicale") -- graine fixe, reproductible entre rebuilds du cache
+STRUCTURED_PHASE_TABLE_PATH = "docs/results/lexical_phase_table_structured.pt"  # 2026-10-09 ("Petite Enfance"), cf. scripts/train_lexical_phase_table.py
+_LEXICAL_PHASE_TABLE = None  # construite paresseusement par get_lexical_phase_table(), cf. ci-dessous
+
+
+def get_lexical_phase_table(vocab_size, d_model, structured=False):
+    """θ(mot)∈[0,2π)^d_model, UNE phase indépendante par (mot, canal).
+
+    `structured=False` (défaut) : table ALÉATOIRE fixe (graine
+      `LEXICAL_PHASE_SEED`), reconstruite identiquement à chaque import.
+      Choisie aléatoire plutôt que dérivée de la géométrie des embeddings
+      (ex. graph_laplacian_phase_word_init) précisément pour garantir la
+      décorrélation avec la direction globale dominante de BERT (cf.
+      docs/DevPlan.md, diagnostic d'anisotropie 2026-10-08 -- les
+      embeddings brutes montrent déjà 0,95-0,97 de similarité inter-
+      phrases sur leur direction dominante) : une table indépendante du
+      contenu des embeddings ne peut, par construction, porter aucune
+      corrélation résiduelle avec cette direction. A démontré un gain
+      réel (val acc statique 0,0533->0,1000, cf. docs/DevPlan.md).
+
+    `structured=True` (2026-10-09, "Petite Enfance", contribution Gémini
+      `Tokenisation_stellaire`) : charge la table APPRISE par
+      `scripts/train_lexical_phase_table.py` (cohérence locale sur les
+      cooccurrences WikiText + dispersion anti-effondrement sur le
+      sous-ensemble actif du vocabulaire, cf. ce script pour le détail
+      complet des corrections de calibration). Remplace le bruit par une
+      géométrie structurée -- hypothèse à valider empiriquement contre la
+      référence aléatoire, pas acquise d'avance.
+
+    PORTÉE: appliquée par rotation élément par élément
+      (`q_rot[t,d]=q[t,d]·e^{iθ(mot_t,d)}`, idem pour `k`) AVANT le calcul
+      de `H_scores` dans `_precompute_one_example` -- ne modifie ni les
+      poids `q_proj`/`k_proj` ni les embeddings eux-mêmes, strictement
+      une rotation de phase en aval, sur les Q/K déjà gelés.
+    """
+    global _LEXICAL_PHASE_TABLE
+    if structured:
+        return torch.load(STRUCTURED_PHASE_TABLE_PATH)
+    if _LEXICAL_PHASE_TABLE is None:
+        gen = torch.Generator().manual_seed(LEXICAL_PHASE_SEED)
+        _LEXICAL_PHASE_TABLE = torch.rand(vocab_size, d_model, generator=gen) * 2 * math.pi
+    return _LEXICAL_PHASE_TABLE
+M_LANCZOS = 80  # 2026-10-05 : dimension du sous-espace de Krylov/Lanczos remplaçant eigh(w_total) -- valeur validée par le spike (fidélité ~3e-5 sur T=64, gain de coût ~11-12x), cf. scripts/spike_krylov_collapse_propagation.py. Remplace l'ancienne base propre complète -- K_CACHE truncature ensuite ce sous-espace (déjà réduit) au lieu de la base complète (T·d).
 N_EPOCHS = 50
 LR = 1e-3
 WEIGHT_DECAY = 0.01
@@ -97,6 +144,50 @@ VICREG_BATCH_SIZE = 32  # v22 (2026-10-03) : plancher pratique pour d=128 — en
 LAMBDA_VAR = 0.3  # v22c (2026-10-03) : abaissé de 1.0 — v22b (rang Born médian=5563, cf. docs/DevPlan.md) montre que l'anti-effondrement fonctionne (74,45% variance 1ere composante, 8 modes pour 90%) mais sur-disperse (val acc Born=0.0000) ; resserre la focalisation tout en gardant la barrière anti-effondrement (proposition Gémini)
 LAMBDA_COV = 0.1  # v22b (2026-10-03) : abaissé de 1.0 — B=32<<d=128 rend l'estimation de covariance bruitée (rang déficient), correction proposée par Gémini, indépendante du débat sur gamma
 VICREG_GAMMA = 0.54  # v22b : recalibré empiriquement (0.9*sigma_init) -- mesure directe sur cross_attn NON ENTRAINE (64 exemples différents, WikiText-2) : sigma_j moyen=0.6039, PAS 0.088 (Gémini) ni 1.0 (estimation initiale de Claude, les deux infirmés par la mesure). Cf. scripts/audits/ si ce script de calibration est archivé.
+
+# Γ=(γ_1..γ_128) -- plasticité homéostatique locale par canal (2026-10-04/06).
+# Branchée ICI pour la première fois dans la vraie boucle d'entraînement
+# (jusqu'ici isolée dans scripts/spike_gamma_d_plasticity.py, jamais
+# connectée -- erreur signalée par Gémini, corrigée). H_eff=W-i(I_T⊗Γ)
+# via scission de Trotter (partie unitaire exacte + amortissement par
+# canal + renormalisation), mêmes constantes que le spike validé.
+LAMBDA_CIBLE_GAMMA_D = 1.0 / D_MODEL  # cible neutre : distribution uniforme sur les 128 canaux
+GAMMA_D_MAX = 5.0
+ETA_GAMMA_D_0, ETA_GAMMA_D_MIN, ETA_GAMMA_D_TAU = 0.2, 0.01, 5000.0
+# 2026-10-07 (correctif Gémini, saturation diagnostiquée le 2026-10-06) :
+# une fuite passive FIXE (-eps*gamma_d) ne peut satisfaire à la fois la
+# phase initiale (eta~eta_0=0.2, risque de saturation précoce si la
+# fuite est trop faible) et la phase tardive (eta~eta_min, la fuite
+# écrase tout signal si elle reste à la même échelle) -- confirmé par
+# grille de calibration (smoke-test 72000 pas simulés, cf. DevPlan.md) :
+# toute fuite fixe sature au plafond tôt OU décroît vers 0 en fin de run.
+# Fuite rendue PROPORTIONNELLE à eta_n (coefficient sans dimension
+# KAPPA_LEAK_GAMMA_D) -- le rapport poussée/fuite reste alors constant
+# quelle que soit l'échelle de eta_n, l'équilibre théorique pour un canal
+# passif (p_d~0) devient simplement cible/kappa, indépendant du temps.
+# KAPPA_LEAK_GAMMA_D=0.0039 -> équilibre passif ~=2.0, loin du plafond
+# 5.0, confirmé stable sur 72000 pas simulés (aucune saturation, aucune
+# décroissance vers 0, canaux "gagnants" simulés restent proches de 0 --
+# différenciation préservée).
+KAPPA_LEAK_GAMMA_D = 0.0039
+
+
+class GammaDState:
+    """État persistant de Γ (vecteur d'amortissement par canal) à travers
+    toute une boucle d'entraînement -- mise à jour homéostatique locale
+    (pas de rétropropagation), cf. docs/DevPlan.md section plasticité
+    locale. `n_exposures` compte les événements de collapse (PAS les
+    timeouts -- cf. discussion du 2026-10-04 : timeout traité comme
+    p_d=0 uniforme, poussant Γ à la hausse partout également)."""
+
+    def __init__(self):
+        self.vec = torch.zeros(D_MODEL)
+        self.n_exposures = 0
+
+    def update(self, p_d):
+        eta_n = ETA_GAMMA_D_MIN + (ETA_GAMMA_D_0 - ETA_GAMMA_D_MIN) * math.exp(-self.n_exposures / ETA_GAMMA_D_TAU)
+        self.vec = (self.vec + eta_n * (LAMBDA_CIBLE_GAMMA_D - p_d - KAPPA_LEAK_GAMMA_D * self.vec)).clamp(0.0, GAMMA_D_MAX)
+        self.n_exposures += 1
 SWEEP_N_TRAIN = 1000  # v18 : Bertrand demande ce balayage sur un sous-ensemble (1000/4000) du cache déjà construit — itération plus rapide pour une recherche d'hyperparamètre, pas le run de référence final
 DT_TOTAL = 20.0
 ALPHA, DELTA, DT_MAX = 0.05, 1e-6, 2.0
@@ -179,6 +270,32 @@ def superposed_mode_projection(eigvecs, z0, k):
     weights = overlaps.abs() ** 2
     top_k = torch.topk(weights, k=min(k, weights.shape[0])).indices
     z_final = (eigvecs[:, top_k] * overlaps[top_k].unsqueeze(0)).sum(dim=1)
+    return z_final / z_final.norm()
+
+
+def deterministic_relax_projection(eigvals, eigvecs, z0, t_relax):
+    """Option A (2026-10-08, proposée par Gémini, recadrée par Bertrand) :
+    évolution hamiltonienne UNITAIRE pure sur une fenêtre fixe `t_relax`
+    (pas de tirage de Born, pas de pas adaptatif) -- combine une vraie
+    interférence temporelle (contrairement à `superposed_mode_projection`,
+    figée à t=0) avec une cible DÉTERMINISTE (contrairement à
+    `run_collapse_dynamics`, où `t_jump` stochastique reparamètre `mem`
+    différemment à chaque epoch, cf. docs/DevPlan.md -- "cible oscillante").
+    Isole UNE SEULE variable face à la référence statique : le temps
+    d'évolution, rien d'autre (même générateur `w_total`, mélangeur
+    d'auto-attention inclus -- Bertrand, 2026-10-08 : l'amélioration
+    cible le couple attention/FFN, pas une architecture FFN seule).
+
+    PORTÉE: même famille que `superposed_mode_projection` (application
+      déterministe unique, pas une trajectoire stochastique accumulée) --
+      valide sur un cache tronqué `full_eigvecs=False` pour `train_cached`,
+      exactement comme `superposed_mode_projection` (l'INVALIDE_SI de
+      `build_cached_examples` ne vise que la dynamique STOCHASTIQUE
+      trajectoire-dépendante, pas une rotation de phase ponctuelle).
+    """
+    c = eigvecs.conj().T @ z0
+    c = c * torch.exp(-1j * eigvals * t_relax)
+    z_final = eigvecs @ c
     return z_final / z_final.norm()
 
 
@@ -298,6 +415,71 @@ def run_adaptive_collapse(eigvals, eigvecs, z0, T, generator, gamma):
     return None
 
 
+def run_collapse_dynamics(eigvals, eigvecs, z0, T, generator, gamma, return_pre_jump, gamma_vec=None):
+    """Évolution hamiltonienne stochastique jusqu'au premier collapse
+    (2026-10-06) — réutilise exactement la dynamique de `run_adaptive_collapse`
+    (même critère de déclenchement R_cross/K0/gamma, même tirage de Born),
+    mais retourne soit l'état SUPERPOSÉ juste avant le tirage (`z⁻`,
+    `return_pre_jump=True`), soit le mode propre unique après projection
+    de Born (`z⁺`, `return_pre_jump=False`, identique au retour de
+    `run_adaptive_collapse`) -- décision prise avec Bertrand/Gémini le
+    2026-10-05/06 : comparer empiriquement les deux plutôt que trancher
+    par argument seul (z⁻ = information riche mais "triche" par rapport à
+    un effondrement physique réel ; z⁺ = fidèle à la mesure de Born mais
+    le critère de déclenchement n'est que modérément corrélé à la
+    concentration modale, corr(R_cross,lambda_max)=0.59 -- risque que z⁺
+    soit tout aussi dégénéré, pour une raison différente).
+
+    `gamma_vec` (2026-10-06, branchement Γ demandé par Gémini) : si fourni
+    (D_MODEL,), applique H_eff=W-i(I_T⊗Γ) via scission de Trotter (phase
+    unitaire exacte, puis amortissement par canal exp(-Γ·dt), puis
+    renormalisation) -- équivalent mathématiquement à l'évaluation à
+    temps absolu du spike (normalisation = rescaling uniforme, préserve
+    les proportions relatives entre canaux), mais reste dans la structure
+    de boucle incrémentale déjà existante, sans restructuration.
+
+    PORTÉE: retourne (collapsed: bool, z_etat: tensor ou None, p_d: tensor
+      ou None) -- `p_d` (trace partielle sur les positions de token du
+      mode gagnant, Σ_t|v_tiré(t,d)|², distribution sur les 128 canaux)
+      calculé systématiquement au moment du saut, QUELLE QUE SOIT la
+      valeur de `return_pre_jump` -- nécessaire à la mise à jour
+      homéostatique de Γ même quand on retourne z⁻. None/None si timeout.
+    """
+    def apply_phase(z, dt):
+        c = eigvecs.conj().T @ z
+        c = c * torch.exp(-1j * eigvals * dt)
+        z_unitary = eigvecs @ c
+        if gamma_vec is not None:
+            decay = torch.exp(-gamma_vec * dt).repeat(T)
+            z_damped = z_unitary * decay
+            return z_damped / z_damped.norm().clamp(min=1e-12)
+        return z_unitary
+
+    z = z0.clone()
+    t_elapsed = 0.0
+    while t_elapsed < DT_TOTAL:
+        r = r_cross_token(z, T, D_MODEL)
+        rate = K0 * (r**gamma)
+        dt_adapt = min(DT_MAX, ALPHA / (rate + DELTA))
+        z = apply_phase(z, dt_adapt)
+        t_elapsed += dt_adapt
+        r_after = r_cross_token(z, T, D_MODEL)
+        rate_after = K0 * (r_after**gamma)
+        p_jump = 1.0 - math.exp(-rate_after * dt_adapt) if rate_after > 0 else 0.0
+        if p_jump > 0 and torch.rand((), generator=generator).item() < p_jump:
+            proj_env = eigvecs.conj().T @ z
+            probs = (proj_env.abs() ** 2)
+            probs = probs / probs.sum()
+            outcome = torch.multinomial(probs, 1, generator=generator).item()
+            v_tire = eigvecs[:, outcome]
+            p_d = (v_tire.reshape(T, D_MODEL).abs() ** 2).sum(dim=0)
+            p_d = p_d / p_d.sum().clamp(min=1e-12)
+            if return_pre_jump:
+                return True, z, p_d
+            return True, v_tire, p_d
+    return False, None, None
+
+
 _WORKER_EMBEDDINGS = None
 _WORKER_LAYER0 = None
 
@@ -312,26 +494,73 @@ def _init_precompute_worker(embeddings, layer0):
 
 def _precompute_one_example(args):
     """
-    PORTÉE: calcul lourd (forward gelé + eigh) d'UN exemple, destiné à
-      `ProcessPoolExecutor` — reçoit `embeddings`/`layer0` via les globales
-      de processus fixées par `_init_precompute_worker` (fork, copie mémoire
-      du parent), jamais par pickling (le modèle n'est jamais sérialisé).
+    PORTÉE: calcul lourd (forward gelé + construction Lanczos) d'UN
+      exemple, destiné à `ProcessPoolExecutor` — reçoit `embeddings`/
+      `layer0` via les globales de processus fixées par
+      `_init_precompute_worker` (fork, copie mémoire du parent), jamais
+      par pickling (le modèle n'est jamais sérialisé).
+
+    `eigh(w_total)` (coût cubique O((T·d)³), mur de scalabilité
+    documenté) remplacé le 2026-10-05 par une construction de Krylov/
+    Lanczos (`lanczos_basis`, `scripts/spike_krylov_collapse_propagation.py`,
+    spike validé : fidélité ~3e-5 à m=80, gain de coût ~11-12x mesuré sur
+    T=64) -- `eigvals`/`eigvecs` retournés ici sont désormais approximés
+    sur un sous-espace de dimension m=M_LANCZOS (pas la base complète),
+    reconstruits dans l'espace plein (T·d) via `Q @ eigvecs_du_sous_espace`.
+    Le sous-espace est construit UNE SEULE FOIS depuis `z0` (cf. mise en
+    garde du spike : jamais reconstruit à chaque pas de la dynamique en
+    aval, cette fonction ne construit le sous-espace qu'une fois, ici).
+
     INVALIDE_SI: appelé hors d'un processus initialisé par
       `_init_precompute_worker` — `_WORKER_EMBEDDINGS`/`_WORKER_LAYER0`
-      resteraient `None`.
+      resteraient `None`. Ou si `M_LANCZOS` s'avère insuffisant pour un
+      `T` très différent de ceux testés dans le spike (T=12 et T=64
+      validés, pas au-delà) -- la fidélité devrait être revérifiée si
+      `T` s'éloigne beaucoup de cette plage.
     """
-    input_ids, mask_pos, label_id, T, full_eigvecs = args
+    input_ids, mask_pos, label_id, T, full_eigvecs, include_attn_mixer, use_lexical_phase, lexical_phase_structured = args
     embeddings, layer0 = _WORKER_EMBEDDINGS, _WORKER_LAYER0
     with torch.no_grad():
         x_real, x_imag = embeddings(input_ids)
         q_r, q_i = layer0.attention.q_proj(x_real, x_imag)
         k_r, k_i = layer0.attention.k_proj(x_real, x_imag)
-    w_att_dense = build_dense_attention_generator(q_r[0], q_i[0], k_r[0], k_i[0], beta=ATTN_BETA)
     _, w_ffn = build_layer_operators(layer0, x_real, x_imag)
-    w_total = w_att_dense + w_ffn
-    eigvals, eigvecs = torch.linalg.eigh(w_total)
+    if include_attn_mixer:
+        q_real_for_mixer, q_imag_for_mixer = q_r[0], q_i[0]
+        k_real_for_mixer, k_imag_for_mixer = k_r[0], k_i[0]
+        if use_lexical_phase:
+            # 2026-10-08 : rotation par phase lexicale -- casse le
+            # masquage du mélangeur (cf. docs/DevPlan.md, Construction A',
+            # var_frac 0,63-0,83 -> 0,25-0,43, similarité inter-phrases
+            # 0,90-0,93 -> 0,19-0,32 sur le spike synthétique).
+            theta = get_lexical_phase_table(VOCAB_SIZE, D_MODEL, structured=lexical_phase_structured)[input_ids[0]]  # (T, D_MODEL)
+            cos_t, sin_t = torch.cos(theta), torch.sin(theta)
+            q_real_for_mixer, q_imag_for_mixer = (
+                q_real_for_mixer * cos_t - q_imag_for_mixer * sin_t,
+                q_real_for_mixer * sin_t + q_imag_for_mixer * cos_t,
+            )
+            k_real_for_mixer, k_imag_for_mixer = (
+                k_real_for_mixer * cos_t - k_imag_for_mixer * sin_t,
+                k_real_for_mixer * sin_t + k_imag_for_mixer * cos_t,
+            )
+        w_att_dense = build_dense_attention_generator(q_real_for_mixer, q_imag_for_mixer, k_real_for_mixer, k_imag_for_mixer, beta=ATTN_BETA)
+        w_total = w_att_dense + w_ffn
+    else:
+        # 2026-10-08 (hypothèse Bertrand) : retire le mélangeur
+        # d'auto-attention (H_scores, quasi rang-1 non expliqué,
+        # cf. docs/DevPlan.md 2026-10-04) du générateur spectral --
+        # teste si cross_attn/interface_norm compensent mieux une
+        # dynamique construite sur le FFN seul (position-wise, jamais
+        # identifié comme pathologique) que sur l'ensemble complet.
+        w_total = w_ffn
     z0 = torch.complex(x_real[0], x_imag[0]).reshape(-1).to(torch.complex64)
     z0 = z0 / z0.norm()
+
+    m = min(M_LANCZOS, w_total.shape[0])
+    Q, T_reduced = lanczos_basis(w_total, z0, m)
+    eigvals_small, eigvecs_small = torch.linalg.eigh(T_reduced)
+    eigvals = eigvals_small
+    eigvecs = Q @ eigvecs_small  # (T*D_MODEL, m_eff) -- reconstruit dans l'espace plein
 
     if not full_eigvecs:
         overlaps = eigvecs.conj().T @ z0
@@ -349,7 +578,9 @@ def _precompute_one_example(args):
             "mask_pos": mask_pos, "label_id": label_id, "pos_query": pos_query}
 
 
-def build_cached_examples(embeddings, layer0, tokenizer, n_needed, offset, mask_generator, full_eigvecs=True, dataset_config="wikitext-2-raw-v1", n_workers=PRECOMPUTE_WORKERS):
+def build_cached_examples(embeddings, layer0, tokenizer, n_needed, offset, mask_generator, full_eigvecs=True,
+                           include_attn_mixer=True, use_lexical_phase=False, lexical_phase_structured=False,
+                           dataset_config="wikitext-2-raw-v1", n_workers=PRECOMPUTE_WORKERS):
     """
     PORTÉE: `full_eigvecs=False` tronque la base propre cachée aux `K_CACHE`
       vecteurs de plus fort recouvrement de Born avec `z0` AVANT stockage —
@@ -363,6 +594,13 @@ def build_cached_examples(embeddings, layer0, tokenizer, n_needed, offset, mask_
       unitaire via la base propre complète (`eigvecs @ (c·exp(-iλdt))`),
       une base tronquée casserait silencieusement cette dynamique (pas
       d'erreur levée, résultat simplement faux).
+
+    `include_attn_mixer=False` (2026-10-08, hypothèse Bertrand) : retire
+      `w_att_dense` (le mélangeur d'auto-attention, H_scores quasi
+      rang-1 non expliqué, cf. docs/DevPlan.md 2026-10-04) du générateur
+      spectral -- `w_total=w_ffn` seul. Change la NATURE des exemples mis
+      en cache (spectre différent) -- utiliser un `CACHE_PATH` distinct,
+      jamais mélanger avec un cache `include_attn_mixer=True`.
 
     v17 (2026-10-01) — ESSAI PUIS ABANDON DE LA PARALLÉLISATION PAR PROCESSUS,
       consigné ici pour ne pas refaire le même essai : suite à l'observation
@@ -391,7 +629,8 @@ def build_cached_examples(embeddings, layer0, tokenizer, n_needed, offset, mask_
             break
         scanned += len(lines)
         for line in lines:
-            enc = tokenizer(line, return_tensors="pt", truncation=True, max_length=64)
+            with TIMER.phase("tokenisation"):
+                enc = tokenizer(line, return_tensors="pt", truncation=True, max_length=64)
             T = enc["input_ids"].shape[1]
             if T > T_MAX:
                 continue
@@ -399,13 +638,16 @@ def build_cached_examples(embeddings, layer0, tokenizer, n_needed, offset, mask_
             mask_positions = (labels[0] != -100).nonzero(as_tuple=True)[0]
             mask_pos = mask_positions[0].item()
             label_id = labels[0, mask_pos].item()
-            pending.append((input_ids, mask_pos, label_id, T, full_eigvecs))
+            pending.append((input_ids, mask_pos, label_id, T, full_eigvecs, include_attn_mixer, use_lexical_phase, lexical_phase_structured))
             if len(pending) >= n_needed:
                 break
     print(f"{len(pending)} exemples scannés ({scanned} lignes), précompute séquentiel (8 threads)...")
 
     _init_precompute_worker(embeddings, layer0)
-    cached = [_precompute_one_example(args) for args in pending]
+    cached = []
+    for args in pending:
+        with TIMER.phase("precompute_lanczos"):
+            cached.append(_precompute_one_example(args))
 
     print(f"{len(cached)} exemples mis en cache ({scanned} lignes scannées).\n")
     return cached, offset + scanned
@@ -484,11 +726,16 @@ def resonance_harmonic_loss(out_real, out_imag, label, neg_indices, word_emb_rea
     return loss_attract.squeeze() + lambda_dispersion * loss_dispersion
 
 
-def run_epoch(cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, alpha, beta, mask_token_id, dynamics_generator, gamma, optimizer=None, deterministic=False, k_modes=K_MODES, temperature=TEMPERATURE, loss_mode="cross_entropy", neg_generator=None):
+def run_epoch(cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, alpha, beta, mask_token_id, dynamics_generator, gamma, optimizer=None, deterministic=False, k_modes=K_MODES, temperature=TEMPERATURE, loss_mode="cross_entropy", neg_generator=None, t_relax=None):
     n_collapse, n_timeout = 0, 0
     total_loss, total_correct = 0.0, 0
     for ex in cached:
-        if deterministic:
+        if deterministic and t_relax is not None:
+            # Option A (2026-10-08) : relaxation hamiltonienne unitaire
+            # déterministe sur fenêtre fixe -- remplace la projection à
+            # t=0, cf. deterministic_relax_projection.
+            z_final = deterministic_relax_projection(ex["eigvals"], ex["eigvecs"], ex["z0"], t_relax)
+        elif deterministic:
             # Entraînement (v3) : régime K_ana/Y≫1, projection déterministe
             # sur le mode fondamental — jamais de timeout, jamais de hasard.
             z_final = superposed_mode_projection(ex["eigvecs"], ex["z0"], k_modes)
@@ -780,7 +1027,8 @@ def train_one_config_crossentropy_vicreg(embeddings, layer0, word_emb_real, word
 def train_epoch_harmonic_vicreg(cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, mask_token_id,
                                  optimizer, batch_size=VICREG_BATCH_SIZE, lambda_var=LAMBDA_VAR, lambda_cov=LAMBDA_COV,
                                  gamma=VICREG_GAMMA, k_modes=K_MODES, dream_generator=None,
-                                 sleep_every_n_batches=SLEEP_EVERY_N_BATCHES, n_dreams=N_DREAMS, dream_power=DREAM_POWER):
+                                 sleep_every_n_batches=SLEEP_EVERY_N_BATCHES, n_dreams=N_DREAMS, dream_power=DREAM_POWER,
+                                 t_relax=None):
     """Boucle d'entraînement PAR MINIBATCH (2026-10-03) — restructuration
     nécessaire pour la perte harmonique + VICReg : `run_epoch` traite un
     exemple à la fois (`optimizer.step()` après chaque exemple), ce qui ne
@@ -811,45 +1059,54 @@ def train_epoch_harmonic_vicreg(cached, cross_attn, interface_norm, word_emb_rea
         z_out_list, loss_born_list, correct_flags = [], [], []
 
         for ex in batch:
-            z_final = superposed_mode_projection(ex["eigvecs"], ex["z0"], k_modes)
-            mem = z_final.detach().reshape(ex["T"], D_MODEL)
-            raw_token_norm = mem.norm(dim=-1, keepdim=True)
-            has_signal = raw_token_norm > 1e-4
-            mem = torch.where(has_signal, mem / raw_token_norm.clamp(min=1e-8), torch.zeros_like(mem))
-            mem_real, mem_imag = mem.real.unsqueeze(0), mem.imag.unsqueeze(0)
-            query_real = ex["pos_query"].real.reshape(1, 1, D_MODEL)
-            query_imag = ex["pos_query"].imag.reshape(1, 1, D_MODEL)
+            with TIMER.phase("forward"):
+                if t_relax is not None:
+                    z_final = deterministic_relax_projection(ex["eigvals"], ex["eigvecs"], ex["z0"], t_relax)
+                else:
+                    z_final = superposed_mode_projection(ex["eigvecs"], ex["z0"], k_modes)
+                mem = z_final.detach().reshape(ex["T"], D_MODEL)
+                raw_token_norm = mem.norm(dim=-1, keepdim=True)
+                has_signal = raw_token_norm > 1e-4
+                mem = torch.where(has_signal, mem / raw_token_norm.clamp(min=1e-8), torch.zeros_like(mem))
+                mem_real, mem_imag = mem.real.unsqueeze(0), mem.imag.unsqueeze(0)
+                query_real = ex["pos_query"].real.reshape(1, 1, D_MODEL)
+                query_imag = ex["pos_query"].imag.reshape(1, 1, D_MODEL)
 
-            out_real, out_imag = cross_attn(query_real, query_imag, mem_real, mem_imag)
-            norm_real, norm_imag = interface_norm(out_real[:, 0, :], out_imag[:, 0, :])
+                out_real, out_imag = cross_attn(query_real, query_imag, mem_real, mem_imag)
+                norm_real, norm_imag = interface_norm(out_real[:, 0, :], out_imag[:, 0, :])
 
-            excluded = {ex["label_id"], mask_token_id}
-            neg_indices = []
-            while len(neg_indices) < N_NEG:
-                cand = torch.randint(0, word_emb_real.shape[0], (1,)).item()
-                if cand not in excluded:
-                    neg_indices.append(cand)
-            neg_indices = torch.tensor(neg_indices)
-            loss_born = resonance_harmonic_loss(norm_real, norm_imag, ex["label_id"], neg_indices, word_emb_real, word_emb_imag)
+            with TIMER.phase("loss_compute"):
+                excluded = {ex["label_id"], mask_token_id}
+                neg_indices = []
+                while len(neg_indices) < N_NEG:
+                    cand = torch.randint(0, word_emb_real.shape[0], (1,)).item()
+                    if cand not in excluded:
+                        neg_indices.append(cand)
+                neg_indices = torch.tensor(neg_indices)
+                loss_born = resonance_harmonic_loss(norm_real, norm_imag, ex["label_id"], neg_indices, word_emb_real, word_emb_imag)
 
-            with torch.no_grad():
-                proj_re = norm_real @ word_emb_real.T + norm_imag @ word_emb_imag.T
-                proj_im = norm_real @ word_emb_imag.T - norm_imag @ word_emb_real.T
-                amp_sq = proj_re ** 2 + proj_im ** 2
-                amp_sq[0, mask_token_id] = -1.0
-                correct_flags.append(int(amp_sq.argmax(dim=-1).item() == ex["label_id"]))
+                with torch.no_grad():
+                    proj_re = norm_real @ word_emb_real.T + norm_imag @ word_emb_imag.T
+                    proj_im = norm_real @ word_emb_imag.T - norm_imag @ word_emb_real.T
+                    amp_sq = proj_re ** 2 + proj_im ** 2
+                    amp_sq[0, mask_token_id] = -1.0
+                    correct_flags.append(int(amp_sq.argmax(dim=-1).item() == ex["label_id"]))
 
             z_out_list.append(torch.complex(norm_real[0], norm_imag[0]))
             loss_born_list.append(loss_born)
 
-        Z = torch.stack(z_out_list)  # (batch_size, D_MODEL), garde le gradient
-        loss_born_mean = torch.stack(loss_born_list).mean()
-        l_var, l_cov = vicreg_terms(Z, gamma=gamma)
-        loss_total = loss_born_mean + lambda_var * l_var + lambda_cov * l_cov
+        with TIMER.phase("loss_compute"):
+            Z = torch.stack(z_out_list)  # (batch_size, D_MODEL), garde le gradient
+            loss_born_mean = torch.stack(loss_born_list).mean()
+            l_var, l_cov = vicreg_terms(Z, gamma=gamma)
+            loss_total = loss_born_mean + lambda_var * l_var + lambda_cov * l_cov
 
-        optimizer.zero_grad()
-        loss_total.backward()
-        optimizer.step()
+        with TIMER.phase("backward"):
+            optimizer.zero_grad()
+            loss_total.backward()
+
+        with TIMER.phase("optimizer_step"):
+            optimizer.step()
 
         total_loss_born += loss_born_mean.item() * len(batch)
         total_loss_var += l_var.item() * len(batch)
@@ -961,10 +1218,231 @@ def train_one_config(embeddings, layer0, word_emb_real, word_emb_imag, mask_toke
     return best_val_acc_det, best_epoch
 
 
+def train_epoch_collapse(cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, mask_token_id,
+                          optimizer, dynamics_generator, return_pre_jump, gamma_state, use_gamma=True,
+                          batch_size=VICREG_BATCH_SIZE, lambda_var=LAMBDA_VAR, lambda_cov=LAMBDA_COV,
+                          gamma=VICREG_GAMMA, gamma_exploit=GAMMA_EXPLOIT):
+    """Entraînement par minibatch sur l'état de collapse stochastique
+    (2026-10-06, z⁻/z⁺) -- remplace `superposed_mode_projection`
+    (statique, t=0) par `run_collapse_dynamics` (évolution hamiltonienne
+    réelle jusqu'au premier saut). Les exemples en timeout (jamais de
+    saut dans DT_TOTAL) sont exclus du batch -- pas de signal de
+    gradient exploitable (cf. discussion explicite avec Bertrand).
+
+    `gamma_state` (2026-10-06, branchement Γ demandé par Gémini) :
+      instance persistante `GammaDState`, partagée entre tous les
+      batches/epochs d'un même run -- `gamma_state.vec` lu à chaque appel
+      de `run_collapse_dynamics` (amortissement H_eff=W-i(I⊗Γ)),
+      `gamma_state.update(p_d)` appelé après chaque collapse réel (pas
+      les timeouts, cf. ci-dessous).
+
+    PORTÉE: même structure que `train_epoch_harmonic_vicreg` (perte
+      harmonique + VICReg, minibatch), sans le sommeil (hors scope de ce
+      test -- une seule variable isolée : source de `mem`).
+    """
+    n_total = len(cached)
+    total_loss_born, total_loss_var, total_loss_cov = 0.0, 0.0, 0.0
+    total_correct, n_batches, n_collapsed, n_timeout = 0, 0, 0, 0
+
+    for batch_start in range(0, len(cached), batch_size):
+        batch = cached[batch_start:batch_start + batch_size]
+        z_out_list, loss_born_list, correct_flags = [], [], []
+
+        for ex in batch:
+            with TIMER.phase("dynamique_collapse"):
+                collapsed, z_state, p_d = run_collapse_dynamics(
+                    ex["eigvals"], ex["eigvecs"], ex["z0"], ex["T"], dynamics_generator, gamma_exploit,
+                    return_pre_jump, gamma_vec=gamma_state.vec if use_gamma else None)
+            if not collapsed:
+                n_timeout += 1
+                if use_gamma:
+                    gamma_state.update(torch.zeros(D_MODEL))  # timeout = dispersion pure, cf. docstring GammaDState
+                continue
+            n_collapsed += 1
+            if use_gamma:
+                gamma_state.update(p_d)
+
+            with TIMER.phase("forward"):
+                mem = z_state.detach().reshape(ex["T"], D_MODEL)
+                raw_token_norm = mem.norm(dim=-1, keepdim=True)
+                has_signal = raw_token_norm > 1e-4
+                mem = torch.where(has_signal, mem / raw_token_norm.clamp(min=1e-8), torch.zeros_like(mem))
+                mem_real, mem_imag = mem.real.unsqueeze(0), mem.imag.unsqueeze(0)
+                query_real = ex["pos_query"].real.reshape(1, 1, D_MODEL)
+                query_imag = ex["pos_query"].imag.reshape(1, 1, D_MODEL)
+
+                out_real, out_imag = cross_attn(query_real, query_imag, mem_real, mem_imag)
+                norm_real, norm_imag = interface_norm(out_real[:, 0, :], out_imag[:, 0, :])
+
+            with TIMER.phase("loss_compute"):
+                excluded = {ex["label_id"], mask_token_id}
+                neg_indices = []
+                while len(neg_indices) < N_NEG:
+                    cand = torch.randint(0, word_emb_real.shape[0], (1,)).item()
+                    if cand not in excluded:
+                        neg_indices.append(cand)
+                neg_indices = torch.tensor(neg_indices)
+                loss_born = resonance_harmonic_loss(norm_real, norm_imag, ex["label_id"], neg_indices, word_emb_real, word_emb_imag)
+
+                with torch.no_grad():
+                    proj_re = norm_real @ word_emb_real.T + norm_imag @ word_emb_imag.T
+                    proj_im = norm_real @ word_emb_imag.T - norm_imag @ word_emb_real.T
+                    amp_sq = proj_re ** 2 + proj_im ** 2
+                    amp_sq[0, mask_token_id] = -1.0
+                    correct_flags.append(int(amp_sq.argmax(dim=-1).item() == ex["label_id"]))
+
+            z_out_list.append(torch.complex(norm_real[0], norm_imag[0]))
+            loss_born_list.append(loss_born)
+
+        if len(z_out_list) < 2:  # VICReg exige au moins 2 exemples (covariance)
+            continue
+
+        with TIMER.phase("loss_compute"):
+            Z = torch.stack(z_out_list)
+            loss_born_mean = torch.stack(loss_born_list).mean()
+            l_var, l_cov = vicreg_terms(Z, gamma=gamma)
+            loss_total = loss_born_mean + lambda_var * l_var + lambda_cov * l_cov
+
+        with TIMER.phase("backward"):
+            optimizer.zero_grad()
+            loss_total.backward()
+        with TIMER.phase("optimizer_step"):
+            optimizer.step()
+
+        total_loss_born += loss_born_mean.item() * len(z_out_list)
+        total_loss_var += l_var.item() * len(z_out_list)
+        total_loss_cov += l_cov.item() * len(z_out_list)
+        total_correct += sum(correct_flags)
+        n_batches += 1
+
+    avg_loss_born = total_loss_born / n_collapsed if n_collapsed else float("nan")
+    avg_loss_var = total_loss_var / n_collapsed if n_collapsed else float("nan")
+    avg_loss_cov = total_loss_cov / n_collapsed if n_collapsed else float("nan")
+    acc_sur_collapses = total_correct / n_collapsed if n_collapsed else float("nan")
+    acc_totale = total_correct / n_total  # timeouts comptés comme faux, vue honnête de la config complète
+    return avg_loss_born, avg_loss_var, avg_loss_cov, acc_sur_collapses, acc_totale, n_collapsed, n_timeout, n_total
+
+
+def evaluate_collapse(cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, mask_token_id,
+                       dynamics_generator, return_pre_jump, gamma_vec=None, gamma_exploit=GAMMA_EXPLOIT):
+    """Validation : un essai stochastique par exemple -- accuracy totale
+    (timeout = faux) pour une vue honnête de la config complète, cf.
+    `train_epoch_collapse`.
+
+    `gamma_vec` (2026-10-06) : lu tel quel (snapshot de `gamma_state.vec`
+      en fin d'entraînement), JAMAIS mis à jour ici -- la validation
+      n'apprend pas, elle mesure l'état de Γ déjà appris."""
+    n_total = len(cached)
+    n_collapsed, n_timeout, total_correct = 0, 0, 0
+    with torch.no_grad():
+        for ex in cached:
+            collapsed, z_state, _ = run_collapse_dynamics(
+                ex["eigvals"], ex["eigvecs"], ex["z0"], ex["T"], dynamics_generator, gamma_exploit,
+                return_pre_jump, gamma_vec=gamma_vec)
+            if not collapsed:
+                n_timeout += 1
+                continue
+            n_collapsed += 1
+            mem = z_state.reshape(ex["T"], D_MODEL)
+            raw_token_norm = mem.norm(dim=-1, keepdim=True)
+            has_signal = raw_token_norm > 1e-4
+            mem = torch.where(has_signal, mem / raw_token_norm.clamp(min=1e-8), torch.zeros_like(mem))
+            mem_real, mem_imag = mem.real.unsqueeze(0), mem.imag.unsqueeze(0)
+            query_real = ex["pos_query"].real.reshape(1, 1, D_MODEL)
+            query_imag = ex["pos_query"].imag.reshape(1, 1, D_MODEL)
+            out_real, out_imag = cross_attn(query_real, query_imag, mem_real, mem_imag)
+            norm_real, norm_imag = interface_norm(out_real[:, 0, :], out_imag[:, 0, :])
+            proj_re = norm_real @ word_emb_real.T + norm_imag @ word_emb_imag.T
+            proj_im = norm_real @ word_emb_imag.T - norm_imag @ word_emb_real.T
+            amp_sq = proj_re ** 2 + proj_im ** 2
+            amp_sq[0, mask_token_id] = -1.0
+            total_correct += int(amp_sq.argmax(dim=-1).item() == ex["label_id"])
+    acc_totale = total_correct / n_total
+    acc_sur_collapses = total_correct / n_collapsed if n_collapsed else float("nan")
+    return acc_totale, acc_sur_collapses, n_collapsed, n_timeout, n_total
+
+
+def train_one_config_collapse(embeddings, layer0, word_emb_real, word_emb_imag, mask_token_id,
+                               train_cached, val_cached, run_label, return_pre_jump, use_gamma=True,
+                               batch_size=VICREG_BATCH_SIZE, lambda_var=LAMBDA_VAR, lambda_cov=LAMBDA_COV):
+    """Orchestration complète (2026-10-06) pour z⁻ (return_pre_jump=True)
+    / z⁺ (return_pre_jump=False) -- même structure (epochs, arrêt
+    anticipé, checkpoint) que `train_one_config_harmonic_vicreg`, critère
+    d'arrêt anticipé = acc_totale (timeouts comptés comme faux, vue
+    honnête de la config complète, pas seulement de sa partie qui collapse).
+
+    `use_gamma=False` désactive complètement Γ (jamais lu, jamais mis à
+      jour) -- baseline propre pour comparaison, cf. discussion sur le
+      cache corrigé (2026-10-06, Gémini).
+    """
+    torch.manual_seed(CROSS_ATTN_SEED)
+    cross_attn = HermitianCrossAttention(D_MODEL, NUM_HEADS, dropout=DROPOUT)
+    interface_norm = HermitianLayerNorm(D_MODEL, eps=NORM_EPS)
+    alpha = torch.nn.Parameter(torch.tensor(1.0))  # inerte (perte harmonique ne les utilise pas)
+    beta = torch.nn.Parameter(torch.tensor(1.0))
+    trainable_params = list(cross_attn.parameters()) + list(interface_norm.parameters()) + [alpha, beta]
+    optimizer = torch.optim.AdamW(trainable_params, lr=LR, weight_decay=WEIGHT_DECAY)
+
+    dynamics_generator = torch.Generator().manual_seed(DYNAMICS_SEED)
+    gamma_state = GammaDState()  # persiste sur tout le run (toutes epochs), pas réinitialisé par epoch
+    best_path = f"docs/results/trained_cross_attention_{run_label}_best.pt"
+    final_path = f"docs/results/trained_cross_attention_{run_label}.pt"
+
+    tag = "z⁻ (superposé, pré-saut)" if return_pre_jump else "z⁺ (mode tiré, post-Born)"
+    print(f"\n########## {run_label} (collapse stochastique, {tag}, batch={batch_size}, λ_var={lambda_var}, λ_cov={lambda_cov}) ##########")
+    print(f"{'epoch':>5}  {'L_born':>8}  {'L_var':>8}  {'L_cov':>8}  {'acc/collapse':>12}  "
+          f"{'acc_totale':>10}  {'val_totale':>10}  {'val/collapse':>12}  {'train %collapse':>16}  {'val %collapse':>14}")
+
+    t_start = time.perf_counter()
+    best_acc_totale, best_epoch, epochs_without_improvement = -1.0, -1, 0
+    for epoch in range(N_EPOCHS):
+        cross_attn.train()
+        interface_norm.train()
+        (tr_loss_born, tr_loss_var, tr_loss_cov, tr_acc_collapse, tr_acc_totale,
+         tr_n_collapsed, tr_n_timeout, tr_n_total) = train_epoch_collapse(
+            train_cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, mask_token_id,
+            optimizer, dynamics_generator, return_pre_jump, gamma_state, use_gamma=use_gamma, batch_size=batch_size,
+            lambda_var=lambda_var, lambda_cov=lambda_cov)
+
+        cross_attn.eval()
+        interface_norm.eval()
+        val_acc_totale, val_acc_collapse, val_n_collapsed, val_n_timeout, val_n_total = evaluate_collapse(
+            val_cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, mask_token_id,
+            dynamics_generator, return_pre_jump, gamma_vec=gamma_state.vec if use_gamma else None)
+
+        print(f"{epoch:>5}  {tr_loss_born:>8.4f}  {tr_loss_var:>8.4f}  {tr_loss_cov:>8.4f}  {tr_acc_collapse:>12.4f}  "
+              f"{tr_acc_totale:>10.4f}  {val_acc_totale:>10.4f}  {val_acc_collapse:>12.4f}  "
+              f"{100*tr_n_collapsed/tr_n_total:>15.1f}%  {100*val_n_collapsed/val_n_total:>13.1f}%")
+
+        checkpoint = {"cross_attn": cross_attn.state_dict(), "interface_norm": interface_norm.state_dict(),
+                      "alpha": alpha.item(), "beta": beta.item()}
+        if val_acc_totale > best_acc_totale:
+            best_acc_totale, best_epoch, epochs_without_improvement = val_acc_totale, epoch, 0
+            torch.save(checkpoint, best_path)
+        else:
+            epochs_without_improvement += 1
+            if epochs_without_improvement >= EARLY_STOP_PATIENCE:
+                print(f"\nArrêt anticipé à l'epoch {epoch} "
+                      f"(pas d'amélioration de val acc totale depuis {EARLY_STOP_PATIENCE} epochs, "
+                      f"meilleur : {best_acc_totale:.4f} à l'epoch {best_epoch})")
+                break
+        torch.save(checkpoint, final_path)
+
+    elapsed = time.perf_counter() - t_start
+    print(f"\nTemps total (précompute exclu) : {elapsed:.0f}s")
+    print(f"Meilleur val acc totale : {best_acc_totale:.4f} à l'epoch {best_epoch} (checkpoint : {best_path})")
+    print(f"Checkpoint sauvegardé : {final_path}")
+    print(f"Γ final (2026-10-07) : moyenne={gamma_state.vec.mean().item():.4f}  "
+          f"std={gamma_state.vec.std().item():.4f}  "
+          f"min={gamma_state.vec.min().item():.4f}  max={gamma_state.vec.max().item():.4f}  "
+          f"n_expositions={gamma_state.n_exposures}")
+    return best_acc_totale, best_epoch
+
+
 def train_one_config_harmonic_vicreg(embeddings, layer0, word_emb_real, word_emb_imag, mask_token_id,
                                       train_cached, val_cached, run_label,
                                       batch_size=VICREG_BATCH_SIZE, lambda_var=LAMBDA_VAR, lambda_cov=LAMBDA_COV,
-                                      use_sleep=False):
+                                      use_sleep=False, t_relax=None):
     """v22 (2026-10-03) — reprise de la perte harmonique (v19) avec
     régulateur VICReg hermitien (contribution Gémini `croisée_des_chemins`,
     étape 1 du programme en trois temps). Entraînement par minibatch
@@ -998,7 +1476,7 @@ def train_one_config_harmonic_vicreg(embeddings, layer0, word_emb_real, word_emb
     cross_attn.eval()
     interface_norm.eval()
     with torch.no_grad():
-        _, val_acc_det0, _, _ = run_epoch(val_cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, alpha, beta, mask_token_id, dynamics_generator, gamma=None, optimizer=None, deterministic=True, loss_mode="harmonic", neg_generator=neg_generator)
+        _, val_acc_det0, _, _ = run_epoch(val_cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, alpha, beta, mask_token_id, dynamics_generator, gamma=None, optimizer=None, deterministic=True, loss_mode="harmonic", neg_generator=neg_generator, t_relax=t_relax)
     print(f"   -1 (avant tout entraînement)  val acc (det)={val_acc_det0:.4f}\n")
 
     t_start = time.perf_counter()
@@ -1008,12 +1486,12 @@ def train_one_config_harmonic_vicreg(embeddings, layer0, word_emb_real, word_emb
         interface_norm.train()
         tr_loss_born, tr_loss_var, tr_loss_cov, tr_acc, tr_collapse, tr_total, sleep_var, sleep_cov = train_epoch_harmonic_vicreg(
             train_cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, mask_token_id, optimizer,
-            batch_size=batch_size, lambda_var=lambda_var, lambda_cov=lambda_cov, dream_generator=dream_generator)
+            batch_size=batch_size, lambda_var=lambda_var, lambda_cov=lambda_cov, dream_generator=dream_generator, t_relax=t_relax)
 
         cross_attn.eval()
         interface_norm.eval()
         with torch.no_grad():
-            _, val_acc_det, _, _ = run_epoch(val_cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, alpha, beta, mask_token_id, dynamics_generator, gamma=None, optimizer=None, deterministic=True, loss_mode="harmonic", neg_generator=neg_generator)
+            _, val_acc_det, _, _ = run_epoch(val_cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, alpha, beta, mask_token_id, dynamics_generator, gamma=None, optimizer=None, deterministic=True, loss_mode="harmonic", neg_generator=neg_generator, t_relax=t_relax)
             val_loss, val_acc, val_collapse, val_total = run_epoch(val_cached, cross_attn, interface_norm, word_emb_real, word_emb_imag, alpha, beta, mask_token_id, dynamics_generator, GAMMA_EXPLOIT, optimizer=None, deterministic=False, loss_mode="harmonic", neg_generator=neg_generator)
 
         print(f"{epoch:>5}  {tr_loss_born:>8.4f}  {tr_loss_var:>8.4f}  {tr_loss_cov:>8.4f}  {tr_acc:>10.4f}  "
@@ -1084,7 +1562,15 @@ def main() -> None:
         # "plus de données") — bascule du jeu d'ENTRAÎNEMENT sur
         # WikiText-103 (même famille/distribution de texte, corpus ~100x
         # plus grand). Validation inchangée sur WikiText-2.
-        train_cached, _ = build_cached_examples(embeddings, layer0, tokenizer, N_TRAIN, 0, mask_generator, full_eigvecs=False, dataset_config="wikitext-103-raw-v1")
+        # 2026-10-06 (correctif Gémini) : full_eigvecs=False (troncature
+        # K_CACHE=16) n'est valide QUE pour superposed_mode_projection/
+        # dominant_mode_projection (statique, t=0) -- run_collapse_dynamics
+        # (v26/v27) applique une évolution unitaire réelle, qui exige la
+        # base complète de Lanczos (M_LANCZOS=80 modes, déjà réduite par
+        # Lanczos lui-même -- le mur OOM qui motivait K_CACHE=16 datait
+        # d'avant Lanczos, ne s'applique plus). full_eigvecs=True par
+        # défaut, cohérent avec val_cached.
+        train_cached, _ = build_cached_examples(embeddings, layer0, tokenizer, N_TRAIN, 0, mask_generator, dataset_config="wikitext-103-raw-v1")
         val_cached, _ = build_cached_examples(embeddings, layer0, tokenizer, N_VAL, SEARCH_OFFSET, mask_generator)
         if not val_cached:
             raise RuntimeError("Corpus WikiText épuisé avant de trouver des exemples de validation — réduire N_TRAIN/N_VAL ou revoir les offsets.")
@@ -1127,9 +1613,183 @@ def main() -> None:
     # d'incohérence interne (gradients trop forts), favoriser des
     # attracteurs larges -- indépendant du choix de perte harmonique vs
     # cross-entropy.
-    best_acc, best_epoch = train_one_config_harmonic_vicreg(embeddings, layer0, word_emb_real, word_emb_imag, mask_token_id,
-                                                             train_cached, val_cached, "v25_sleep_corrige", use_sleep=True)
-    print(f"\nv25_sleep_corrige : meilleur val acc (det)={best_acc:.4f}  epoch={best_epoch}")
+    # v22c_lanczos (2026-10-05) : relance EXACTE de la config de référence
+    # v22c (lambda_var=0.3, lambda_cov=0.1, gamma=0.54, sans sommeil) sur
+    # le nouveau precompute Lanczos (remplace eigh, cf. _precompute_one_example)
+    # -- mesure l'effet réel de ce changement sur la boucle d'entraînement.
+    # v26_z_moins / v26_z_plus (2026-10-06) : test décisif demandé par
+    # Bertrand/Gémini -- évolution hamiltonienne stochastique réelle
+    # jusqu'au premier collapse (run_collapse_dynamics), remplace
+    # superposed_mode_projection (statique, t=0). Comparaison directe à
+    # v22c_lanczos (référence, 0.0533) ET entre les deux variantes.
+    # z⁻ (état superposé pré-saut) lancé en premier, puis z⁺ (mode tiré
+    # post-Born) enchaîné dans le même process -- cache de précompute
+    # partagé, pas reconstruit deux fois.
+    # Résultat (2026-10-06) : v26_z_moins et v26_z_plus battus par
+    # v22c_lanczos (0.0133 contre 0.0533) -- cf. docs/DevPlan.md.
+    # ⚠️ INVALIDÉ (2026-10-06, retour Gémini, confirmé en relisant le
+    # code) : v26/v27 tournaient sur train_cached construit avec
+    # full_eigvecs=False (troncature K_CACHE=16 modes de Lanczos/80) --
+    # le docstring de build_cached_examples dit explicitement que c'est
+    # INVALIDE_SI utilisé par une dynamique à évolution unitaire réelle
+    # (run_collapse_dynamics en est une, contrairement à
+    # superposed_mode_projection/dominant_mode_projection qui sont
+    # statiques). Corrigé : train_cached construit maintenant avec
+    # full_eigvecs=True (défaut) -- Lanczos limite déjà à M_LANCZOS=80
+    # modes, le mur OOM qui motivait K_CACHE=16 datait d'avant Lanczos et
+    # ne s'applique plus. Cache sur disque régénéré en conséquence.
+    # v28_z_moins_sans_gamma / v28_z_moins_gamma (2026-10-06) : premier
+    # test VALIDE de l'effet de Γ sur le taux de collapse moyen -- même
+    # cache corrigé, seule variable isolée = use_gamma. z⁺ volontairement
+    # omis de cette passe (déjà montré identique à z⁻ sur le cache
+    # invalide -- à reprendre séparément si ce résultat se confirme ici).
+    # Résultat (2026-10-06) : hausse transitoire du taux de collapse
+    # (pic epoch 2, +14 pts) qui s'estompe -- Γ sature au plafond pour la
+    # quasi-totalité des canaux (moyenne finale 4.64/5.0, cf. DevPlan.md).
+    # v28_z_moins_sans_gamma reste la référence baseline (use_gamma=False
+    # n'est pas affecté par le correctif ci-dessous, pas rejoué).
+    # v29_z_moins_gamma (2026-10-07, correctif Gémini) : fuite passive
+    # proportionnelle à eta_n (KAPPA_LEAK_GAMMA_D) remplace l'absence de
+    # régularisation -- smoke-test à 500 et 72000 pas confirmé stable
+    # (équilibre ~1.26±0.26, aucune saturation, contraste préservé entre
+    # canaux). Mesure si Γ, maintenant stable au lieu de saturer, relève
+    # réellement et DURABLEMENT le taux de collapse moyen.
+    # v28_z_moins_sans_gamma (baseline, use_gamma=False) N'EST PAS
+    # rejoué -- ce chemin ne passe jamais par GammaDState.update, donc
+    # n'est pas affecté par le correctif ci-dessus ; résultat déjà
+    # acquis (0.0133, epoch 7) réutilisé tel quel comme référence.
+    # Résultat v29_z_moins_gamma (2026-10-07) : +10.3 points de collapse
+    # moyen, DURABLE (pas de retombée, Γ final loin du plafond) -- mais
+    # val acc totale = 0.0133, identique à la baseline (aucun gain).
+    # v29_z_plus_gamma (2026-10-07, hypothèse Gémini) : z⁺ non rejoué --
+    # déjà exécuté, résultat acquis (0.0200, 3/150 atteint dès l'epoch 0,
+    # avant tout apprentissage réel -- artefact d'échantillon, pas un
+    # signal, cf. docs/DevPlan.md). Hypothèse NON confirmée : z⁺ et z⁻
+    # restent statistiquement indiscernables sous Γ stable.
+    #
+    # v30_ffn_only_static (2026-10-08, hypothèse Bertrand) : retour au
+    # régime STATIQUE (t=0, superposed_mode_projection, comme v22c_lanczos)
+    # mais avec `include_attn_mixer=False` -- retire le mélangeur
+    # d'auto-attention (H_scores, quasi rang-1 non expliqué, cf.
+    # docs/DevPlan.md 2026-10-04) du générateur spectral, w_total=w_ffn
+    # seul. Isole UNE SEULE variable (présence du mélangeur), sans aucun
+    # confondant de stochasticité (contrairement aux tests z⁻/z⁺) --
+    # teste si cross_attn/interface_norm compensent mieux une dynamique
+    # bâtie sur le FFN seul (jamais identifié comme pathologique) que sur
+    # l'ensemble complet (référence connue : 0.0533). Cache séparé
+    # (nouveau fichier, jamais mélangé avec le cache include_attn_mixer=
+    # True) -- même recette que v22c (λ_var=0.3, λ_cov=0.1, γ=0.54,
+    # defaults du module, sans sommeil).
+    # v30_ffn_only_static déjà exécuté (résultat acquis : 0.0800, 12/150,
+    # montée progressive et stable -- cf. docs/DevPlan.md). N'est PAS
+    # rejoué ici -- cache dédié conservé (`cache_examples_ffn_only_n4000.pt`)
+    # comme outil de diagnostic du FFN seul, pas comme direction
+    # d'entraînement à poursuivre (recadrage de Bertrand, 2026-10-08 :
+    # amputer le mélangeur forcerait à tout recommencer à sa
+    # réintroduction -- l'amélioration doit cibler le COUPLE
+    # attention/FFN, pas FFN seul).
+    #
+    # v31_relax_t* déjà exécuté -- résultat acquis : dégradation monotone
+    # (0,0533 -> 0,0267 -> 0,0200 -> 0,0067), non rejoué ici, cf.
+    # docs/DevPlan.md.
+    #
+    # v32_lexical_phase_static (2026-10-08, hypothèse Gémini/Bertrand
+    # "hologramme") : rotation des Q/K EXISTANTS (poids inchangés) par
+    # une table de phase lexicale FIXE, aléatoire, indépendante par
+    # (mot, canal) -- cf. get_lexical_phase_table. Le spike synthétique
+    # (DevPlan.md) a montré un effondrement massif du masquage
+    # (var_frac 0,63-0,83 -> 0,25-0,43, similarité inter-phrases
+    # 0,90-0,93 -> 0,19-0,32). Teste ici si cet effet se traduit en gain
+    # d'accuracy réel, en régime STATIQUE (t=0, comme v22c_lanczos,
+    # élimine tout confondant de dynamique temporelle) -- référence
+    # connue : 0,0533. Cache séparé (nouveau fichier), même recette que
+    # v22c (λ_var=0,3, λ_cov=0,1, γ=0,54, sans sommeil).
+    lexphase_cache_path = "docs/results/cache_examples_lexphase_n4000.pt"
+    if os.path.exists(lexphase_cache_path):
+        print(f"Cache phase lexicale trouvé ({lexphase_cache_path}), rechargement...")
+        lex_cache = torch.load(lexphase_cache_path)
+        train_cached_lex, val_cached_lex = lex_cache["train_cached"], lex_cache["val_cached"]
+    else:
+        mask_generator_lex = torch.Generator().manual_seed(MASK_SEED)
+        train_cached_lex, _ = build_cached_examples(embeddings, layer0, tokenizer, N_TRAIN, 0, mask_generator_lex,
+                                                     full_eigvecs=False, use_lexical_phase=True,
+                                                     dataset_config="wikitext-103-raw-v1")
+        val_cached_lex, _ = build_cached_examples(embeddings, layer0, tokenizer, N_VAL, SEARCH_OFFSET, mask_generator_lex,
+                                                   use_lexical_phase=True)
+        if not val_cached_lex:
+            raise RuntimeError("Corpus WikiText épuisé avant de trouver des exemples de validation (cache phase lexicale).")
+        torch.save({"train_cached": train_cached_lex, "val_cached": val_cached_lex}, lexphase_cache_path)
+        print(f"Cache phase lexicale sauvegardé ({lexphase_cache_path}).")
+
+    # v33 (2026-10-09, correctif Gémini) : train_cached_lex (ci-dessus,
+    # full_eigvecs=False) est valide pour v32 (projection statique t=0,
+    # même famille que superposed_mode_projection) mais PAS pour une
+    # relaxation t_relax>0 -- les 16 modes retenus le sont par
+    # recouvrement de Born À t=0 ; rien ne garantit que ce sous-ensemble
+    # reste pertinent une fois l'état évolué (l'évolution peut faire
+    # émerger des modes exclus, précisément le genre d'interférence
+    # qu'on cherche à mesurer). Cache séparé en base complète construit
+    # ici, jamais confondu avec celui de v32.
+    lexphase_full_cache_path = "docs/results/cache_examples_lexphase_full_n4000.pt"
+    if os.path.exists(lexphase_full_cache_path):
+        print(f"Cache phase lexicale (base complète) trouvé ({lexphase_full_cache_path}), rechargement...")
+        lex_full_cache = torch.load(lexphase_full_cache_path)
+        train_cached_lex_full, val_cached_lex_full = lex_full_cache["train_cached"], lex_full_cache["val_cached"]
+    else:
+        mask_generator_lex_full = torch.Generator().manual_seed(MASK_SEED)
+        train_cached_lex_full, _ = build_cached_examples(embeddings, layer0, tokenizer, N_TRAIN, 0, mask_generator_lex_full,
+                                                          use_lexical_phase=True, dataset_config="wikitext-103-raw-v1")
+        val_cached_lex_full, _ = build_cached_examples(embeddings, layer0, tokenizer, N_VAL, SEARCH_OFFSET, mask_generator_lex_full,
+                                                        use_lexical_phase=True)
+        if not val_cached_lex_full:
+            raise RuntimeError("Corpus WikiText épuisé avant de trouver des exemples de validation (cache phase lexicale, base complète).")
+        torch.save({"train_cached": train_cached_lex_full, "val_cached": val_cached_lex_full}, lexphase_full_cache_path)
+        print(f"Cache phase lexicale (base complète) sauvegardé ({lexphase_full_cache_path}).")
+
+    # v32_lexical_phase_static (phase aléatoire) déjà exécuté -- 0,1000,
+    # meilleur score de la série avant v34. v33_relax_lex_t* (relaxation
+    # sous phase aléatoire) déjà exécuté -- t=0,5:0,0867, t=1,0:0,0067
+    # (effondré, mécanisme non élucidé). Aucun des deux rejoué ici.
+    #
+    # v34_lexical_phase_structured_static (2026-10-09, "Petite Enfance",
+    # contribution Gémini `Tokenisation_stellaire`) : remplace la table
+    # de phase ALÉATOIRE par une table APPRISE (cohérence locale sur les
+    # cooccurrences WikiText + dispersion anti-effondrement, cf.
+    # scripts/train_lexical_phase_table.py -- trois corrections de
+    # calibration successives avant d'obtenir un entraînement sain,
+    # détail complet dans ce script). Régime STATIQUE (t=0, comme v32),
+    # même recette (λ_var=0,3, λ_cov=0,1, γ=0,54) -- seule variable
+    # isolée face à v32 : phase apprise vs aléatoire. Cache séparé.
+    lexphase_struct_cache_path = "docs/results/cache_examples_lexphase_structured_n4000.pt"
+    if os.path.exists(lexphase_struct_cache_path):
+        print(f"Cache phase lexicale structurée trouvé ({lexphase_struct_cache_path}), rechargement...")
+        lex_struct_cache = torch.load(lexphase_struct_cache_path)
+        train_cached_struct, val_cached_struct = lex_struct_cache["train_cached"], lex_struct_cache["val_cached"]
+    else:
+        mask_generator_struct = torch.Generator().manual_seed(MASK_SEED)
+        train_cached_struct, _ = build_cached_examples(embeddings, layer0, tokenizer, N_TRAIN, 0, mask_generator_struct,
+                                                        full_eigvecs=False, use_lexical_phase=True, lexical_phase_structured=True,
+                                                        dataset_config="wikitext-103-raw-v1")
+        val_cached_struct, _ = build_cached_examples(embeddings, layer0, tokenizer, N_VAL, SEARCH_OFFSET, mask_generator_struct,
+                                                      use_lexical_phase=True, lexical_phase_structured=True)
+        if not val_cached_struct:
+            raise RuntimeError("Corpus WikiText épuisé avant de trouver des exemples de validation (cache phase lexicale structurée).")
+        torch.save({"train_cached": train_cached_struct, "val_cached": val_cached_struct}, lexphase_struct_cache_path)
+        print(f"Cache phase lexicale structurée sauvegardé ({lexphase_struct_cache_path}).")
+
+    best_acc_struct, best_epoch_struct = train_one_config_harmonic_vicreg(
+        embeddings, layer0, word_emb_real, word_emb_imag, mask_token_id,
+        train_cached_struct, val_cached_struct, "v34_lexical_phase_structured_static")
+    print(f"\nv34_lexical_phase_structured_static : meilleur val acc (det)={best_acc_struct:.4f}  epoch={best_epoch_struct}")
+    TIMER.report()
+
+    print(f"\n\n=== Résumé comparatif ===")
+    print(f"  v22c_lanczos (statique, t=0, mélangeur inclus)         : val acc (det) = 0.0533")
+    print(f"  v30_ffn_only_static (statique, SANS mélangeur)         : val acc (det) = 0.0800 (diagnostic)")
+    print(f"  v31_relax_t* (relaxation, SANS phase lex., 0.5/1.0/2.0): val acc (det) = 0.0267 / 0.0200 / 0.0067")
+    print(f"  v32_lexical_phase_static (phase ALÉATOIRE, t=0)        : val acc (det) = 0.1000")
+    print(f"  v33_relax_lex_t* (relaxation, phase alea., 0.5/1.0)    : val acc (det) = 0.0867 / 0.0067")
+    print(f"  v34_lexical_phase_structured_static (phase APPRISE, t=0): val acc (det) = {best_acc_struct:.4f}")
 
 
 if __name__ == "__main__":

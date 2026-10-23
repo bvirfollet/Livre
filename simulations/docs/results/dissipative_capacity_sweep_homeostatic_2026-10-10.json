@@ -1,0 +1,83 @@
+{
+  "timeout_cible": 0.01,
+  "gamma": 8.0,
+  "dt_small": 0.05,
+  "t_max": 20.0,
+  "n_trials": 150,
+  "seed": 0,
+  "noise_sigma": 0.5,
+  "results": [
+    {
+      "P": 5,
+      "acc_totale": 0.7133333333333334,
+      "acc_sur_collapses": 0.8991596638655462,
+      "taux_collapse": 0.7933333333333333,
+      "k0_initial": 1.0,
+      "k0_final": 9.135997687412686
+    },
+    {
+      "P": 10,
+      "acc_totale": 0.6666666666666666,
+      "acc_sur_collapses": 0.847457627118644,
+      "taux_collapse": 0.7866666666666666,
+      "k0_initial": 1.0,
+      "k0_final": 12.347063475813515
+    },
+    {
+      "P": 20,
+      "acc_totale": 0.5866666666666667,
+      "acc_sur_collapses": 0.8073394495412844,
+      "taux_collapse": 0.7266666666666667,
+      "k0_initial": 1.0,
+      "k0_final": 19.34291292335153
+    },
+    {
+      "P": 30,
+      "acc_totale": 0.5,
+      "acc_sur_collapses": 0.7575757575757576,
+      "taux_collapse": 0.66,
+      "k0_initial": 1.0,
+      "k0_final": 19.728075401677017
+    },
+    {
+      "P": 50,
+      "acc_totale": 0.38,
+      "acc_sur_collapses": 0.5816326530612245,
+      "taux_collapse": 0.6533333333333333,
+      "k0_initial": 1.0,
+      "k0_final": 25.21959138380969
+    },
+    {
+      "P": 75,
+      "acc_totale": 0.29333333333333333,
+      "acc_sur_collapses": 0.4583333333333333,
+      "taux_collapse": 0.64,
+      "k0_initial": 1.0,
+      "k0_final": 26.509347690453417
+    },
+    {
+      "P": 100,
+      "acc_totale": 0.30666666666666664,
+      "acc_sur_collapses": 0.4791666666666667,
+      "taux_collapse": 0.64,
+      "k0_initial": 1.0,
+      "k0_final": 29.824138868110495
+    },
+    {
+      "P": 125,
+      "acc_totale": 0.22666666666666666,
+      "acc_sur_collapses": 0.35789473684210527,
+      "taux_collapse": 0.6333333333333333,
+      "k0_initial": 1.0,
+      "k0_final": 46.22803617544555
+    },
+    {
+      "P": 150,
+      "acc_totale": 0.20666666666666667,
+      "acc_sur_collapses": 0.34831460674157305,
+      "taux_collapse": 0.5933333333333334,
+      "k0_initial": 1.0,
+      "k0_final": 40.273489246798405
+    }
+  ]
+}

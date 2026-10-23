@@ -1,0 +1,54 @@
+Mémorisation de Bert_H
+10/10
+
+La distinction 2D statique vs 3D dynamique (les 3 benchmarks de mouvement)
+Ton idée de tester des formes en mouvement (translation, rotation, déformation) touche à la théorie des représentations de groupes de Lie :
+
+Translation : Générée par l'opérateur impulsion P 
+x
+​
+ ,P 
+y
+​
+ .
+
+Rotation : Générée par le moment cinétique orbital L 
+z
+​
+ =xp 
+y
+​
+ −yp 
+x
+​
+ .
+
+Déformation / Morphing : Transition d'état propre à état propre via un potentiel dépendant du temps ou couplage non-diagonal.
+
+Pour qu'un motif tourne ou translate naturellement sous e 
+−iWt
+ , il faut que l'opérateur de translation ou de rotation soit commutant ou immergé dans W. Si W n'encode que la corrélation hebbienne statique ∑zz 
+†
+ , il ne contient aucune flèche du temps privilégiée pour faire avancer le film.
+
+Recommandation pour la suite avec Claude
+Avant de se lancer dans les groupes de déplacement (Axe 1 dynamique) :
+
+Activer le canal dissipatif (K 
+ana
+​
+  / collapse) sur le test statique :
+
+Vérifier si, une fois la non-linéarité/dissipation réintroduite, le motif bruité (m=0,88) est réellement « nettoyé » vers m→1,0 (bassin d'attraction fermé) et observer à quel ratio critique P 
+c
+​
+ /N le réseau sature.
+
+Mesurer la vraie capacité P 
+c
+​
+  :
+
+C'est seulement avec cette dissipation qu'on verra le saut qualitatif du réseau complexe.
+
+Tu peux valider l'exécution de cette étape avec le canal dissipatif.

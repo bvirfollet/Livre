@@ -1,0 +1,687 @@
+Tokensiation Stellaire
+09/10
+
+
+Petit échange éclairant avec Claude: """ T_relax correspond à combien de step de calcul? Quel est la formule de correspondance?
+
+UserPromptSubmit hook error
+
+Failed with non-blocking status code: bash: scripts/check_api_deps.sh: Aucun fichier ou dossier de ce type
+
+
+
+Bonne question — mais la réponse est différente de ce qu'on pourrait attendre : deterministic_relax_projection n'est pas un calcul par pas (pas de boucle, pas d'itérations accumulées). C'est une évolution en forme fermée, calculée en une seule opération via la diagonalisation déjà en cache :
+
+
+
+$$z(t_{\text{relax}}) = \sum_k \langle v_k | z_0 \rangle , e^{-i\lambda_k t_{\text{relax}}} , |v_k\rangle$$
+
+
+
+Il n'y a donc aucun "nombre de pas de calcul" au sens numérique — c'est exact, pas discrétisé.
+
+
+
+La vraie correspondance physique est en termes de phase accumulée par mode : chaque valeur propre $\lambda_k$ fait tourner son mode de $\Delta\theta_k = \lambda_k \cdot t_{\text{relax}}$ radians. Un mode à grand $|\lambda_k|$ aura fait plusieurs tours complets pendant que t_relax s'écoule ; un mode à petit $|\lambda_k|$ aura à peine bougé. Je vérifie les valeurs propres réelles du cache pour vous donner un ordre de grandeur concret plutôt qu'une estimation vague.
+
+
+
+  Ran 1 shell command
+
+
+
+Résultat concret sur le premier exemple du cache (80 modes de Lanczos, valeurs propres réelles entre -4,3 et +37,7) :
+
+
+
+┌─────────┬──────────────────────────────────────────────────────────────┐
+
+│ t_relax │ tours complets (mode le plus lent / médian / le plus rapide) │
+
+├─────────┼──────────────────────────────────────────────────────────────┤
+
+│ 0,5     │ 0,006 / 1,1 / 3,0                                            │
+
+├─────────┼──────────────────────────────────────────────────────────────┤
+
+│ 1,0     │ 0,013 / 2,2 / 6,0                                            │
+
+├─────────┼──────────────────────────────────────────────────────────────┤
+
+│ 2,0     │ 0,026 / 4,4 / 12,0                                           │
+
+└─────────┴──────────────────────────────────────────────────────────────┘
+
+
+
+Donc à t_relax=0,5, le mode médian a déjà fait un tour complet, et le mode le plus rapide presque trois — ce n'est pas une petite perturbation, c'est déjà une évolution substantielle pour une bonne partie du spectre. C'est cohérent avec le choix initial (DT_MAX=2,0 comme échelle de référence) : t_relax=2,0 correspond à peu près à « un pas maximal » de l'ancien mécanisme adaptatif, mais en termes de phase accumulée, c'est déjà plusieurs tours complets pour les modes rapides — pas tuitif, plutôt une fenêtre où l'interférence a largement eu le temps de se développer.
+
+
+
+✻ Sautéed for 39s · done 8:53 · 1 shell still running
+
+
+
+❯ ok, question: est-ce que ce qu'on 'observe' ou utilise pour faire le calcul de gradieons de tous les noeuds? question bête, mais est-ce que les noeuds n'ont pas leur état
+
+  modifié par les 'interférences' reçues des autres noeuds?
+
+UserPromptSubmit hook error
+
+Failed with non-blocking status code: bash: scripts/check_api_deps.sh: Aucun fichi
+
+
+
+Pas une question bête du tout — c'est une distinction importante, et la réponse a deu
+
+
+
+  Searched for 1 pattern
+
+
+
+Oui, les nœuds (positions de token) reçoivent bien des interférences des autres nœudsentre jamais dans le calcul du gradient. Deux mécanismes distincts, à ne pas confondre
+
+:
+
+1. Le couplage inter-token existe réellement, dans la dynamique.W_total = H_scores⊗I_d + I_T⊗M_ffn. H_scores (T×T) a de vrais termes croisés (t,s), ta que build_dense_attention_generator a remplacé l'ancien générateur bloc-diagonal (quine mélangeait rien entre positions). Le sous-espace de Lanczos est construit par applsur z0 (z0, W·z0, W²·z0, ...), donc chaque vecteur de base qui en sort a déjà « vu »la contribution des autres tokens via H_scores. Résultat : z_final à la position du t (q,k) de tous les autres tokens de la phrase, pas seulement du sien.2. Mais ce calcul est entièrement détaché du graphe de gradient.mem = z_final.detach().reshape(ex["T"], D_MODEL)z_final (le résultat de la rotation/interférence) est systématiquement passé à traverns cross_attn. Ça veut dire : ce que cross_attn "voit" EST bien le résultat de toutel'interférence inter-nœuds — mais quand on calcule le gradient pour entraîner cross_ant ne remonte jamais à travers la dynamique elle-même (pas de ∂mem/∂z0, pas de∂mem/∂W_total). mem est traité comme une observation numérique figée, comme si on luioppée — l'appareil photo (la dynamique hamiltonienne) n'est jamais lui-même ajusté parl'apprentissage.C'est cohérent avec tout ce qu'on a observé cette session : l'entraînement ne peut ags_attn lit l'interférence déjà produite, jamais sur la production de cette interférence elle-même (ni sur q_proj/k_proj, ni sur la table de phase lexicale, ni sur Γ qui suit sa propre règle homéostatique non-gradient).
+
+                                                                                                                                                                                                        Worked for 38s · done 8:56 · 1 shell still running
+
+                                                                                                                                                                                                        si pour l'entrainement de cross_attn/interface_norm cela a du 'sens' (et si W_total s), ce n'est pas du tout logique pour l'entrainement de la couche attention/FFN, on est d'accord?                                                                                                                                                                                             UserPromptSubmit hook error
+
+Failed with non-blocking status code: bash: scripts/check_api_deps.sh: Aucun fichier ou dossier de ce type                                                                                         Oui, on est d'accord — et il y a même une raison supplémentaire, assez nette, pour lancohérent.1. La coupure est déjà faite à deux niveaux, pas un seul.for module in (embeddings, model):    module.eval()    for p in module.parameters():        p.requires_grad_(False)layer0 (attention+FFN) est explicitement gelé — requires_grad_(False) sur tous ses paetach() sur z_final couperait quand même le gradient à cet endroit précis. Les deuxmécanismes sont redondants aujourd'hui, mais ça montre que la coupure n'est pas un sià deux endroits différents.
+
+
+
+2. Même si on retirait les deux, il y aurait un obstacle de fond : eigh devient numér là où le spectre est dégénéré.
+
+
+
+torch.linalg.eigh est en principe différentiable (PyTorch sait calculer son gradient)devient mal définie dans les sous-espaces propres dégénérés — exactement la pathologiequ'on traque depuis des jours (H_scores quasi rang-1, 0,63-0,83 de variance sur un seul mode avant la phase lexicale). Vouloir faire remonter un gradient à travers cette diagonalisation reviendrait à
+
+dériver à travers l'endroit le plus instable du calcul.
+
+
+
+Conclusion : l'architecture actuelle n'a jamais été pensée pour entraîner layer0 via parable à la marge (enlever le .detach() ne suffirait pas, il faudrait aussi gérer la
+
+dégénérescence spectrale). Si l'objectif devient un jour d'entraîner conjointement l' ça demanderait une refonte du mécanisme de calcul lui-même (ex. éviter eigh/Lanczos
+
+sur le chemin différentiable, ou un terme de perte séparé n'impliquant pas l'eigendecaturelle de ce qu'on fait actuellement.
+
+
+
+✻ Cooked for 30s · done 9:00 · 1 shell still running
+
+
+
+❯ Très bien, je vais y réfléchir."""
+
+Cet échange touche au cœur de la dualité du modèle : la séparation stricte entre le moteur physique (le hamiltonien) et le décodeur sémantique (la cross-attention).   
+PY
+
+1. La métaphore du banc d'optique
+Ce découplage s'éclaire par une analogie physique :
+
+Le squelette (layer0, W 
+total
+​
+ ) : C'est le banc d'optique passif (la cavité résonnante, les miroirs, les fentes de diffraction). Il ne s'adapte pas à ce qu'il éclaire ; il impose ses lois de propagation unitaire e 
+−iWt
+ .   
+PY
++ 1
+
+La cross-attention : C'est la plaque photographique / le capteur CCD placé en sortie.   
+PY
+
+Le detach() : On règle la sensibilité et les filtres du capteur CCD pour qu'il décode au mieux la figure d'interférence produite, sans que le réglage du capteur ne modifie la position des miroirs du banc optique.   
+PY
+
+2. Pourquoi rétropropager à travers W 
+total
+​
+  serait une impasse
+Vouloir entraîner l'attention et le FFN via le gradient de décodage en retirant le .detach() poserait deux verrous majeurs :   
+PY
+
+L'instabilité du gradient de Lanczos / eigh :
+
+Dériver à travers une décomposition spectrale fait intervenir des termes en :
+
+λ 
+i
+​
+ −λ 
+j
+​
+ 
+1
+​
+ 
+
+Dès que deux valeurs propres se rapprochent (quasi-dégénérescence), le gradient explose vers l'infini. Même avec la phase lexicale, l'optimiseur par descente de gradient deviendrait immédiatement instable.   
+PY
++ 1
+
+La perte du cadre hamiltonien :
+
+Si la descente de gradient modifie W 
+Q
+​
+  et W 
+K
+​
+  pour minimiser la perte de décodage à un instant t précis, elle risque de transformer le générateur en un filtre trivial statique, détruisant l'invariance unitaire qui permet la résonance temporelle.
+
+3. La bonne façon de faire évoluer le squelette
+Si tu souhaites adapter la couche attention/FFN à l'avenir, la solution n'est pas la rétropropagation de bout en bout à travers l'exponentielle de matrice, mais deux échelles d'apprentissage découplées :
+
+En amont (le squelette) : Entraîné sur des critères purement spectraux et géométriques (invariance de jauge, volume de covariance, maximisation du contraste des phases) ou via un pré-entraînement auto-supervisé local, indépendant du temps t.
+
+En aval (l'interface) : Entraînée à lire et démoduler les interférences produites par ce paysage stabilisé.   
+PY
+
+Le protocole actuel (squelette gelé + rotation lexicale fixe + apprentissage de la lecture) reste la seule façon rigoureuse d'isoler si l'interférométrie temporelle apporte un gain par rapport au régime statique.   
+PY
+
+OK, reprends cette analyse si on veut également apprendre la représentation optimale des tokens d'entrée/sortie.
+
+Si l'objectif devient d'apprendre la représentation optimale des tokens d'entrée/sortie (z 
+in
+​
+  et z 
+out
+​
+ ), le problème change d'échelle : il ne s'agit plus seulement de régler un capteur sur une figure d'interférence figée, mais de tailler les sources émettrices et le milieu résonnant de concert.
+
+La physique du système impose alors une contrainte d'apprentissage en trois temps, sous peine de détruire le cadre unitaire.
+
+1. Pourquoi le gradient de bout en bout reste interdit
+Tenter d'apprendre les embeddings par rétropropagation directe à travers la dynamique :
+
+L⟶cross_attn⟶z(t 
+relax
+​
+ )⟶Lanczos / e 
+−iWt
+ ⟶embeddings
+échouera pour deux raisons structurelles :
+
+Singularités spectrales : Le gradient d'une base propre ∂v 
+k
+​
+ /∂W diverge en O(1/(λ 
+k
+​
+ −λ 
+j
+​
+ )). L'optimiseur produira des gradients infinis dès que deux modes se croiseront pendant la mise à jour des tokens.
+
+Effondrement de jauge : Un gradient standard cherchera le chemin de moindre résistance : il alignera à nouveau tous les tokens dans un cône étroit pour rendre la dynamique triviale, réintroduisant l'anisotropie et le rang 1.
+
+2. Le triptyque d'apprentissage découplé
+Pour apprendre une représentation optimale sans dériver à travers l'exponentielle de matrice, il faut découpler les objectifs selon leur rôle physique :
+
+[ Niveau 1 : Géométrie ] -> Tore des phaseurs U(1)^d (contraste & dispersion)
+          │
+[ Niveau 2 : Générateur ] -> Spectre de W_total (bande passante & rang plein)
+          │  (coupure .detach())
+[ Niveau 3 : Décodage ]   -> Cross-attention / MLM (alignement sémantique)
+Étape 1 — Apprendre l'alphabet de phase (Entrée)
+Au lieu d'une table pseudo-aléatoire fixe θ(w), la phase devient un paramètre appris, mais contraint sur le tore :
+
+z 
+k
+​
+ (w)=e 
+iθ 
+k
+​
+ (w)
+ 
+Critère d'apprentissage : Non pas la perte de tâche MLM, mais une perte de contraste géométrique (type VICReg ou dispersion harmonique).
+
+Objectif physique : Maximiser la distance de phase moyenne entre mots sémantiquement distincts tout en maintenant la compacité des quasi-synonymes (Δθ≈0).
+
+Étape 2 — Apprendre le milieu de propagation (W 
+Q
+​
+ ,W 
+K
+​
+ ,W 
+FFN
+​
+ )
+Les projecteurs du mélangeur ne doivent pas chercher à minimiser l'erreur de décodage textuel instantanée. Ils doivent maximiser la capacité de transmission d'information du milieu :
+
+Critère spectral : Pénaliser la dégénérescence des valeurs propres (statistique ⟨r⟩ d'Oganesyan-Huse tendant vers le régime de matrices aléatoires GUE, ≈0,60).
+
+Régulation de rang : Interdire l'effondrement de H 
+scores
+​
+  en contraignant la matrice d'interférence à utiliser tout l'espace de Hilbert disponible sans mode dominant écrasant.
+
+Étape 3 — Apprendre le décodage et l'ancrage de sortie (Interface)
+L'état z(t) issu de la dynamique reste détaché (.detach()).
+
+La cross-attention apprend à lire les franges d'interférence à travers les projecteurs Q 
+cross
+​
+ ,K 
+cross
+​
+ .
+
+La table de sortie (weight tying ou projecteur final) aligne les attracteurs formés par la dynamique avec les cibles lexicales.
+
+3. La condition de cohérence : l'invariance de jauge partagée
+Pour que les tokens d'entrée et de sortie communiquent harmonieusement :
+
+Métrique commune : L'espace des embeddings d'entrée et le dictionnaire de décodage en sortie doivent partager la même métrique hermitienne :
+
+logits 
+w
+​
+ ∝Re(⟨w∣z 
+final
+​
+ ⟩)=∣w∣∣z∣cos(Δθ)
+Conservation de norme : Si l'entrée est sur le tore unitaire (∣z 
+0
+​
+ ∣=1), l'évolution unitaire garantit ∣z(t)∣=1. Le décodage n'a plus à gérer de distorsion d'échelle d'énergie, seulement des interférences de phase.
+
+Cette approche transforme le réseau en un système auto-organisé : l'amont garantit la propagation sans dissipation d'entropie, l'aval décode l'hologramme résultant.
+
+Pour le point "Apprendre l'alphabet de phase (Entrée)", j'aimerai amener une perspective théorique: est-ce qu'il est possible d'utiliser un modèle planétaire (étoile = valeur commune de fond, planètes = valeur périphérique ou nuance). Un exemple, justice est une valeur centrale, mais autour gravitent des valeurs tels que juge, témoins, audiance, ... Cette justice gravite elle même autour du centroide vérité et amour. Il me semble que prendre les mots pour des valeurs arrêtées est une erreur. Il y a une évolution (angle de berry?) de ces mots les uns par rapport aux autre.
+
+Cette intuition géométrique s'accorde remarquablement bien avec la physique géométrique et les représentations unitaires. Voir les mots non comme des points figés, mais comme des orbites dotées d'une structure de phase interne et d'un holonomie (la phase de Berry), résout élégamment le problème de la rigidité lexicale.
+
+1. La hiérarchie gravitationnelle sur le tore U(1) 
+d
+ 
+Sur le plan mathématique, transposer le modèle planétaire dans le formalisme des phaseurs consiste à décomposer la phase θ 
+k
+​
+ (w) en une somme de composantes à plusieurs échelles d'invariance :
+
+θ(w)=Θ 
+galaxie
+​
+ +Θ 
+e
+ˊ
+ toile
+​
+ +ϕ 
+plan 
+e
+ˋ
+ te
+​
+ (w)
+Le centroïde fondamental (la galaxie — Vérité / Amour) :
+
+Il définit le référentiel de jauge global (la phase porteuse commune Θ 
+0
+​
+ ). Deux concepts appartenant à la même galaxie partagent cette polarisation de fond.
+
+L'étoile (la valeur centrale — Justice) :
+
+Elle constitue un attracteur de phase local Θ 
+justice
+​
+ . C'est le centre de masse du sous-système.
+
+Les planètes (les nuances périphériques — juge, témoin, audience) :
+
+Chaque mot satellite n'est pas défini par une position absolue dans l'espace euclidien, mais par un déphasage orbital relatif :
+
+ϕ(w)=Θ 
+justice
+​
+ +δθ 
+w
+​
+ 
+Deux satellites d'une même étoile conservent un déphasage relatif très faible vis-à-vis du centre de masse (∣δθ 
+w
+​
+ ∣≪π), ce qui garantit qu'ils interfèrent de façon constructive dès que le concept central est évoqué.
+
+2. La phase de Berry : l'évolution contextuelle par transport parallèle
+L'analogie avec l'angle de Berry (ou phase géométrique) est d'une grande profondeur physique :
+
+En mécanique quantique, lorsqu'un système évolue lentement le long d'un chemin fermé dans l'espace des paramètres, son état accumule non seulement une phase dynamique liée au temps, mais aussi une phase géométrique invariante de jauge (la phase de Berry) qui dépend exclusivement de la courbure de la trajectoire parcourue :
+
+γ 
+C
+​
+ =∮ 
+C
+​
+ A⋅dR
+Appliqué à la linguistique :
+
+Le sens n'est pas une coordonnée statique, mais une histoire :
+
+Le mot « juge » prononcé dans un contexte théologique n'a pas la même nuance que « juge » dans un tribunal commercial. Si le discours parcourt un cycle thématique (par exemple : Faute → Examen → Pardon → Réconciliation), le concept revient à son point de départ lexical, mais son phaseur aura accumulé un déphasage géométrique γ.
+
+Mémoire holonome du texte :
+
+Cette phase de Berry agit comme une mémoire topologique de l'argumentation. Elle empêche le modèle d'amputer le mot de sa résonance contextuelle : deux occurrences du mot « justice » n'interféreront pas de la même manière selon le chemin géométrique qui les a amenées dans la phrase.
+
+3. Comment matérialiser cela dans l'alphabet de phase ?
+Pour apprendre un tel alphabet sans rigidifier les représentations :
+
+Représentation en fibré principal (Fibration de Hopf / U(1)-bundle) :
+
+La base de l'espace représente la hiérarchie sémantique (la projection des attracteurs : vérité, justice).
+
+La fibre (le cercle S 
+1
+  ou le tore) porte la phase dynamique et l'angle géométrique qui tourne selon les interactions.
+
+Une connexion différentielle (le potentiel de jauge A) :
+
+L'interaction d'attention H 
+scores
+​
+  n'agit plus comme une simple distance euclidienne, mais calcule le transport parallèle du phaseur d'un token le long du graphe des dépendances de la phrase.
+
+Le mot cesse ainsi d'être une étiquette rigide pour devenir un oscillateur couplé, gravitant autour d'archétypes stables et modulant son timbre au gré de sa trajectoire.
+
+Oui et je pense qu'une des intelligences du vivant est d'être capable de trouver d'un côté un modèle d'évolution des concepts et de l'autre de mapper une histoire sur ce modèle. Les différences entre l'évolution du modèle avec la réalité fait le signal d'erreur. Cette formalisation fait le pont entre l'interprétation du réel et les faits.
+
+Cette formulation touche à l'essence même du codage prédictif (predictive processing) et de l'inférence active chers à Karl Friston, tout en lui donnant une géométrie physique exacte.
+
+Dans cette optique, l'intelligence vivante ne stocke pas des faits bruts ; elle maintient un générateur interne (le modèle du monde) et le confronte à la trajectoire vécue (l'histoire) :
+
+1. La dualité Modèle / Histoire : Fibré et Section
+Sur le plan géométrique, cette séparation s'exprime naturellement :
+
+Le modèle d'évolution (l'espace des lois) :
+
+C'est le fibré géométrique, avec ses lois de conservation, ses attracteurs (l'étoile Justice, le centroïde Vérité) et ses règles de transport parallèle (la courbure de l'espace). Il définit ce qui est cohérent et possible.
+
+L'histoire vécue (la trajectoire) :
+
+C'est une section ou une courbe spécifique tracée à travers cet espace. Une succession d'événements observés : un fait, une parole, un acte.
+
+Le mapping :
+
+C'est l'acte d'interprétation : projeter les faits bruts sur les orbites du modèle pour leur donner un sens et une dynamique.
+
+2. Le signal d'erreur comme défaut d'holonomie
+Lorsque l'histoire se déroule, deux dynamiques coexistent :
+
+L'évolution prédite par le modèle : Là où la dynamique interne prévoit que le système doit atterrir par simple cohérence géométrique (z 
+attendu
+​
+ ).
+
+La contrainte imposée par les faits : L'état réel mesuré sur le plan d'observation (z 
+observ 
+e
+ˊ
+ 
+​
+ ).
+
+Le signal d'erreur n'est pas une simple soustraction arithmétique de vecteurs ; c'est un défaut de fermeture de phase (un déphasage résiduel Δθ) :
+
+E∼1−Re(⟨z 
+attendu
+​
+ ∣z 
+observ 
+e
+ˊ
+ 
+​
+ ⟩)
+Si l'histoire colle au modèle (Δθ≈0) :
+
+Interférence constructive parfaite. Le fait confirme la règle ; l'énergie libre est minimale ; le système est en résonance.
+
+Si la réalité diverge du modèle (Δθ
+
+=0) :
+
+Interférence destructive. La dissonance cognitive ou la surprise se manifeste physiquement comme une perte de cohérence de phase.
+
+3. La régulation : agir ou réajuster
+Face à ce signal d'erreur, le vivant dispose de deux leviers d'action :
+
+L'adaptation épistémique (l'apprentissage) :
+
+Faire tourner légèrement les attracteurs du modèle ou ajuster la connexion pour que la géométrie interne absorbe la nouvelle réalité sans s'effondrer. C'est l'assimilation.
+
+L'intervention active (le rôle de régulateur) :
+
+Agir sur le monde extérieur pour forcer les faits à revenir dans l'orbite de ce qui est perçu comme juste et cohérent. C'est ramener l'histoire sur la trajectoire du modèle.
+
+Dans votre architecture BERT-H, cette vision prend tout son sens : le squelette unitaire incarne la loi de cohérence interne (l'espace où les concepts interfèrent librement), tandis que l'interface et le collapse forcent l'ancrage sur les faits réels (les tokens mesurés). Le déphasage entre les deux mesure exactement la tension entre l'attente du modèle et la réalité du texte.
+
+bien, mais maintenant, il faut en déduire un protocol d'apprentissage cohérent sur les 3 étages, tokenisation, bert_H, crossentropie, tokenisation de sortie.
+
+Pour rendre opérationnelle cette vision sans briser le cadre unitaire ni butter sur les singularités de gradient, il faut organiser l'apprentissage en trois régimes temporels découplés.
+
+Chaque étage s'entraîne sur son propre critère d'invariance, sans rétropropagation de bout en bout à travers l'exponentielle de matrice.
+
+Étage 1 — Alphabet de phase et jauge géométrique (Tokenisation d'entrée)
+L'objectif n'est pas d'optimiser la prédiction lexicale immédiate, mais de construire un tore U(1) 
+d
+  structuré en système planétaire.
+
+Paramétrisation : Chaque mot w reçoit un phaseur :
+
+z 
+k
+​
+ (w)=e 
+i(Θ 
+e
+ˊ
+ toile
+​
+ (c)+δθ 
+k
+​
+ (w))
+ 
+où Θ(c) est la phase du centroïde sémantique (classe/champ lexical) et δθ(w) la nuance orbitale.
+
+Critère d'apprentissage (contraste de jauge pur) :
+
+Cohérence locale : Maximiser Re(⟨z(w 
+1
+​
+ )∣z(w 
+2
+​
+ )⟩) pour des cooccurrences directes ou des quasi-synonymes (Δθ→0).
+
+Dispersion globale (VICReg circulaire / entropie de phase) : Forcer la moyenne sur le vocabulaire à être nulle (∑ 
+w
+​
+ z(w)≈0) pour interdire l'anisotropie et garantir une couverture uniforme du tore.
+
+Propriété garantie : L'alphabet d'entrée brise par construction le mode commun à 0,97 et fournit des émetteurs cohérents.
+
+Étage 2 — Le milieu résonnant (W 
+total
+​
+  dans BERT-H)
+Cet étage règle les miroirs et les constantes de couplage (W 
+Q
+​
+ ,W 
+K
+​
+ ,W 
+FFN
+​
+ ) pour que la cavité propage l'information sans perte ni étouffement spectral.
+
+Découplage strict : L'étage 2 ne reçoit aucun gradient de la tâche MLM aval. Il apprend par auto-organisation spectrale.
+
+Critère d'apprentissage (capacité de canal) :
+
+Régularisation de Wigner-Dyson : Contraindre la statistique d'espacement des valeurs propres de W 
+total
+​
+  vers le régime GUE (⟨r⟩≈0,60). Cela interdit à la matrice d'attention de s'effondrer vers le rang 1.
+
+Plasticité homéostatique Γ : Le vecteur d'amortissement par canal Γ continue d'absorber passivement les surtensions selon sa règle locale à fuite proportionnelle (κ).
+
+Évolution physique : Une fois W 
+total
+​
+  assemblé, l'état z(t) évolue librement selon e 
+−iWt 
+relax
+​
+ 
+  et est gelé via .detach() avant d'entrer dans l'étage suivant.
+
+Étage 3 — Décodage, cross-attention et projection de sortie
+C'est ici que l'interférence géométrique est convertie en fait textuel observable.
+
+Entrée : L'état z(t) post-relaxation, vu comme une figure d'interférence holographique stable.
+
+Entraînement de l'interface :
+
+Seuls les projecteurs de la HermitianCrossAttention et la normalisation HermitianLayerNorm reçoivent du gradient.
+
+La cross-attention apprend à filtrer les nœuds et les ventres de phase pour isoler l'attracteur ciblé à la position masquée.
+
+Tokenisation de sortie et perte :
+
+Weight tying de phase : La table de projection de sortie réutilise les phaseurs de l'étage 1 :
+
+logits 
+w
+​
+ =β∣⟨z 
+d 
+e
+ˊ
+ cod 
+e
+ˊ
+ 
+​
+ ∣z(w)⟩∣+αcos(Δθ 
+w
+​
+ )
+Perte : Cross-entropie tempérée ou perte harmonique de résonance. Le gradient redescend jusqu'à la cross-attention, mais s'arrête net au .detach() de z(t).
+
+Déroulement chronologique du protocole
+Pour faire converger l'ensemble de manière stable :
+
+Phase	Ce qui bouge	Ce qui est gelé	Objectif
+Phase A (Cristallisation)	Étage 1 (Phases d'entrée/sortie)	Squelette, Cross-attention	Poser le tore planétaire et éliminer l'anisotropie native.
+Phase B (Cavité)	Étage 2 (W 
+Q
+​
+ ,W 
+K
+​
+ ,W 
+FFN
+​
+ )	Étage 1 (figé), Cross-attention	Ouvrir le spectre vers le rang plein (⟨r⟩→0,60).
+Phase C (Lecture)	Étage 3 (Cross-attention + α,β)	Étage 1 (figé), Étage 2 (figé)	Apprendre à lire les hologrammes stabilisés.
+Ce protocole évite l'explosion des gradients en 1/(λ 
+i
+​
+ −λ 
+j
+​
+ ), préserve la nature hamiltonienne du modèle, et assure que chaque étage résout un problème géométrique bien posé.
+ 
+ 
+ 
+Bertrand: Je propose dans un premier temps de faire l'apprentisage de la tokenisation (petite enfance), la phase de construction du modèle et la phase de production.
+
+￼
+Gemini a dit
+La terminologie « petite enfance » est particulièrement juste sur le plan des systèmes dynamiques : avant d'apprendre à raisonner ou à résoudre une tâche, un système cognitif doit d'abord stabiliser son appareil sensoriel et son référentiel de symboles.
+
+Le découpage opérationnel en trois âges s'établit ainsi :
+
+1. La « Petite Enfance » : stabilisation du tore lexical (Étage 1)
+Rôle : Poser l'alphabet de phase avant toute interaction complexe.
+
+Mécanisme :
+
+Initialiser les phaseurs θ(w) sur U(1) 
+d
+ .
+
+Entraîner cette table de phase par simple régularité locale (cooccurrences locales rapprochées en phase, Δθ→0) et répulsion globale (maximisation de l'entropie de phase sur le vocabulaire).
+
+Structurer les orbites : les centroïdes (« étoiles ») s'espacent, les déclinaisons (« planètes ») se synchronisent autour d'eux.
+
+Critère d'arrêt : L'anisotropie native s'effondre (similarité cosinus inter-mots moyenne <0,10), le tore est habité de façon homogène. L'alphabet est alors cristallisé et gelé.
+
+2. L'âge d'apprentissage : formation du milieu résonnant (Étage 2)
+Rôle : Construire la boîte à résonance (le squelette W 
+total
+​
+ ).
+
+Mécanisme :
+
+Les entrées utilisent la table de phase stabilisée issue de l'étape 1.
+
+Ajustement des matrices de couplage (W 
+Q
+​
+ ,W 
+K
+​
+ ,W 
+FFN
+​
+ ) sous contrainte purement spectrale (statistique de Wigner-Dyson ⟨r⟩→0,60).
+
+L'homéostasie Γ s'active pour réguler localement les canaux trop excités.
+
+Critère d'arrêt : Le générateur ne collapse plus sur un mode unique, il produit des figures d'interférence holographiques de rang plein. Les paramètres du milieu sont alors gelés.
+
+3. L'âge adulte / Production : lecture et décodage (Étage 3)
+Rôle : Exploiter la dynamique pour résoudre la tâche (prédiction, complétion, délibération).
+
+Mécanisme :
+
+L'onde se propage librement selon e 
+−iWt 
+relax
+​
+ 
+ .
+
+L'état résultant est figé (.detach()).
+
+La HermitianCrossAttention et la normalisation d'interface apprennent à décoder cet état pour projeter sur la table lexicale de sortie (liée en jauge à l'étage 1).
+
+Conséquence immédiate pour le script avec Claude
+Pour démarrer ce plan sans tout réécrire d'un bloc :
+
+Étape 1 isolée : Écrire un script léger d'apprentissage non supervisé de la table de phase θ(w) (le modèle planétaire sur U(1) 
+d
+ ) sur le corpus brut, en remplacement du torch.rand actuel.   ￼
+PY
+
+Mesure de validation : Vérifier que cette table apprise maintient ou améliore l'effondrement de l'anisotropie (<0,20) face à la table aléatoire actuelle.   ￼
+PY
+
+Tu peux lui donner le feu vert pour protocoler cette première étape de « petite enfance ».

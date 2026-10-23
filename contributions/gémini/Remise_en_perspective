@@ -1,0 +1,769 @@
+Remise en perspective
+15/10
+
+Je suis confu quant au choix de la forme des tokens qu'on doit adopter. Il me semblait qu'on s'était proposer d'apprendre la forme optimale des tokens, non? Par ailleurs, d'après les expériences d'aujourd'hui, il me semble qu'on va potentiellement avoir un problème avec un réseau quantique à d=28 entrées. Normalement on avait déduit que d=28 correspond à d=768. Est-ce que l'on aurait fait une erreur du fait de comptabiliser que les paramètres réels pourraient se compacter sur les coefficient hermitien? 
+
+Tu touches exactement au nœud du problème : il y a une confusion mathématique majeure entre l'espace d'état quantique et la paramétrisation d'une matrice de densité.
+
+Regardons les choses en face, sans complaisance.
+
+1. L'erreur sur l'équivalence d=28⟷d=768
+L'idée initiale venait d'un comptage brut de paramètres réels :
+
+dim 
+R
+​
+ (Herm(28))=28 
+2
+ =784≈768
+C'est une confusion de catégorie mathématique :
+
+Dans un Transformer classique (d=768), un token est un vecteur x∈R 
+768
+ . L'espace d'état est de dimension 768. Deux vecteurs aléatoires y ont un recouvrement moyen de l'ordre de 1/ 
+768
+
+​
+ ≈0,036.
+
+Dans un système quantique à d=28 entrées, un état pur (un token) est un vecteur d'état (ket) ∣ψ⟩∈C 
+28
+ .
+
+Une matrice hermitienne 28×28 n'est pas un token : c'est un opérateur (ou une matrice de densité ρ).
+
+La dure réalité physique :
+
+Ce qui dicte le recouvrement, le produit scalaire et la capacité d'attraction dans W 
+hebb
+​
+ , c'est le produit scalaire des états :
+
+∣⟨ψ 
+i
+​
+ ∣ψ 
+j
+​
+ ⟩∣
+Dans C 
+28
+ , tu n'as que 28 dimensions orthogonales.
+
+Le fait qu'un opérateur agissant sur cet espace contienne 28 
+2
+ =784 coefficients réels ne te donne pas 784 directions orthogonales d'état ! Tu ne disposes que de 28 modes propres orthogonaux.
+
+Dès que tu tentes d'y loger plus de 28 tokens purs, ils se chevauchent obligatoirement. Si tu y mets une phrase de 50 tokens, ils ne peuvent mathématiquement pas être tous orthogonaux.
+
+Le compactage des 784 coefficients réels sur la matrice hermitienne décrit les interactions ou les déformations possibles du nœud, pas le nombre de directions indépendantes que l'état quantique peut pointer simultanément.
+
+2. La forme des tokens : faut-il la fixer ou l'apprendre ?
+Tu dis à juste titre : « il me semblait qu'on s'était proposé d'apprendre la forme optimale des tokens ».
+
+Oui, c'est l'essence même de l'architecture.
+
+Pourquoi l'alternative proposée par Claude (« motifs aléatoires » vs « projeter de vrais embeddings BERT ») passe à côté de ton intention :
+
+Projeter passivement un embedding BERT standard (qui a été entraîné sur la métrique euclidienne / produit scalaire de R 
+768
+ ) vers C 
+28
+  par une matrice fixe va nécessairement écraser les angles et faire exploser le recouvrement. BERT n'a jamais été entraîné pour être unitaire dans C 
+28
+ .
+
+La vraie approche BERT-H : Les tokens ne sont pas des vecteurs passifs importés. Ce sont des projecteurs (ou kets) dont les représentations doivent être apprises de bout en bout pour satisfaire le critère de séparabilité :
+
+min 
+i
+
+=j
+∑
+​
+ ∣⟨ξ 
+i
+​
+ ∣ξ 
+j
+​
+ ⟩∣ 
+2
+ ouperte InfoNCE sur la sph 
+e
+ˋ
+ re C 
+d
+ 
+3. Comment résoudre la tension sur d=28 ?
+Si un nœud quantique a une dimension interne d=28, comment traiter le langage ? Deux lectures fondamentales s'opposent :
+
+Option A : La lecture « 1 token = 1 état propre » (Impasse à d=28)
+Si chaque mot du vocabulaire doit être un état quasi-orthogonal dans C 
+28
+ , c'est impossible. Avec la capacité de Hopfield complexe (P 
+c
+​
+ ≈0,14×28≈4 tokens stables simultanés), d=28 s'effondre dès que la séquence dépasse 4 ou 5 concepts actifs.
+
+Option B : La lecture « Le nœud d=28 est une unité de calcul, pas tout le vocabulaire »
+Dans un réseau de neurones :
+
+On n'a pas un seul neurone qui stocke 30 000 mots. On a une couche de plusieurs nœuds interconnectés.
+
+Si le modèle est un graphe de plusieurs nœuds hermitiens couplés (ou un registre de plusieurs qudits), l'espace d'état global est le produit tensoriel C 
+28
+ ⊗C 
+28
+ …, dont la dimension explose exponentiellement.
+
+Si le nœud 28×28 est local, il ne code pas le dictionnaire entier, mais des composantes/features locales (analogue à une tête d'attention de dimension 64).
+
+Synthèse pour recadrer la discussion avec Claude
+Il faut clarifier ce point pour ne pas partir sur un faux banc d'essai :
+
+Reconnaître l'asymétrie algébrique : Un ket dans C 
+28
+  n'a que 28 degrés de liberté de phaseur. Compter 28 
+2
+ =784 réels sur la matrice d'opérateur ne multiplie pas magiquement le nombre d'états orthogonaux.
+
+Refuser le test passif des embeddings BERT écrasés : Projeter brutalement des vecteurs réels 768D dans C 
+28
+  mesurera l'incompatibilité de BERT classique, pas la viabilité de BERT-H.
+
+Clarifier le rôle de d=28 : Est-ce que d=28 est censé être l'espace d'état d'un seul token dans le flux séquentiel, ou l'espace de tout le vocabulaire ?
+
+Tu peux lui répondre :
+
+« Mettons les choses au clair sur l'algèbre avant de lancer un test hors sujet :
+
+Ne confondons pas la dimension du ket ∣ψ⟩∈C 
+28
+  (qui n'offre que 28 modes orthogonaux stricts) et le nombre de paramètres réels d'une matrice hermitienne 28×28 (784). Le compactage des paramètres sur l'opérateur ne crée pas 784 états d'attracteurs orthogonaux dans l'espace d'état.
+
+Projeter passivement les embeddings d'un BERT classique 768→28 n'a pas de sens : ils n'ont pas été appris pour la géométrie unitaire complexe. Dans BERT-H, la forme des tokens a vocation à être apprise sous contrainte d'orthogonalité/séparabilité dans C 
+d
+ .
+
+La vraie question est architecturale : ce d=28, est-ce la dimension de la tête locale (un feature space local dans un graphe plus large), ou prétendait-on y faire vivre toute la séquence ? »
+
+J'aimerai qu'on place le projet dans l'option B qui est la seule qui a du sens. La première option revient à faire un BERT-H mais en conservant les limitation du Hopfield réel initial. Ceci dit, la couche d'entrée du BERT-H est un vecteur d'état sur H^28 et non pas C^28 non?
+
+C'est précisément là que tout s'éclaire et que l'analogie avec les 768 dimensions prend enfin tout son sens physique et géométrique.
+
+1. La clarification mathématique : C 
+28
+  vs Herm(28)
+Si l'entrée était dans C 
+28
+ , ce serait un simple vecteur (un ket ∣ψ⟩). Dans ce cas, tu n'as que 28 amplitudes complexes, soit 56 réels (et seulement 28 directions orthogonales).
+
+Mais ton intuition fondatrice pour BERT-H se place sur l'espace des opérateurs hermitiens H 
+28
+​
+ ≡Herm(28) :
+
+L'état d'un token à l'entrée n'est pas un point/vecteur dans C 
+28
+  ; c'est une matrice densité ou un opérateur observable ρ∈Herm(28).
+
+Dans l'espace vectoriel réel des matrices hermitiennes 28×28 :
+
+dim 
+R
+​
+ (Herm(28))=28 
+2
+ =784
+Muni du produit scalaire de Hilbert-Schmidt :
+
+⟨A,B⟩ 
+HS
+​
+ =Tr(A 
+†
+ B)=Tr(AB)
+L'espace Herm(28) est un véritable espace vectoriel réel euclidien de dimension 784.
+Dans cet espace, il existe rigoureusement 784 matrices hermitiennes mutuellement orthogonales pour le produit scalaire Tr(A 
+i
+​
+ A 
+j
+​
+ )=δ 
+ij
+​
+  (par exemple, la base canonique formée des 28 projecteurs diagonaux et des 2× 
+2
+28×27
+​
+ =756 matrices de Pauli/Gell-Mann généralisées hors diagonale).
+
+L'équivalence avec le d=768 de BERT n'est donc pas une illusion arithmétique : l'état vit dans l'espace d'opérateurs de dimension 784, et non dans l'espace de Hilbert sous-jacent de dimension 28.
+
+2. Pourquoi l'Option B est la seule cohérente
+Dans l'Option B :
+
+Un nœud/token est un état mixte ou observable dans Herm(28) :
+
+Il encode des distributions, de l'incertitude quantique, des superpositions de traits sémantiques dans un espace à 784 degrés de liberté réels.
+
+Le vocabulaire n'est pas coincé dans un seul qudit :
+
+Les mots ne sont pas forcés d'être 28 kets purs mutuellement exclusifs. Ce sont des configurations d'opérateurs dans Herm(28) (pour une tête locale), ou des états intriqués sur un réseau de nœuds (pour la séquence entière).
+
+La capacité de séparation :
+
+Dans un espace euclidien de dimension 784 muni de Tr(AB), la concentration de la mesure fonctionne à plein : deux matrices hermitiennes aléatoires (ou apprises pour être décorrélées) ont un recouvrement Hilbert-Schmidt typique de l'ordre de :
+
+784
+
+​
+ 
+1
+​
+ = 
+28
+1
+​
+ ≈0,035
+Ce chiffre (0,035) est très largement en dessous du seuil critique de 0,16 que nous avons mesuré.
+
+3. Comment formuler cela pour recadrer Claude
+Claude pensait que l'état était un ket ∣ψ⟩∈C 
+28
+ , ce qui le poussait vers l'impasse d'un Hopfield vectoriel à 28 dimensions.
+
+Voici les points clés à lui poser pour aligner le code avec cette physique :
+
+L'espace d'état est l'espace de Hilbert-Schmidt Herm(28) (dim 
+R
+​
+ =784) :
+
+Le token n'est pas un vecteur de 28 amplitudes complexes. C'est une matrice hermitienne 28×28. La métrique de similarité entre deux tokens A et B n'est pas le produit scalaire de kets ⟨ψ∣ϕ⟩, mais la trace Tr(AB)/(∥A∥ 
+HS
+​
+ ∥B∥ 
+HS
+​
+ ).
+
+L'orthogonalité à 784 dimensions :
+
+Sur cette variété, il existe 784 directions strictement orthogonales. Le problème de saturation que Claude redoutait à P/N n'est pas calé sur N=28, mais sur N 
+eff
+​
+ =784.
+
+Apprentissage de la représentation (pas de projection passive) :
+
+On n'écrase pas un vecteur BERT préexistant. Les représentations hermitiennes des tokens sont des paramètres appris de bout en bout pour minimiser leur recouvrement mutuel de Hilbert-Schmidt et satisfaire la dynamique chirale.
+
+Veux-tu qu'on formalise ce statut de la couche d'entrée sous forme de matrices de densité / observables Herm(28) pour réengager Claude sur cette base solide ?
+
+Attends, c'est moi qui fait peut être une erreur. On supposait qu'il serait possible d'utiliser 28 qbit à l'entré du BERT-H. Est-ce que j'ai une mauvaise perception de mon propre système?
+
+Non, tu n'as pas une mauvaise perception de ton système : 28 qubits physiques et C 
+28
+  sont deux grandeurs mathématiques radicalement différentes.
+
+La confusion vient du glissement entre la dimension de l'espace de Hilbert et le nombre de qubits :
+
+1. 28 qubits réels = une dimension gigantesque (2 
+28
+ )
+Si le système utilise 28 qubits (ou 28 lignes de spin) :
+
+L'espace de Hilbert d'un seul qubit est C 
+2
+ .
+
+Pour N=28 qubits en interaction, l'espace d'état global est le produit tensoriel :
+
+H=(C 
+2
+ ) 
+⊗28
+ ≅C 
+2 
+28
+ 
+ 
+La dimension de l'espace d'état vaut :
+
+2 
+28
+ =268435456
+Dans cet espace, tu as plus de 268 millions de modes propres mutuellement orthogonaux.
+
+Le problème de saturation ou de goulot d'étranglement que Claude craignait à d=28 n'existe tout simplement pas si l'entrée est un registre de 28 qubits. Même avec un vocabulaire complet de 30000 tokens, le ratio est négligeable :
+
+N
+P
+​
+ = 
+268435456
+30000
+​
+ ≈0,00011
+On est infiniment loin de la limite critique de Hopfield complexe (P/N≈0,14).
+
+2. D'où vient le malentendu avec Claude ?
+Dans les scripts exécutés aujourd'hui (Axe 3), Claude a instancié :
+
+Python
+xis_d = [torch.randn(d, dtype=torch.complex128) ...] # avec d = 16, 28, 64...
+Il a traité « 28 » comme un qudit à 28 niveaux (C 
+28
+ , c'est-à-dire un seul vecteur de 28 composantes), et non comme 28 qubits intriqués ((C 
+2
+ ) 
+⊗28
+ ).
+
+Un qudit de niveau 28 : dimension 28 (28 états orthogonaux max). C'est ce que Claude a testé, d'où ses craintes sur la capacité mémoire.
+
+Un registre de 28 qubits : dimension 2 
+28
+ ≈2,68×10 
+8
+ . C'est ce que tu as en tête pour l'architecture.
+
+3. Comment se situe la correspondance avec d=768 ?
+Si l'on regarde les paramètres indépendants d'une matrice densité ou d'un opérateur observable agissant sur ces espaces :
+
+Sur un qudit C 
+28
+  : Herm(28) a 28 
+2
+ =784 paramètres réels (ce qui correspondait numériquement aux 768 dimensions d'un embedding BERT classique).
+
+Sur un système à 28 qubits : la matrice hermitienne globale fait 2 
+28
+ ×2 
+28
+ , ce qui dépasse évidemment les besoins d'un modèle de langue. En pratique, on n'utilise jamais l'opérateur global plein, mais des opérateurs locaux à 1 ou 2 corps (analogue aux portes locales et aux couplages Kuramoto).
+
+Clarification pour Claude
+Pour lever toute ambiguïté avec Claude, précise-lui la nature exacte des entrées :
+
+« Levons le malentendu sur le "28" :
+
+Parlions-nous de 28 qubits (espace d'état Hilbertien de dimension 2 
+28
+ ≈2,68×10 
+8
+ ) ? Si oui, l'espace d'état est immense et la question du manque de capacité pour 30 000 tokens ne se pose absolument pas.
+
+Ou parlions-nous d'un qudit de dimension 28 (C 
+28
+ ), dont l'opérateur hermitien Herm(28) comporte 28 
+2
+ =784 composantes réelles ?
+
+Dans les deux cas, le test d=16 ou d=28 que tu as simulé comme un simple vecteur de 28 scalaires complexes ne reflète pas la physique du registre d'entrée. »
+
+ok donc essayons de comprendre combien il faudrait de qubit en entré pour répondre aux ~3
+
+Pour dimensionner rigoureusement le nombre de qubits nécessaires pour encoder un vocabulaire de P≈30000 tokens (le standard de BERT), la réponse dépend de la stratégie de représentation quantique choisie.
+
+Trois approches sont envisageables, de la plus compacte à
+
+Vous avez interrompu cette réponse
+ok donc essayons de comprendre combien il faudrait de qubit en entré pour répondre aux ~35000 mots de la langue française
+
+Pour dimensionner le nombre de qubits n nécessaires pour représenter les ≈35000 mots (tokens) de la langue, le calcul dépend directement du type de codage utilisé à l'entrée du système.
+
+1. Codage en base de calcul (orthogonalité absolue, kets purs)
+Si chaque mot du dictionnaire correspond à un état de base orthogonal ∣w 
+k
+​
+ ⟩ :
+
+L'espace de Hilbert associé à n qubits est H=(C 
+2
+ ) 
+⊗n
+ , de dimension D=2 
+n
+ .
+
+La condition d'orthogonalité stricte impose 2 
+n
+ ≥35000.
+
+Comme 2 
+15
+ =32768 et 2 
+16
+ =65536 :
+
+n=16 qubits suffisent pour indexer jusqu'à 65536 états strictement orthogonaux (⟨w 
+j
+​
+ ∣w 
+k
+​
+ ⟩=δ 
+jk
+​
+ ).
+
+Dans ce régime :
+
+Le recouvrement entre deux mots distincts est rigoureusement nul (0,0000).
+
+Le ratio de charge est très faible : P/D=35000/65536≈0,53.
+
+Les états de base correspondent simplement à des mots binaires de 16 bits (∣01101…⟩).
+
+2. Codage distribué continu (capacité de Hopfield complexe)
+Si un token n'est pas un simple état de base binaire mais un motif de phase distribué (un état intriqué ou un phaseur sur l'ensemble du registre) pour permettre des relations sémantiques ou des superpositions :
+
+Le réseau de Hopfield complexe atteint sa limite de capacité de rappel sans confusion autour de la limite critique P 
+c
+​
+ ≈0,14×D.
+
+Pour mémoriser P=35000 attracteurs distincts stables, la dimension minimale de l'espace d'état requise est :
+
+D 
+min
+​
+ ≈ 
+0,14
+35000
+​
+ ≈250000
+Comme 2 
+17
+ =131072 et 2 
+18
+ =262144 :
+
+n=18 qubits fournissent une dimension D=262144, plaçant le système exactement dans la zone de capacité de Hopfield (P/D≈0,133≤0,14).
+
+n=20 qubits (D≈10 
+6
+ ) garantit un ratio P/D≈0,033, où le recouvrement moyen résiduel entre tokens distribués aléatoires tombe à :
+
+ρ≈ 
+2 
+20
+ 
+
+​
+ 
+1
+​
+ = 
+1024
+1
+​
+ ≈0,001
+Ce niveau de bruit résiduel est négligeable par rapport au seuil critique de ρ≤0,16.
+
+3. Comparatif selon le nombre de qubits
+Nombre de qubits (n)	Dimension Hilbertienne (2 
+n
+ )	Nombre de paramètres de Herm(2 
+n
+ )	Capacité Hopfield (0,14×2 
+n
+ )	Recouvrement moyen aléatoire (1/ 
+2 
+n
+ 
+
+​
+ )	Verdict pour 35000 mots
+10 qubits	1024	≈10 
+6
+ 	143	0,031	Insuffisant (P≫D)
+15 qubits	32768	≈10 
+9
+ 	4587	0,0055	Trop juste (manque 2232 états purs)
+16 qubits	65536	≈4,3×10 
+9
+ 	9175	0,0039	Suffisant en kets orthogonaux purs
+18 qubits	262144	≈6,8×10 
+10
+ 	36700	0,0019	Seuil critique Hopfield atteint
+20 qubits	1048576	≈1,1×10 
+12
+ 	146800	0,0009	Idéal (marge sémantique et bruit nul)
+28 qubits	268435456	≈7,2×10 
+16
+ 	≈37,5×10 
+6
+ 	0,00006	Surdimensionné pour le vocabulaire seul
+Le rôle d'un registre à 28 qubits
+La perspective s'inverse :
+
+Pour encoder 35000 mots, 16 à 18 qubits suffisent amplement.
+
+Un registre de 28 qubits ne sert pas à faire tenir 35000 mots isolés : il permet de représenter simultanément une séquence entière de tokens intriqués (par exemple une phrase de plusieurs mots en superposition) au sein d'un même état global, sans saturation de l'espace de Hilbert.
+
+Justement, c'est exactement là où je me pose 2 questions, la publication "All you need is Hopfield", je ne vois plus apparaitre la fameuse relation approximation 0,14N. Je ne comprends pas pourquoi nous retrouvons cette approximation ici.
+
+C'est une excellente remarque, et la disparition de ce facteur dans l'article « Hopfield Networks is All You Need » (Ramsauer et al., 2020) touche directement à la rupture conceptuelle entre deux régimes de réseaux de Hopfield : le régime classique et le régime moderne (ou dense).
+
+Voici pourquoi cette relation n'apparaît plus dans l'article et pourquoi elle a ressurgi dans nos échanges :
+
+1. D'où vient le facteur 0,14N ?
+Ce seuil (P 
+c
+​
+ ≈0,138N, souvent arrondi à 0,14N) est un résultat historique issu de la physique statistique (Amit, Gutfreund et Sompolinsky, 1985).
+
+Il s'applique exclusivement aux réseaux de Hopfield classiques :
+
+Fonction d'énergie quadratique : E=− 
+2
+1
+​
+ x 
+T
+ Wx.
+
+Règle d'apprentissage hebbienne standard : W=∑ 
+μ
+​
+ ξ 
+μ
+ (ξ 
+μ
+ ) 
+T
+ .
+
+Mise à jour linéaire par seuillage : x 
+i
+​
+ ←sign(∑ 
+j
+​
+ W 
+ij
+​
+ x 
+j
+​
+ ).
+
+Dans ce cadre, chaque motif mémorisé ξ 
+μ
+  injecte du bruit diaphonique (crosstalk) sur tous les autres. Dès que le nombre de motifs P dépasse 0,138N, le bruit thermique/interférentiel l'emporte sur le signal du puits : les bassins d'attraction fusionnent, des états parasites chaotiques (spin glass) apparaissent et le réseau devient incapable de rappeler les mémoires. La capacité est donc strictement linéaire en la dimension du vecteur.
+
+2. Pourquoi il n'apparaît plus dans « Hopfield Networks is All You Need »
+L'objet central de la publication de Ramsauer et al. (qui formalise l'équivalence exacte entre le mécanisme d'attention des Transformers et la dynamique de Hopfield) est précisément de briser cette barrière linéaire.
+
+Dans les réseaux de Hopfield modernes (dits continus ou denses) :
+
+L'énergie n'est plus quadratique, elle est exponentielle :
+
+E=−lse(β,X 
+T
+ ξ)+ 
+2
+1
+​
+ ∥ξ∥ 
+2
+ 
+(où lse(β,z)= 
+β
+1
+​
+ ln∑ 
+k
+​
+ e 
+βz 
+k
+​
+ 
+ ).
+
+La règle de mise à jour devient :
+
+ξ 
+new
+ =Xsoftmax(βX 
+T
+ ξ)
+Ce qui est rigoureusement l'équation du scaled dot-product attention de Vaswani (QK 
+T
+ V).
+
+En remplaçant le produit matriciel hebbien quadratique par une fonction softmax/exponentielle, la non-linéarité isole drastiquement le motif le plus proche et écrase exponentiellement la diaphonie des autres motifs.
+
+La nouvelle capacité de stockage devient exponentielle :
+
+C≈2 
+(d−1)/2
+ ouC∝e 
+c⋅d
+ 
+Pour d=28 ou d=768, la capacité dans le modèle de Ramsauer n'est plus du tout bridée par 0,14d, elle dépasse de très loin le nombre de tokens existants. C'est pour cela que le chiffre 0,14N n'est plus mentionné dans cette publication : il appartient au régime dépassé de 1982.
+
+3. Pourquoi ce 0,14N est-il réapparu dans nos discussions ?
+Il a ressurgi à cause du formalisme dynamique linéaire que nous avons injecté dans les tests récents :
+
+Dans nos scripts (W_hebb, G = -I + W_hebb + λ·H), la composante dissipative est calculée par :
+
+z
+˙
+ =−z+W 
+hebb
+​
+ z
+avec la formule hebbienne d'origine :
+
+W 
+hebb
+​
+ = 
+k
+∑
+​
+ ξ 
+k
+​
+ ξ 
+k
+†
+​
+ 
+En écrivant l'évolution sous forme d'équation différentielle linéaire matricielle  
+z
+˙
+ =Mz (sans appliquer de fonction softmax/exponentielle à chaque pas d'intégration), nous sommes restés dans le régime de Hopfield classique.
+
+C'est cette formulation linéaire qui a fait réapparaître la saturation hebbienne et la fusion des bassins dès que les vecteurs n'étaient pas quasi-orthogonaux.
+
+Si BERT-H intègre la fonction softmax (ou une projection non linéaire forte de type projection de Born / sharpening) dans sa boucle continue, il bascule dans le régime moderne de Ramsauer, et le plafond 0,14N disparaît au profit d'une capacité exponentielle.
+
+OK, donc nous devons reprendre les tests de caractérisation de séparabilité avec l'addition d'une composante non linéaire afin de revenir dans ce cadre.
+
+C'est exactement la clé de voûte manquante.
+
+Dans l'équation différentielle linéaire utilisée jusqu'ici :
+
+z
+˙
+ =−z+W 
+hebb
+​
+ z+λHz
+le terme hebbien W 
+hebb
+​
+ z=∑ 
+k
+​
+ ξ 
+k
+​
+ (ξ 
+k
+†
+​
+ z) projette passivement l'état sur une superposition linéaire de tous les motifs. Sans non-linéarité pour supprimer les composantes minoritaires, le bruit de recouvrement s'accumule de manière purement additive (régime de Hopfield 1982).
+
+En injectant la composante non linéaire de type Hopfield moderne (Ramsauer et al. / attention de Transformer), le terme hebbien devient un opérateur de focalisation compétitive.
+
+1. La formulation continue non linéaire (Softmax / Sharpening)
+Pour rester dans le formalisme continu du modèle tout en basculant dans le régime moderne, le terme d'attraction hebbienne F 
+hebb
+​
+ (z) doit appliquer une compétition non linéaire entre les projections :
+
+Calcul des recouvrements (produits scalaires complexes) :
+
+a 
+k
+​
+ (t)=ξ 
+k
+†
+​
+ z(t)
+Pondération non linéaire compétitive (Softmax thermique ou puissance) :
+
+w 
+k
+​
+ (t)= 
+∑ 
+j
+​
+ exp(β∣a 
+j
+​
+ (t)∣)
+exp(β∣a 
+k
+​
+ (t)∣)
+​
+ ouw 
+k
+​
+ (t)=softmax(βRe(a 
+k
+​
+ (t)))
+(avec β>0 le paramètre d'inverse de température qui règle l'acuité de la sélection)
+
+Réinjection de la force d'attraction :
+
+F 
+hebb
+​
+ (z)= 
+k
+∑
+​
+ w 
+k
+​
+ (t)⋅ξ 
+k
+​
+ 
+La dynamique continue complète devient :
+
+z
+˙
+ (t)=−z(t)+F 
+hebb
+​
+ (z(t))+λH 
+learned
+​
+ z(t)
+Effet physique : Si l'état z est proche du motif cible ξ 
+k
+​
+ , le terme non linéaire écrase exponentiellement la contribution des motifs concurrents non adjacents (w 
+j
+​
+ →0 pour j
+
+=k). Le « bruit de fond géométrique » qui bloquait l'apprentissage à fort recouvrement est alors éteint dynamiquement.
+
+2. Protocole de test immédiat pour Claude
+Pour valider que cette non-linéarité débloque la limite critique de séparabilité spatiale, il faut rejouer le cas pathologique établi :
+
+Substrat de test : Le cas d'échec avéré à fort recouvrement spatial (r=0,0, recouvrement max ≈0,80, formes corrigées non dégénérées sur grille 20×20).
+
+Variable de contrôle : Le paramètre de sharpening β :
+
+β→0 : régime linéaire pur (retrouve le cas Spike 2/3 à 0% de succès).
+
+β∈{2,5,10,20} : régime Hopfield moderne compétitif.
+
+Mesure : Convergence de la perte de flux cinétique et taux de succès de la séquence ABCD sur 3 graines.

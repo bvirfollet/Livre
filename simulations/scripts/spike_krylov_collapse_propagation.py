@@ -93,44 +93,10 @@ from datasets import load_dataset
 from transformers import BertTokenizer as _BT
 
 
-def lanczos_basis(W, v0, m):
-    """Construit la base de Krylov orthonormée (m vecteurs) et la matrice
-    tridiagonale réduite T (m,m) telle que W restreinte à ce sous-espace
-    soit approximée par T -- réorthogonalisation complète à chaque pas
-    (coût O(m^2 n), affordable pour m petit).
-
-    PORTÉE: W hermitien complexe (T_eff, T_eff), v0 normalisé.
-    """
-    n = v0.shape[0]
-    Q = torch.zeros(n, m, dtype=torch.complex64)
-    alphas, betas = [], []
-    q = v0 / v0.norm()
-    Q[:, 0] = q
-    q_prev = torch.zeros_like(v0)
-    beta_prev = 0.0
-    m_eff = m
-    for j in range(m):
-        w = W @ Q[:, j]
-        a = (Q[:, j].conj() @ w).real.item()
-        alphas.append(a)
-        w = w - a * Q[:, j] - (beta_prev * q_prev if j > 0 else 0)
-        # reorthogonalisation complete contre toute la base deja construite
-        for k in range(j + 1):
-            w = w - (Q[:, k].conj() @ w) * Q[:, k]
-        b = w.norm().item()
-        if j < m - 1:
-            if b < 1e-10:
-                m_eff = j + 1
-                break
-            q_prev = Q[:, j]
-            beta_prev = b
-            Q[:, j + 1] = w / b
-            betas.append(b)
-    T = torch.diag(torch.tensor(alphas[:m_eff], dtype=torch.float32))
-    for i, b in enumerate(betas[:m_eff - 1]):
-        T[i, i + 1] = b
-        T[i + 1, i] = b
-    return Q[:, :m_eff], T.to(torch.complex64)
+# lanczos_basis déplacée vers src/hopfield/lanczos.py le 2026-10-05
+# (import circulaire avec train_cross_attention_interface.py une fois
+# Lanczos intégré dans build_cached_examples -- module neutre partagé).
+from src.hopfield.lanczos import lanczos_basis
 
 
 def lanczos_propagate(W, z, dt, m):
