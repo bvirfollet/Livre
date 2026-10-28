@@ -118,23 +118,23 @@ if __name__ == "__main__":
     print("\n--- Largeur du passage ---")
     cols_full = []
     for i, j, r_col, prom in cols:
-        w_narrow, w_wide, angle, is_open = measure_col_width(r_smooth, mask_visited, i, j, r_xx, r_yy, r_xy, prom)
+        l_narrow, l_wide, angle, is_open = measure_col_width(r_smooth, mask_visited, i, j, r_xx, r_yy, r_xy, prom)
         a_col = a_img[i, j]
         j_flux = a_col * r_col
         xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
         dist_disk = math.hypot(xc, yc) - DISK_RADIUS_PHYS
         dist_wall = 10.0 - max(abs(xc), abs(yc))
-        cols_full.append((i, j, r_col, prom, a_col, j_flux, w_narrow * PHYS_SCALE, w_wide * PHYS_SCALE,
+        cols_full.append((i, j, r_col, prom, a_col, j_flux, l_narrow * PHYS_SCALE, l_wide * PHYS_SCALE,
                            angle, is_open, dist_disk, dist_wall))
 
     print(f"\n{'(x,y)':>14} | {'R':>6} | {'A':>9} | {'J=A·R':>8} | {'largeur':>8} | {'dist_disque':>11} | {'dist_mur':>8}")
     print("-" * 85)
-    for i, j, r_col, prom, a_col, j_flux, w_narrow, w_wide, angle, is_open, dist_disk, dist_wall in \
+    for i, j, r_col, prom, a_col, j_flux, l_narrow, l_wide, angle, is_open, dist_disk, dist_wall in \
             sorted(cols_full, key=lambda c: -c[5]):
         xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
         flag = " (ouvert)" if is_open else ""
         print(f"({xc:+5.2f},{yc:+5.2f}) | {r_col:6.3f} | {a_col:9.1f} | {j_flux:8.1f} | "
-              f"{w_narrow:6.2f}{flag} | {dist_disk:+11.2f} | {dist_wall:+8.2f}")
+              f"{l_narrow:6.2f}{flag} | {dist_disk:+11.2f} | {dist_wall:+8.2f}")
 
     print("\n--- Carte des plaines S_plaine(x,y)=A·(1-R²) ---")
     s_plaine = a_img * (1 - r_img ** 2)
@@ -163,11 +163,11 @@ if __name__ == "__main__":
     ax.set_title("R(x,y) intégré -- cols détectés + largeur du passage")
     disk = plt.Circle((0, 0), DISK_RADIUS_PHYS, fill=False, color="#ff00ff", linewidth=2.5, label="disque", zorder=5)
     ax.add_patch(disk)
-    for i, j, r_col, prom, a_col, j_flux, w_narrow, w_wide, angle, is_open, dist_disk, dist_wall in cols_full:
+    for i, j, r_col, prom, a_col, j_flux, l_narrow, l_wide, angle, is_open, dist_disk, dist_wall in cols_full:
         xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
         ax.plot(xc, yc, marker="*", markersize=18, color="gold", markeredgecolor="black",
                 markeredgewidth=1, zorder=6)
-        dx, dy = math.cos(angle) * w_narrow / 2, math.sin(angle) * w_narrow / 2
+        dx, dy = math.cos(angle) * l_narrow / 2, math.sin(angle) * l_narrow / 2
         style = ":" if is_open else "-"
         ax.plot([xc - dx, xc + dx], [yc - dy, yc + dy], color="lime", linewidth=2.5, linestyle=style, zorder=6)
     ax.plot([], [], marker="*", markersize=14, color="gold", markeredgecolor="black",

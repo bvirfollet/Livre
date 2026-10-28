@@ -396,8 +396,8 @@ def measure_col_width(r_smooth, mask_visited, i, j, r_xx, r_yy, r_xy, prominence
     widths, opens = [], []
     for k in range(2):
         evec = eigvecs[:, k]
-        w, is_open = _scan_width(r_smooth, mask_visited, i, j, evec, threshold, max_radius_pixels, pixel_step)
-        widths.append(w)
+        l_k, is_open = _scan_width(r_smooth, mask_visited, i, j, evec, threshold, max_radius_pixels, pixel_step)
+        widths.append(l_k)
         opens.append(is_open)
 
     order = np.argsort(widths)
@@ -446,46 +446,46 @@ if __name__ == "__main__":
     print("\n--- Largeur du passage (mi-prominence, règle des ≥3 tentatives sur level_fraction) ---")
     cols_with_width = []
     for i, j, r_col, prom in cols:
-        w_narrow, w_wide, angle, is_open = measure_col_width(r_smooth, mask_visited, i, j, r_xx, r_yy, r_xy, prom)
-        w_narrow_phys = w_narrow * PHYS_SCALE
-        w_wide_phys = w_wide * PHYS_SCALE
+        l_narrow, l_wide, angle, is_open = measure_col_width(r_smooth, mask_visited, i, j, r_xx, r_yy, r_xy, prom)
+        w_narrow_phys = l_narrow * PHYS_SCALE
+        w_wide_phys = l_wide * PHYS_SCALE
         cols_with_width.append((i, j, r_col, prom, w_narrow_phys, w_wide_phys, angle, is_open))
 
     for level_fraction in [0.3, 0.5, 0.7]:
         n_open = 0
         widths_at_level = []
         for i, j, r_col, prom in cols:
-            w_narrow, _, _, is_open = measure_col_width(r_smooth, mask_visited, i, j, r_xx, r_yy, r_xy, prom,
+            l_narrow, _, _, is_open = measure_col_width(r_smooth, mask_visited, i, j, r_xx, r_yy, r_xy, prom,
                                                           level_fraction=level_fraction)
-            widths_at_level.append(w_narrow * PHYS_SCALE)
+            widths_at_level.append(l_narrow * PHYS_SCALE)
             n_open += int(is_open)
         print(f"  level_fraction={level_fraction} : largeur étroite moyenne={np.mean(widths_at_level):.2f}  "
               f"(cols avec passage \"ouvert\", minorant seulement : {n_open}/{len(cols)})")
 
     print(f"\n--- Cols triés par largeur du passage croissante (level_fraction=0.5) ---")
-    for i, j, r_col, prom, w_narrow, w_wide, angle, is_open in sorted(cols_with_width, key=lambda c: c[4]):
+    for i, j, r_col, prom, l_narrow, l_wide, angle, is_open in sorted(cols_with_width, key=lambda c: c[4]):
         xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
         dist_disk = math.hypot(xc, yc) - DISK_RADIUS_PHYS
-        aspect = w_wide / w_narrow if w_narrow > 1e-6 else float("inf")
+        aspect = l_wide / l_narrow if l_narrow > 1e-6 else float("inf")
         flag = " (OUVERT -- minorant)" if is_open else ""
         print(f"  (x,y)=({xc:+.2f},{yc:+.2f})  R={r_col:.3f}  prominence={prom:.3f}  "
-              f"largeur={w_narrow:.2f}{flag}  longueur_crête={w_wide:.2f}  aspect={aspect:.1f}  "
+              f"largeur={l_narrow:.2f}{flag}  longueur_crête={l_wide:.2f}  aspect={aspect:.1f}  "
               f"dist_disque={dist_disk:+.2f}")
 
     print("\n--- Flux causal J=A·R (proposition Gémini, 2026-10-28) -- tri des cols par volume réel, pas juste pureté ---")
     cols_with_j = []
-    for i, j, r_col, prom, w_narrow, w_wide, angle, is_open in cols_with_width:
+    for i, j, r_col, prom, l_narrow, l_wide, angle, is_open in cols_with_width:
         a_col = a_img[i, j]
         j_flux = a_col * r_col
         j2_flux = a_col * r_col ** 2
-        cols_with_j.append((i, j, r_col, prom, w_narrow, w_wide, angle, is_open, a_col, j_flux, j2_flux))
+        cols_with_j.append((i, j, r_col, prom, l_narrow, l_wide, angle, is_open, a_col, j_flux, j2_flux))
 
-    for i, j, r_col, prom, w_narrow, w_wide, angle, is_open, a_col, j_flux, j2_flux in \
+    for i, j, r_col, prom, l_narrow, l_wide, angle, is_open, a_col, j_flux, j2_flux in \
             sorted(cols_with_j, key=lambda c: -c[9]):
         xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
         dist_disk = math.hypot(xc, yc) - DISK_RADIUS_PHYS
         print(f"  (x,y)=({xc:+.2f},{yc:+.2f})  R={r_col:.3f}  A={a_col:6.2f}  J=A·R={j_flux:6.2f}  "
-              f"J2=A·R²={j2_flux:6.2f}  largeur={w_narrow:.2f}  dist_disque={dist_disk:+.2f}")
+              f"J2=A·R²={j2_flux:6.2f}  largeur={l_narrow:.2f}  dist_disque={dist_disk:+.2f}")
 
     j_values = np.array([c[9] for c in cols_with_j])
     j_sorted = np.sort(j_values)[::-1]
@@ -500,7 +500,7 @@ if __name__ == "__main__":
     cols_secondary = [c for c in cols_with_j if c[9] < j_threshold]
     print(f"  -> {len(cols_primary)} col(s) PRIMAIRE(S) (J≥{j_threshold:.2f}), "
           f"{len(cols_secondary)} secondaire(s)/fantôme(s) (J<{j_threshold:.2f})")
-    for i, j, r_col, prom, w_narrow, w_wide, angle, is_open, a_col, j_flux, j2_flux in cols_primary:
+    for i, j, r_col, prom, l_narrow, l_wide, angle, is_open, a_col, j_flux, j2_flux in cols_primary:
         xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
         print(f"     PRIMAIRE : (x,y)=({xc:+.2f},{yc:+.2f})  R={r_col:.3f}  A={a_col:.2f}  J={j_flux:.2f}")
 
@@ -553,14 +553,14 @@ if __name__ == "__main__":
     ax.set_title("R(x,y) -- cols détectés, triés par flux J=A·R")
     disk = plt.Circle((0, 0), DISK_RADIUS_PHYS, fill=False, color="#ff00ff", linewidth=2.5, label="disque", zorder=5)
     ax.add_patch(disk)
-    for i, j, r_col, prom, w_narrow, w_wide, angle, is_open in cols_with_width:
+    for i, j, r_col, prom, l_narrow, l_wide, angle, is_open in cols_with_width:
         xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
         is_primary = (i, j) in j_set_primary
         marker_color = "gold" if is_primary else "gray"
         marker_size = 20 if is_primary else 8
         ax.plot(xc, yc, marker="*", markersize=marker_size, color=marker_color,
                 markeredgecolor="black", markeredgewidth=1, zorder=6)
-        dx, dy = math.cos(angle) * w_narrow / 2, math.sin(angle) * w_narrow / 2
+        dx, dy = math.cos(angle) * l_narrow / 2, math.sin(angle) * l_narrow / 2
         style = ":" if is_open else "-"
         ax.plot([xc - dx, xc + dx], [yc - dy, yc + dy], color="lime", linewidth=2.5, linestyle=style, zorder=6)
     ax.plot([], [], marker="*", markersize=20, color="gold", markeredgecolor="black",
