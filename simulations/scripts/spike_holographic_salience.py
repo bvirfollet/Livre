@@ -60,55 +60,74 @@ Protocole de test minimal :
       rebond à un autre instant pour vérifier que la localisation suit le
       rebond, pas un artefact de timing fixe.
 
-RESULTAT (2026-10-28) : OUI sur les deux critères, avec une réserve
-  importante découverte en cours de route -- pas une correction des
-  attentes a posteriori, un défaut indépendant identifié et isolé.
+RESULTAT (2026-10-28, corrigé le même jour après diagnostic plus poussé
+  demandé par Bertrand) : OUI sur les deux critères, SANS troncature
+  d'horizon -- le diagnostic initial ci-dessous (version précédente de ce
+  commentaire) accusait à TORT le moteur physique `simulate_sinai_trajectory`
+  d'une "avalanche de rebonds numériques fictifs" par frottement tangentiel
+  sur le disque. **Ce diagnostic était faux**, corrigé après inspection
+  directe des positions brutes autour de l'instant incriminé (t≈10,28) :
+  la trajectoire y est en vol libre PUR, loin du disque (r≈8,24, disque à
+  rayon 3) ET loin des murs -- aucun événement physique n'a lieu là.
+  `simulate_sinai_trajectory` rapportait d'ailleurs correctement 1 seul
+  rebond disque tout du long (`bounces=1`), jamais plus -- preuve directe
+  que le moteur n'était jamais en cause.
 
-  [Défaut découvert, indépendant des deux corrections testées] Sur
-  l'horizon complet (t_max=12, comme Spike A), les deux trajectoires de
-  test développent chacune, à un instant propre à leur condition
-  initiale, une AVALANCHE DE REBONDS NUMÉRIQUES FICTIFS : la balle frôle
-  tangentiellement le bord du disque, et `dt=0.001` suffit à la faire
-  entrer/sortir du rayon à chaque pas ou presque -- des centaines de
-  "rebonds" rapportés qui ne sont pas des réflexions physiques distinctes,
-  un artefact de discrétisation sur une incidence quasi tangentielle, pas
-  un défaut de la saillance ni du peigne. Vérifié directement (script de
-  diagnostic ad hoc) : clustering des échantillons actifs confirme un seul
-  vrai rebond isolé et net, suivi (à partir de t≈10,28 pour la trajectoire
-  1, t≈6,74 pour la trajectoire 2) d'une cascade de centaines de clusters
-  quasi contigus, chacun à saillance maximale. Ceci explique mécaniquement
-  l'échec initial des deux critères (compression ×11,9 au lieu de ×100 ;
-  aucune localisation) -- la masse d'échantillons parasites noyait le seul
-  événement réel, exactement le problème que la saillance était censée
-  éliminer, mais ici appliqué à un signal d'entrée déjà corrompu en amont.
+  **Vraie cause, isolée par inspection directe de `theta(τ)`** :
+  `build_direction_signal` (`spike_holographic_resonance.py`) castait les
+  positions en `torch.tensor(xs)` SANS `dtype` -- donc en `float32` par
+  défaut. Autour de `|x|≈8`, la précision absolue d'un `float32` (~1e-6)
+  devient significative face aux déplacements par pas (~1e-3) : les
+  différences `dx,dy` utilisées pour `atan2` héritent d'un bruit relatif de
+  l'ordre de 0,1 à 1% -- suffisant pour faire osciller `theta` de ~1,6e-4
+  rad à CHAQUE pas (vérifié : `theta` alterne entre deux valeurs fixes,
+  2,853677... et 2,853833..., un pattern de quantification, pas un signal
+  physique). Une fois divisé par `dt=0.001` dans la saillance
+  (`‖Δv‖/dt`), ce bruit d'angle, pourtant minuscule en valeur absolue,
+  suffisait à saturer `tanh(β·x)` et à franchir le seuil Θ=0,5 à presque
+  chaque pas -- d'où les centaines de "clusters" observés, qui n'étaient
+  qu'un artefact de précision numérique dans l'ESTIMATION du signal de
+  direction, pas dans la dynamique simulée elle-même.
 
-  [Résultat sur l'horizon tronqué avant l'avalanche, propre à chaque
-  trajectoire -- t_max=9,0 et t_max=6,5 respectivement] :
-  - Compression : ×4499,5 (2 échantillons actifs sur 8999) -- largement
-    au-delà du ×100 demandé par Gémini.
-  - Localisation : pic de fidélité à 0,112 s du vrai rebond (trajectoire 1,
-    fid=0,7257 au pic contre -0,196 en moyenne loin du rebond) et à
+  **Correctif appliqué** : `build_direction_signal` caste maintenant
+  explicitement en `dtype=torch.float64` (`spike_holographic_resonance.py`).
+  Aucune modification de `simulate_sinai_trajectory` n'était nécessaire --
+  le moteur physique n'avait pas de défaut à corriger, contrairement à ce
+  que le commit précédent affirmait.
+
+  [Résultat, sur l'horizon complet (t_max=12), SANS troncature, après
+  correctif] :
+  - Compression : ×5999,5 (2 échantillons actifs sur 11999, exactement les
+    deux pas autour du seul vrai rebond) -- largement au-delà du ×100
+    demandé par Gémini, et sans aucun échantillon parasite résiduel.
+  - Localisation : pic de fidélité à 0,111 s du vrai rebond (trajectoire 1,
+    fid=0,7257 au pic contre -0,249 en moyenne loin du rebond) et à
     0,001 s (trajectoire 2, quasi exact) -- les DEUX trajectoires
-    indépendantes localisent correctement, pas un coup de chance isolé.
-  - Témoin vol libre : dégénéré comme attendu (n_actifs=1/8999, W≈0 par
-    construction) -- aucune fausse signature, cohérent avec la mise en
-    garde a priori.
+    indépendantes localisent correctement.
+  - Témoin vol libre : dégénéré comme attendu (n_actifs=1/11999, W≈0 par
+    construction) -- aucune fausse signature.
 
 DECISION : les deux corrections de formalisation (peigne harmonique ancré
   physiquement + écriture hebbienne filtrée par saillance causale)
   RENVERSENT le verdict INFIRMÉ de Spike A -- la résonance holographique
   localise bien le rebond sans qu'aucun t1 ne soit fourni, sur les cas
-  testés. Mais la validation est conditionnée à un défaut encore ouvert,
-  étranger à ce spike : le moteur physique (`simulate_sinai_trajectory`)
-  produit des avalanches de rebonds fictifs sur incidence quasi tangentielle
-  au disque -- CECI DOIT ÊTRE SIGNALÉ/CORRIGÉ AVANT toute réutilisation de
-  ce mécanisme sur des trajectoires longues ou choisies sans vérification
-  manuelle de leur propreté. Ne pas le confondre avec la réhabilitation du
-  mécanisme de mémoire lui-même, qui est acquise sur les segments propres.
-  Spike B (oracle bidirectionnel) n'est pas affecté rétroactivement -- il
-  utilisait la rétrodiction discrète bloc 2x2, pas ce mécanisme continu, et
-  son propre horizon (t1=10) était assez court pour rester hors de portée
-  de ce type d'avalanche (à vérifier si jamais réutilisé à plus long terme).
+  testés, SANS aucune restriction d'horizon. Le moteur physique
+  (`simulate_sinai_trajectory`) n'a jamais eu de défaut -- erreur de
+  diagnostic reconnue et corrigée le jour même, cause réelle isolée dans
+  l'estimation du signal de direction (`float32` implicite), pas dans la
+  dynamique simulée. Spike B (oracle bidirectionnel) n'est pas affecté,
+  pour la même raison qu'avant (rétrodiction discrète bloc 2x2, pas ce
+  mécanisme continu) -- mais sans qu'il y ait jamais eu de défaut du
+  moteur physique à vérifier a posteriori.
+
+QUESTION OUVERTE (Bertrand, 2026-10-28) -- traitée dans
+  `spike_holographic_novelty.py` : la saillance causale (seuil dur sur
+  ‖Δv‖) EXCLUT TOTALEMENT le vol libre de W (n_actifs=1-2 sur ~12000,
+  tous au rebond) -- l'évolution en champ libre n'est donc plus du tout
+  mémorisée, par construction, pas par accident. Est-ce souhaitable ? Et
+  alternative proposée par Bertrand : moduler l'écriture par la
+  NOUVEAUTÉ (nombre de figures similaires déjà apprises) plutôt que par
+  la seule dynamique instantanée.
 """
 import math
 import sys
@@ -170,10 +189,10 @@ if __name__ == "__main__":
     print("--- [1]+[2] Trajectoire avec 1 rebond ---")
     x0, y0, theta0 = -8.0, 0.3, 0.02
     vx0, vy0 = speed * math.cos(theta0), speed * math.sin(theta0)
-    t_max_1 = 9.0  # tronqué avant l'avalanche de rebonds numériques par frottement tangentiel (t>~10.28, cf. diagnostic)
+    t_max_1 = 12.0  # horizon complet -- plus de troncature necessaire, cf. correctif float64 (2026-10-28)
     ts, xs, ys, bounces = simulate_sinai_trajectory(x0, y0, vx0, vy0, t_max=t_max_1, box_half=box_half,
                                                       disk_radius=disk_radius, dt=dt_sim, record_every=1)
-    print(f"  rebonds réels = {bounces}, n_échantillons = {len(ts)}  (horizon tronqué à t_max={t_max_1})")
+    print(f"  rebonds réels = {bounces}, n_échantillons = {len(ts)}")
 
     theta = build_direction_signal(xs, ys, dt_sim)
     dtheta_dt = (theta[1:] - theta[:-1]).abs() / dt_sim
@@ -207,7 +226,7 @@ if __name__ == "__main__":
     print("\n--- [3b] Second rebond à un instant différent (localisation suit-elle l'événement ?) ---")
     x0b, y0b, theta0b = -8.0, -1.5, 0.08
     vx0b, vy0b = speed * math.cos(theta0b), speed * math.sin(theta0b)
-    t_max_b = 6.5  # tronqué avant une seconde avalanche de rebonds numeriques tangentiels, propre a cette IC (t>~6.74)
+    t_max_b = 12.0  # horizon complet -- plus de troncature necessaire
     ts_b, xs_b, ys_b, bounces_b = simulate_sinai_trajectory(x0b, y0b, vx0b, vy0b, t_max=t_max_b, box_half=box_half,
                                                               disk_radius=disk_radius, dt=dt_sim, record_every=1)
     theta_b = build_direction_signal(xs_b, ys_b, dt_sim)

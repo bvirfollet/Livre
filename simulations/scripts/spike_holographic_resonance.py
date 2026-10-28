@@ -85,9 +85,17 @@ IRRATIONAL_RATIOS = [math.sqrt(p) for p in [2, 3, 5, 7, 11, 13, 17, 19]]
 
 def build_direction_signal(xs, ys, dt_sample):
     """theta(tau) par differences finies de position -- evite de modifier
-    le moteur physique deja valide, suffisant pour un signal de direction."""
-    xs_t = torch.tensor(xs)
-    ys_t = torch.tensor(ys)
+    le moteur physique deja valide, suffisant pour un signal de direction.
+
+    dtype=float64 explicite (correctif 2026-10-28, cf. spike_holographic_salience) :
+    torch.tensor(xs) castait implicitement en float32 -- a |x|~8 avec des
+    deplacements par pas ~1e-3, la precision float32 (~1e-6 absolue) est
+    assez grande pour contaminer significativement le dx/dy par pas, d'ou
+    un bruit d'angle artificiel qui, une fois divise par dt dans la
+    saillance, saturait tanh et simulait une avalanche de "rebonds" qui
+    n'existaient pas dans la trajectoire physique reelle."""
+    xs_t = torch.tensor(xs, dtype=torch.float64)
+    ys_t = torch.tensor(ys, dtype=torch.float64)
     dx = xs_t[1:] - xs_t[:-1]
     dy = ys_t[1:] - ys_t[:-1]
     theta = torch.atan2(dy, dx)
