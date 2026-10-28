@@ -13,8 +13,8 @@ spatiale -- la question porte sur le signal temps-fréquence lui-même, pas
 encore sur l'intégration avec les îles spatiales bloc 2x2 déjà validées) :
   ξ(τ) = (1, e^{iθ(τ)})/√2 ∈ C²          (bloc 2x2, direction instantanée)
   Ω(τ) = (1/√H)·(e^{iω₁τ},...,e^{iω_H τ}) ∈ C^H   (peigne incommensurable)
-  W = Σ_n ξ(τₙ)·Ω(τₙ)† ∈ C^{2×H}          (holographie sur UNE trajectoire)
-  Z_fwd(τ) = W·Ω(τ) ∈ C²                  (reconstruction holographique)
+  M = Σ_n ξ(τₙ)·Ω(τₙ)† ∈ C^{2×H}          (holographie sur UNE trajectoire)
+  Z_fwd(τ) = M·Ω(τ) ∈ C²                  (reconstruction holographique)
 
 Question (binaire) : la fidélité de reconstruction
 fid(τ)=Re⟨ξ(τ)|Z_fwd(τ)⟩/(‖ξ(τ)‖‖Z_fwd(τ)‖) et/ou la cohérence propre de
@@ -48,7 +48,7 @@ RESULTAT (2026-10-27) : NON -- infirmé, 5 tentatives (règle des ≥3 avant
   position du minimum de fidélité ne converge jamais vers le vrai
   rebond (écarts de 1,7 à 5,0 s sur une fenêtre de 12 s, sans tendance).
 
-  Cause probable, diagnostiquée (pas seulement constatée) : W=Σₙξ(τₙ)
+  Cause probable, diagnostiquée (pas seulement constatée) : M=Σₙξ(τₙ)
   Ω(τₙ)† intègre sur la DURÉE ENTIÈRE de la trajectoire (12000
   échantillons) avec seulement H=8 fréquences fixes -- une corrélation
   GLOBALE, pas une fenêtre glissante locale. Par le compromis temps-
@@ -110,8 +110,8 @@ def holographic_resonance(theta, dt_sample, omega_base=20.0, h=H_HARMONICS):
     omegas = torch.tensor(IRRATIONAL_RATIOS[:h]) * omega_base
     omega_matrix = torch.exp(1j * torch.outer(taus, omegas)) / math.sqrt(h)  # (n,H)
 
-    W = xi.T.to(torch.complex128) @ omega_matrix.conj().to(torch.complex128)  # (2,H) = sum_n xi(n) outer omega(n)^*
-    z_fwd = (W @ omega_matrix.T.to(torch.complex128)).T  # (n,2) : Z_fwd(tau_n) pour chaque echantillon
+    M = xi.T.to(torch.complex128) @ omega_matrix.conj().to(torch.complex128)  # (2,H) = sum_n xi(n) outer omega(n)^*
+    z_fwd = (M @ omega_matrix.T.to(torch.complex128)).T  # (n,2) : Z_fwd(tau_n) pour chaque echantillon
 
     fid = (xi.conj() * z_fwd).sum(dim=-1).real / (xi.norm(dim=-1) * z_fwd.norm(dim=-1) + 1e-30)
     r_fwd = z_fwd[:, 1].abs() / (z_fwd[:, 0].abs() + 1e-30)

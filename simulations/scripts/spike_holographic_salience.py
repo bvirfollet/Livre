@@ -20,13 +20,13 @@ deux corrections de formalisation discutées avec Bertrand :
   ENTRE harmoniques d'un même fondamental, pas des irrationnels isolés.
 
 [Correction 2 -- écriture hebbienne filtrée par saillance causale] Le spike
-  précédent intégrait W sur les 12000 échantillons SANS discernement --
+  précédent intégrait M sur les 12000 échantillons SANS discernement --
   noyant la singularité du rebond sous des milliers de pas de vol libre
   quasi colinéaires (proposition Gémini, 2026-10-28). Corrigé : saillance
   causale S_n=tanh(β·‖Δv‖/dt) (vitesse constante par rebond élastique, donc
   ‖Δv_n‖=speed·√(2-2cos(Δθ_n)) calculable directement depuis le signal de
   direction déjà construit -- pas besoin d'un nouveau canal de vitesse).
-  Seuil dur Θ : écriture dans W seulement si S_n≥Θ -- portail synaptique,
+  Seuil dur Θ : écriture dans M seulement si S_n≥Θ -- portail synaptique,
   pas une simple pondération continue (Gémini insiste sur l'élimination
   rigoureuse, pas l'atténuation).
 
@@ -34,11 +34,11 @@ Question (binaire, reprend celle de Spike A, avec les deux corrections) :
   la fidélité de reconstruction fid(τ)=Re⟨ξ(τ)|Z_fwd(τ)⟩/(‖ξ‖‖Z_fwd‖)
   présente-t-elle maintenant une signature localisée au rebond réel (pic de
   fidélité près du rebond, chute loin de lui) -- ET le nombre d'échantillons
-  effectivement écrits dans W est-il réduit d'au moins ×100 par rapport aux
+  effectivement écrits dans M est-il réduit d'au moins ×100 par rapport aux
   ~12000 du spike précédent (condition explicite de Gémini) ?
 
 Contraintes identifiées a priori :
-  - En vol libre pur (pas de rebond), S_n≈0 partout -- W≈0 par construction,
+  - En vol libre pur (pas de rebond), S_n≈0 partout -- M≈0 par construction,
     DÉGÉNÉRÉ (aucune écriture). Attendu, pas un bug : sert de témoin
     structurel (aucune fausse signature ne peut apparaître là où il n'y a
     rien à écrire), pas un cas à comparer "en fidélité" comme dans Spike A.
@@ -52,10 +52,10 @@ Protocole de test minimal :
   [1] Saillance sur 1 trajectoire à 1 rebond (mêmes paramètres que Spike A :
       x0,y0=-8,0.3, θ0=0.02, speed=1, t_max=12, dt=0.001) -- vérifier
       S_n≈0 en vol libre, S_n→1 au rebond, compter n_actifs (Θ=0.5).
-  [2] Construire W gaté + peigne harmonique, lire fid(τ)/R_fwd(τ) sur toute
+  [2] Construire M gaté + peigne harmonique, lire fid(τ)/R_fwd(τ) sur toute
       la trajectoire -- comparer la position du pic de fidélité au rebond
       réel (détecté indépendamment via |dθ/dt|, comme Spike A).
-  [3] Comparaison qualitative : vol libre pur (témoin dégénéré, W≈0 --
+  [3] Comparaison qualitative : vol libre pur (témoin dégénéré, M≈0 --
       documenter, pas chercher une fidélité comparable), ET un second
       rebond à un autre instant pour vérifier que la localisation suit le
       rebond, pas un artefact de timing fixe.
@@ -104,7 +104,7 @@ RESULTAT (2026-10-28, corrigé le même jour après diagnostic plus poussé
     fid=0,7257 au pic contre -0,249 en moyenne loin du rebond) et à
     0,001 s (trajectoire 2, quasi exact) -- les DEUX trajectoires
     indépendantes localisent correctement.
-  - Témoin vol libre : dégénéré comme attendu (n_actifs=1/11999, W≈0 par
+  - Témoin vol libre : dégénéré comme attendu (n_actifs=1/11999, M≈0 par
     construction) -- aucune fausse signature.
 
 DECISION : les deux corrections de formalisation (peigne harmonique ancré
@@ -122,7 +122,7 @@ DECISION : les deux corrections de formalisation (peigne harmonique ancré
 
 QUESTION OUVERTE (Bertrand, 2026-10-28) -- traitée dans
   `spike_holographic_novelty.py` : la saillance causale (seuil dur sur
-  ‖Δv‖) EXCLUT TOTALEMENT le vol libre de W (n_actifs=1-2 sur ~12000,
+  ‖Δv‖) EXCLUT TOTALEMENT le vol libre de M (n_actifs=1-2 sur ~12000,
   tous au rebond) -- l'évolution en champ libre n'est donc plus du tout
   mémorisée, par construction, pas par accident. Est-ce souhaitable ? Et
   alternative proposée par Bertrand : moduler l'écriture par la
@@ -171,8 +171,8 @@ def gated_holographic_resonance(theta, dt_sample, speed, omega0, theta_salience=
 
     xi_c = xi.to(torch.complex128)
     om_c = omega_matrix.to(torch.complex128)
-    W = (s_tilde.to(torch.complex128).unsqueeze(-1) * xi_c).T @ om_c.conj()  # (2,H)
-    z_fwd = (W @ om_c.T).T  # (n,2)
+    M = (s_tilde.to(torch.complex128).unsqueeze(-1) * xi_c).T @ om_c.conj()  # (2,H)
+    z_fwd = (M @ om_c.T).T  # (n,2)
 
     fid = (xi_c.conj() * z_fwd).sum(dim=-1).real / (xi_c.norm(dim=-1) * z_fwd.norm(dim=-1) + 1e-30)
     r_fwd = z_fwd[:, 1].abs() / (z_fwd[:, 0].abs() + 1e-30)
@@ -221,7 +221,7 @@ if __name__ == "__main__":
     theta_f = build_direction_signal(xs_f, ys_f, dt_sim)
     _, fid_f, r_fwd_f, n_actifs_f, _ = gated_holographic_resonance(theta_f, dt_sim, speed, omega0)
     print(f"  rebonds réels = {bounces_f}  n_actifs = {n_actifs_f} / {theta_f.shape[0]}  "
-          f"(attendu ≈0 -- W≈0, dégénéré par construction)")
+          f"(attendu ≈0 -- M≈0, dégénéré par construction)")
 
     print("\n--- [3b] Second rebond à un instant différent (localisation suit-elle l'événement ?) ---")
     x0b, y0b, theta0b = -8.0, -1.5, 0.08

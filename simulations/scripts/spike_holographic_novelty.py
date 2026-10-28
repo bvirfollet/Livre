@@ -4,7 +4,7 @@ saillance causale instantanée, sur le billard de Sinaï (2026-10-28).
 Branche explore/hermitian-holographic-novelty, cf. simulations/CLAUDE.md.
 Suite directe de `spike_holographic_salience.py` (VALIDÉ le 2026-10-28,
 après correctif float64) : la saillance causale `S_n=tanh(β·‖Δv‖/dt)`,
-seuil dur, EXCLUT TOTALEMENT le vol libre de W (vérifié : n_actifs=1-2 sur
+seuil dur, EXCLUT TOTALEMENT le vol libre de M (vérifié : n_actifs=1-2 sur
 ~12000, tous concentrés sur le seul rebond). Question de Bertrand
 (2026-10-28) : "le modèle arrive-t-il tout de même à mémoriser l'évolution
 en champ libre, ou n'est-ce plus accessible ?" -- réponse directe avant ce
@@ -57,7 +57,7 @@ Protocole de test minimal :
   [1] Codebook sur la trajectoire à 1 rebond (mêmes paramètres que les
       spikes précédents) -- vérifier : au moins 2 entrées de vol libre
       distinctes + 1 entrée de rebond, masse totale de poids vs seuil dur.
-  [2] Construire W avec ces poids continus (remplace le seuil dur),
+  [2] Construire M avec ces poids continus (remplace le seuil dur),
       lire fid(τ) -- comparer fidélité AU rebond, EN vol libre (chaque
       segment), et à la frontière (ni l'un ni l'autre).
   [3] Comparaison directe à `spike_holographic_salience.py` (même
@@ -67,13 +67,13 @@ Protocole de test minimal :
 [Mécanisme 2, apporté par Bertrand en cours de spike -- proposition de
 Gémini, 2026-10-28] : au lieu d'un codebook externe (comptage de
 similarité), le taux d'écriture η_n est déterminé par l'incapacité de LA
-MÉMOIRE ELLE-MÊME (W construit en ligne, séquentiellement) à prédire
+MÉMOIRE ELLE-MÊME (M construit en ligne, séquentiellement) à prédire
 l'échantillon courant --
 
-  ξ̂_n = W_n·Ω(τ_n)                           (lecture, AVANT écriture)
+  ξ̂_n = M_n·Ω(τ_n)                           (lecture, AVANT écriture)
   F_n = |⟨ξ(τ_n)|ξ̂_n⟩| / (‖ξ(τ_n)‖·‖ξ̂_n‖)     (familiarité, [0,1])
   η_n = (1-F_n)^p                              (taux d'écriture)
-  W_{n+1} = W_n + η_n·ξ(τ_n)·Ω(τ_n)†           (écriture)
+  M_{n+1} = M_n + η_n·ξ(τ_n)·Ω(τ_n)†           (écriture)
 
 Intrinsèquement causal (contrairement au mécanisme 1 et au Spike A
 d'origine, tous deux acausaux -- lisent/comptent sur toute la trajectoire
@@ -218,8 +218,8 @@ def novelty_gated_holographic_resonance(theta, dt_sample, omega0, power=1.0, eps
 
     xi_c = xi.to(torch.complex128)
     om_c = omega_matrix.to(torch.complex128)
-    W = (weights.to(torch.complex128).unsqueeze(-1) * xi_c).T @ om_c.conj()  # (2,H)
-    z_fwd = (W @ om_c.T).T  # (n,2)
+    M = (weights.to(torch.complex128).unsqueeze(-1) * xi_c).T @ om_c.conj()  # (2,H)
+    z_fwd = (M @ om_c.T).T  # (n,2)
 
     fid = (xi_c.conj() * z_fwd).sum(dim=-1).real / (xi_c.norm(dim=-1) * z_fwd.norm(dim=-1) + 1e-30)
     r_fwd = z_fwd[:, 1].abs() / (z_fwd[:, 0].abs() + 1e-30)
@@ -230,15 +230,15 @@ def predictive_surprise_resonance(theta, dt_sample, omega0, power=1.0, h=H_HARMO
     """Mécanisme de Gémini (2026-10-28, apporté par Bertrand en cours de
     spike) : le taux d'écriture η_n n'est plus déterminé par un codebook
     externe (comptage de similarité), mais par l'incapacité de la mémoire
-    W ELLE-MÊME, construite en ligne, à prédire l'échantillon courant --
+    M ELLE-MÊME, construite en ligne, à prédire l'échantillon courant --
 
-      ξ̂_n = W_n·Ω(τ_n)                         (lecture, AVANT l'écriture)
+      ξ̂_n = M_n·Ω(τ_n)                         (lecture, AVANT l'écriture)
       F_n = |⟨ξ(τ_n)|ξ̂_n⟩| / (‖ξ(τ_n)‖·‖ξ̂_n‖)   (familiarité, [0,1])
       η_n = max(η_min, (1-F_n)^power)            (taux d'écriture -- surprise + plancher)
-      W_{n+1} = W_n + η_n·ξ(τ_n)·Ω(τ_n)†          (écriture)
+      M_{n+1} = M_n + η_n·ξ(τ_n)·Ω(τ_n)†          (écriture)
 
-    Intrinsèquement CAUSAL (W_n ne dépend que des échantillons déjà vus,
-    contrairement au W global acausal de spike_holographic_resonance.py
+    Intrinsèquement CAUSAL (M_n ne dépend que des échantillons déjà vus,
+    contrairement au M global acausal de spike_holographic_resonance.py
     ET au codebook de novelty_weights ci-dessus, qui lit toute la
     trajectoire a priori pour construire ses poids). Processus séquentiel
     non linéaire (η_n dépend de tout l'historique d'écriture) -- pas de
@@ -247,7 +247,7 @@ def predictive_surprise_resonance(theta, dt_sample, omega0, power=1.0, h=H_HARMO
     Correctifs du 2026-10-28 (critique de Gémini, relayée par Bertrand) :
     - `eta_min` : plancher d'apprentissage (défaut 0 = comportement
       d'origine). Sans lui, une fois F_n→1 en régime établi, η_n→0
-      EXACTEMENT -- plus aucune écriture, donc W ne contient plus aucune
+      EXACTEMENT -- plus aucune écriture, donc M ne contient plus aucune
       trace du régime courant au-delà des tout premiers échantillons.
       Une fuite contrôlée (η_min≈0.01) maintient une projection active
       tout au long d'un régime stable, sans le noyer (le pic de surprise
@@ -282,16 +282,16 @@ def predictive_surprise_resonance(theta, dt_sample, omega0, power=1.0, h=H_HARMO
     xi = (torch.stack([torch.ones(n), torch.exp(1j * theta)], dim=-1) / math.sqrt(2)).to(torch.complex128)  # (n,2)
     omega_matrix = harmonic_comb(taus, omega0, h).to(torch.complex128)  # (n,H)
 
-    W = torch.zeros(2, h, dtype=torch.complex128)
+    M = torch.zeros(2, h, dtype=torch.complex128)
     etas = torch.zeros(n, dtype=torch.float64)
     familiarites = torch.zeros(n, dtype=torch.float64)
-    fid_online = torch.zeros(n, dtype=torch.float64)  # fidelite de la lecture PREDICTIVE (avant ecriture), pas du W final
+    fid_online = torch.zeros(n, dtype=torch.float64)  # fidelite de la lecture PREDICTIVE (avant ecriture), pas du M final
 
     total_mass = 0.0
     for i in range(n):
         xi_i = xi[i]
         om_i = omega_matrix[i]
-        xi_hat = W @ om_i  # (2,) lecture AVANT ecriture -- c'est la prediction testee
+        xi_hat = M @ om_i  # (2,) lecture AVANT ecriture -- c'est la prediction testee
         norm_xi = xi_i.norm().real.item()
         norm_hat = xi_hat.norm().real.item()
         if norm_hat < 1e-9:
@@ -303,12 +303,12 @@ def predictive_surprise_resonance(theta, dt_sample, omega0, power=1.0, h=H_HARMO
         etas[i] = eta
         familiarites[i] = fam
         fid_online[i] = (xi_i.conj() @ xi_hat).real.item() / (norm_xi * norm_hat + 1e-30) if norm_hat > 1e-9 else 0.0
-        W = W + eta * torch.outer(xi_i, om_i.conj())
+        M = M + eta * torch.outer(xi_i, om_i.conj())
         total_mass += eta
 
-    z_fwd_final = (W @ omega_matrix.T).T  # lecture finale (W apres la trajectoire complete), comme les autres mecanismes
+    z_fwd_final = (M @ omega_matrix.T).T  # lecture finale (M apres la trajectoire complete), comme les autres mecanismes
     fid_final = (xi.conj() * z_fwd_final).sum(dim=-1).real / (xi.norm(dim=-1) * z_fwd_final.norm(dim=-1) + 1e-30)
-    return taus, fid_final, etas, familiarites, fid_online, W
+    return taus, fid_final, etas, familiarites, fid_online, M
 
 
 if __name__ == "__main__":
@@ -386,7 +386,7 @@ if __name__ == "__main__":
           "  (convention dtheta_dt.argmax() = indice i tel que theta[i+1]-theta[i] est maximal) --\n"
           "  l'échantillon qui porte réellement la nouvelle direction post-rebond est idx+1.\n")
     for power in [1.0, 2.0, 4.0]:
-        taus_g, fid_g, etas_g, fam_g, fid_online_g, W_g = predictive_surprise_resonance(theta, dt_sim, omega0, power=power)
+        taus_g, fid_g, etas_g, fam_g, fid_online_g, M_g = predictive_surprise_resonance(theta, dt_sim, omega0, power=power)
         masse_g = etas_g.sum().item()
         idx_max_g = fid_g.argmax().item()
         ecart_g = abs(taus_g[idx_max_g].item() - t_bounce_detected)
@@ -407,7 +407,7 @@ if __name__ == "__main__":
         print(f"      fid moyenne vol libre avant={fid_avant_g:.4f}  après={fid_apres_g:.4f}")
 
     print("\n=== Résumé final [4] ===")
-    taus_g, fid_g, etas_g, fam_g, fid_online_g, W_g = predictive_surprise_resonance(theta, dt_sim, omega0, power=2.0)
+    taus_g, fid_g, etas_g, fam_g, fid_online_g, M_g = predictive_surprise_resonance(theta, dt_sim, omega0, power=2.0)
     idx_max_g = fid_g.argmax().item()
     ecart_g = abs(taus_g[idx_max_g].item() - t_bounce_detected)
     print(f"(b) Localisation du rebond (power=2.0) : écart={ecart_g:.4f}s "

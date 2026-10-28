@@ -1,17 +1,25 @@
-"""Analyse (pas un spike -- demande directe de Bertrand, 2026-10-28) :
-mesurer si le recall holographique Z_fwd(τ)=W·Ω(τ) est une SUPERPOSITION
+"""⚠️ NOTATION (2026-10-28, actée avec Bertrand et Gémini) : W est réservé
+au réseau de Hebb (connectivité N×N ou hétéro-associative, ex.
+`spike_sinai_retrodiction_bloc2x2.py`) -- la mémoire holographique de
+trajectoire (ici et dans `spike_holographic_novelty.py`/
+`spike_holographic_resonance.py`/`spike_holographic_salience.py`) est M.
+Ce fichier, écrit avant cette convention, utilisait encore W pour M --
+variable renommée ci-dessous, prose mise à jour.
+
+Analyse (pas un spike -- demande directe de Bertrand, 2026-10-28) :
+mesurer si le recall holographique Z_fwd(τ)=M·Ω(τ) est une SUPERPOSITION
 cohérente des deux directions apprises (vol libre avant/après le rebond),
 ou un aiguillage net d'une mémoire à l'autre.
 
-Contexte : réseau de Hebb utilisé dans cette série de spikes
-(`spike_holographic_salience.py`, `spike_holographic_novelty.py`) --
-W ∈ C^{2×H} (bloc 2x2 présence/phase × H harmoniques du peigne). Avec
+Contexte : mémoire holographique de trajectoire utilisée dans cette série
+de spikes (`spike_holographic_salience.py`, `spike_holographic_novelty.py`) --
+M ∈ C^{2×H} (bloc 2x2 présence/phase × H harmoniques du peigne). Avec
 H=8 (valeur utilisée dans tous les spikes précédents) : 16 nombres
 complexes. Ici H=512 (nécessaire pour une bonne résolution de lecture,
 cf. `spike_holographic_novelty.py`, balayage de H) : 1024 nombres complexes
--- toujours un réseau minuscule comparé au réseau hétéro-associatif de
-`spike_sinai_retrodiction_bloc2x2.py` (W de taille 2·1600×2=3200×2, grille
-spatiale complète).
+-- toujours une mémoire minuscule comparée au réseau de Hebb
+hétéro-associatif de `spike_sinai_retrodiction_bloc2x2.py` (W de taille
+2·1600×2=3200×2, grille spatiale complète).
 
 Mécanisme d'écriture : surprise prédictive endogène de Gémini (validée
 le 2026-10-28, `predictive_surprise_resonance`), seul mécanisme qui écrit
@@ -139,12 +147,12 @@ if __name__ == "__main__":
     print(f"direction de vol libre AVANT = {theta_avant:.4f} rad  APRÈS = {theta_apres:.4f} rad  "
           f"(écart angulaire = {math.degrees(abs(theta_apres - theta_avant)):.1f}°)")
 
-    taus, fid, etas, fam, fid_online, W = predictive_surprise_resonance(theta, dt_sim, omega0, power=2.0, h=h)
+    taus, fid, etas, fam, fid_online, M = predictive_surprise_resonance(theta, dt_sim, omega0, power=2.0, h=h)
 
-    # reconstruction Z_fwd(tau) sur toute la trajectoire, a partir du W final appris
+    # reconstruction Z_fwd(tau) sur toute la trajectoire, a partir du M final appris
     n = theta.shape[0]
     omega_matrix = harmonic_comb(taus, omega0, h).to(torch.complex128)
-    z_fwd = (W @ omega_matrix.T).T  # (n,2)
+    z_fwd = (M @ omega_matrix.T).T  # (n,2)
 
     xi_a = (torch.tensor([1.0, math.cos(theta_avant)], dtype=torch.float64)
             + 1j * torch.tensor([0.0, math.sin(theta_avant)], dtype=torch.float64)) / math.sqrt(2)
