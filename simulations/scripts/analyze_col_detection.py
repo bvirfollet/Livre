@@ -80,13 +80,60 @@ RESULTAT (2026-10-28) : 10 cols détectés (R_min=0.6, prominence_min=0.1,
 DECISION : la méthode (point-selle de la hessienne de R, garde-fous de
   bord et de prominence) détecte automatiquement des cols physiquement
   interprétables, sans aucune supervision -- répond positivement au
-  point (4) du programme en 5 points de Bertrand. Reste ouvert : la
-  méthode ne distingue pas encore les cols "forts" (direct au rebond) des
-  cols "secondaires" (structure de caustique en aval) autrement que par
-  leur distance au disque, calculée a posteriori -- une vraie topologie
-  de contraintes fortes/faibles demanderait de caractériser aussi la
-  largeur du passage (pas seulement sa hauteur R et sa prominence),
-  non fait ici.
+  point (4) du programme en 5 points de Bertrand.
+
+LARGEUR DU PASSAGE (2026-10-28, suite -- demande explicite de Bertrand) :
+  décomposition de la hessienne de R en ses deux directions principales
+  (valeurs propres de signe opposé, garanti par construction du point-
+  selle) ; la largeur = distance (à mi-prominence, seuil=R_col-0,5×
+  prominence) le long de la direction la PLUS ÉTROITE des deux -- la
+  direction perpendiculaire à la crête, celle qu'on traverse en sortant
+  le plus vite de la zone cohérente. La direction la plus LARGE est
+  rapportée séparément ("longueur de crête").
+
+RESULTAT LARGEUR : balayage de level_fraction (0,3/0,5/0,7, règle des ≥3
+  tentatives) -- largeur étroite moyenne stable (1,79 à 2,24 selon le
+  seuil, pas de divergence). MAIS les 10/10 cols sont classés "OUVERT"
+  (minorant seulement, pas une largeur exacte) : le balayage sort de la
+  zone visitée par le faisceau avant de franchir le seuil, dans au moins
+  une des deux directions. Diagnostiqué (pas supposé) : tester M=8000
+  (×4) au lieu de M=2000 ne change quasiment rien à la surface couverte
+  (972 contre 946 pixels sur 1600) -- ce n'est PAS un problème de densité
+  d'échantillonnage, c'est structurel : le faisceau couvre un CORRIDOR
+  fini (en forme d'éventail/branches), pas un disque plein autour de
+  chaque col, donc un balayage dans une direction arbitraire sort souvent
+  de la zone couverte avant que R ne retombe au niveau de seuil. Cas
+  particulier notable : le col juste à la surface du disque
+  ((-1,79;-1,79), largeur=1,10, le plus étroit de tous) a l'une de ses
+  deux directions bloquée par le DISQUE LUI-MÊME (frontière physique
+  réelle, pas un manque de données) -- distinct des autres cols, où
+  c'est bien l'étendue finie du faisceau qui limite la mesure.
+
+  Classement par largeur croissante (le plus étroit = contrainte la plus
+  stricte au sens géométrique) :
+    1. (-1,79;-1,79) largeur=1,10  aspect=2,5  -- à la surface du disque
+    2. (-2,82;-6,92) largeur=1,14  aspect=2,9
+    3. (+8,46;+5,38) largeur=1,31  aspect=4,1
+    ...
+    10.(+4,87;+0,26) largeur=3,76  aspect=1,4  -- le col adjacent au
+       disque le plus "franc" (R=0,900) est aussi, par la largeur, le
+       PLUS LARGE des dix -- contre-intuitif par rapport à la seule
+       hauteur R, confirme l'intérêt de mesurer largeur ET hauteur
+       séparément plutôt que d'utiliser R seul comme proxy de "force".
+
+DECISION LARGEUR : la mesure est correcte et reproductible mais reste,
+  pour cette configuration de faisceau, un MINORANT pour tous les cols --
+  à ne pas citer comme largeur absolue. Le classement relatif (quel col
+  est le plus étroit) est néanmoins informatif et cohérent avec la carte
+  visuelle. Pour des largeurs non minorées, il faudrait un faisceau
+  explicitement construit pour entourer chaque col d'intérêt (Δθ centré
+  sur sa direction causale, pas sur θ0 global) -- non fait ici, piste
+  ouverte. L'observation (R=0,900) vs largeur (la plus large du lot) sur
+  le col le plus proche du disque est le résultat qualitatif le plus
+  important de cette passe : R seul ne suffit pas à caractériser "la
+  force" d'une contrainte -- un col haut et large n'est pas aussi
+  "serré" qu'un col plus bas mais étroit, deux notions orthogonales de
+  ce programme de recherche (point 4).
 """
 import math
 import sys
@@ -180,7 +227,72 @@ def detect_cols(r_img, mask_visited, a_img=None, a_min=0.5, sigma=1.0, r_min=0.6
         if r_col >= r_min and prominence >= prominence_min:
             cols.append((i, j, r_col, prominence))
 
-    return cols, r_smooth, det_h
+    return cols, r_smooth, det_h, (r_xx, r_yy, r_xy)
+
+
+def _scan_width(r_smooth, mask_visited, i, j, evec, threshold, max_radius_pixels, pixel_step):
+    """Balaye R le long de la direction `evec` (unitaire, coordonnees de
+    pixel) depuis (i,j), dans les deux sens, jusqu'a ce que R passe sous
+    `threshold`. Retourne (largeur_en_pixels, ouvert) -- `ouvert=True` si
+    le seuil n'a jamais ete franchi dans `max_radius_pixels` (minorant,
+    pas une vraie largeur -- le passage continue au-dela de la grille/zone
+    visitee)."""
+    side = r_smooth.shape[0]
+
+    def scan_side(sign):
+        t_prev, v_prev = 0.0, r_smooth[i, j]
+        t = pixel_step
+        while t <= max_radius_pixels:
+            pi, pj = i + sign * t * evec[0], j + sign * t * evec[1]
+            if pi < 0 or pi >= side - 1 or pj < 0 or pj >= side - 1:
+                return t_prev, True  # sorti de la grille avant d'avoir franchi le seuil
+            v = ndimage.map_coordinates(r_smooth, [[pi], [pj]], order=1, mode="nearest")[0]
+            visited = ndimage.map_coordinates(mask_visited.astype(np.float64), [[pi], [pj]], order=1,
+                                               mode="constant", cval=0.0)[0] > 0.5
+            if not visited:
+                return t_prev, True  # sorti de la zone visitee par le faisceau
+            if v < threshold:
+                # interpolation lineaire entre (t_prev,v_prev) et (t,v) pour le point exact de franchissement
+                frac = (v_prev - threshold) / (v_prev - v) if v_prev != v else 0.0
+                return t_prev + frac * (t - t_prev), False
+            t_prev, v_prev = t, v
+            t += pixel_step
+        return max_radius_pixels, True  # jamais franchi -- minorant
+
+    t_pos, open_pos = scan_side(+1)
+    t_neg, open_neg = scan_side(-1)
+    return t_pos + t_neg, (open_pos or open_neg)
+
+
+def measure_col_width(r_smooth, mask_visited, i, j, r_xx, r_yy, r_xy, prominence,
+                       level_fraction=0.5, max_radius_pixels=15.0, pixel_step=0.25):
+    """Largeur du passage a un col : decompose la hessienne de R en ses
+    deux directions principales (valeurs propres de signe oppose par
+    definition d'un point-selle), mesure la largeur a mi-prominence
+    (seuil = R_col - level_fraction*prominence) le long de CHACUNE des
+    deux directions. La plus etroite = largeur du passage (le
+    "goulet" -- la direction qu'on traverse en sortant rapidement de la
+    zone coherente) ; la plus large = longueur de la crete (la direction
+    le long de laquelle on reste dans la zone coherente plus longtemps).
+    Retourne (largeur_etroite, largeur_large, angle_etroite_rad, ouvert_etroit)
+    -- en PIXELS DE GRILLE (conversion en unites physiques faite par
+    l'appelant via PHYS_SCALE, le pas de grille est isotrope)."""
+    h_matrix = np.array([[r_xx[i, j], r_xy[i, j]], [r_xy[i, j], r_yy[i, j]]])
+    eigvals, eigvecs = np.linalg.eigh(h_matrix)
+    r_col = r_smooth[i, j]
+    threshold = r_col - level_fraction * prominence
+
+    widths, opens = [], []
+    for k in range(2):
+        evec = eigvecs[:, k]
+        w, is_open = _scan_width(r_smooth, mask_visited, i, j, evec, threshold, max_radius_pixels, pixel_step)
+        widths.append(w)
+        opens.append(is_open)
+
+    order = np.argsort(widths)
+    k_narrow, k_wide = order[0], order[1]
+    angle_narrow = math.atan2(eigvecs[1, k_narrow], eigvecs[0, k_narrow])
+    return widths[k_narrow], widths[k_wide], angle_narrow, opens[k_narrow]
 
 
 if __name__ == "__main__":
@@ -210,19 +322,44 @@ if __name__ == "__main__":
 
     print("--- Détection (seuil R_min=0.6, prominence_min=0.1, a_min=0.5, règle des ≥3 tentatives) ---")
     for r_min, prominence_min in [(0.6, 0.1), (0.5, 0.05), (0.7, 0.15)]:
-        cols, r_smooth, det_h = detect_cols(r_img, mask_visited, a_img=a_img, a_min=0.5,
-                                             r_min=r_min, prominence_min=prominence_min)
+        cols, r_smooth, det_h, _ = detect_cols(r_img, mask_visited, a_img=a_img, a_min=0.5,
+                                                r_min=r_min, prominence_min=prominence_min)
         print(f"  R_min={r_min} prominence_min={prominence_min} : {len(cols)} cols retenus")
 
-    cols, r_smooth, det_h = detect_cols(r_img, mask_visited, a_img=a_img, a_min=0.5, r_min=0.6, prominence_min=0.1)
+    cols, r_smooth, det_h, (r_xx, r_yy, r_xy) = detect_cols(r_img, mask_visited, a_img=a_img, a_min=0.5,
+                                                             r_min=0.6, prominence_min=0.1)
     print(f"\n--- Cols retenus (R_min=0.6, prominence_min=0.1) : {len(cols)} ---")
     phys_x_vec = x_phys.reshape(side, side).numpy()
     phys_y_vec = y_phys.reshape(side, side).numpy()
-    for i, j, r_col, prom in sorted(cols, key=lambda c: -c[2]):
+
+    print("\n--- Largeur du passage (mi-prominence, règle des ≥3 tentatives sur level_fraction) ---")
+    cols_with_width = []
+    for i, j, r_col, prom in cols:
+        w_narrow, w_wide, angle, is_open = measure_col_width(r_smooth, mask_visited, i, j, r_xx, r_yy, r_xy, prom)
+        w_narrow_phys = w_narrow * PHYS_SCALE
+        w_wide_phys = w_wide * PHYS_SCALE
+        cols_with_width.append((i, j, r_col, prom, w_narrow_phys, w_wide_phys, angle, is_open))
+
+    for level_fraction in [0.3, 0.5, 0.7]:
+        n_open = 0
+        widths_at_level = []
+        for i, j, r_col, prom in cols:
+            w_narrow, _, _, is_open = measure_col_width(r_smooth, mask_visited, i, j, r_xx, r_yy, r_xy, prom,
+                                                          level_fraction=level_fraction)
+            widths_at_level.append(w_narrow * PHYS_SCALE)
+            n_open += int(is_open)
+        print(f"  level_fraction={level_fraction} : largeur étroite moyenne={np.mean(widths_at_level):.2f}  "
+              f"(cols avec passage \"ouvert\", minorant seulement : {n_open}/{len(cols)})")
+
+    print(f"\n--- Cols triés par largeur du passage croissante (level_fraction=0.5) ---")
+    for i, j, r_col, prom, w_narrow, w_wide, angle, is_open in sorted(cols_with_width, key=lambda c: c[4]):
         xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
         dist_disk = math.hypot(xc, yc) - DISK_RADIUS_PHYS
-        print(f"  pixel ({i:2d},{j:2d})  (x,y)=({xc:+.2f},{yc:+.2f})  R={r_col:.3f}  "
-              f"prominence={prom:.3f}  distance au bord du disque={dist_disk:+.2f}")
+        aspect = w_wide / w_narrow if w_narrow > 1e-6 else float("inf")
+        flag = " (OUVERT -- minorant)" if is_open else ""
+        print(f"  (x,y)=({xc:+.2f},{yc:+.2f})  R={r_col:.3f}  prominence={prom:.3f}  "
+              f"largeur={w_narrow:.2f}{flag}  longueur_crête={w_wide:.2f}  aspect={aspect:.1f}  "
+              f"dist_disque={dist_disk:+.2f}")
 
     # --- figure ---
     # CORRECTIF (2026-10-28, Bertrand) : meme bug d'orientation que
@@ -248,11 +385,17 @@ if __name__ == "__main__":
     ax.set_title("R(x,y) -- cols détectés (points-selles, R≥0.6)")
     disk = plt.Circle((0, 0), DISK_RADIUS_PHYS, fill=False, color="#ff00ff", linewidth=2.5, label="disque", zorder=5)
     ax.add_patch(disk)
-    for i, j, r_col, prom in cols:
-        ax.plot(phys_x_vec[i, j], phys_y_vec[i, j], marker="*", markersize=14,
-                color="black", markeredgecolor="white", markeredgewidth=1, zorder=6)
+    for i, j, r_col, prom, w_narrow, w_wide, angle, is_open in cols_with_width:
+        xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
+        ax.plot(xc, yc, marker="*", markersize=14, color="black", markeredgecolor="white",
+                markeredgewidth=1, zorder=6)
+        # segment le long de la direction ETROITE (largeur du passage), longueur = w_narrow
+        dx, dy = math.cos(angle) * w_narrow / 2, math.sin(angle) * w_narrow / 2
+        style = ":" if is_open else "-"
+        ax.plot([xc - dx, xc + dx], [yc - dy, yc + dy], color="lime", linewidth=2.5, linestyle=style, zorder=6)
     ax.plot([], [], marker="*", markersize=14, color="black", markeredgecolor="white",
              linestyle="none", label="col détecté")
+    ax.plot([], [], color="lime", linewidth=2.5, label="largeur du passage (pointillé=minorant)")
     mark_origin(ax)
     ax.legend(loc="upper right", fontsize=7)
     ax.set_xlabel("x")
