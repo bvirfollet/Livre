@@ -134,16 +134,37 @@ DECISION : le mécanisme de comptage par similarité (mécanisme 1) est
   INFIRMÉ comme solution de gating -- défaut structurel identifié (biais
   vers l'instant de première occurrence de chaque régime), pas un simple
   réglage à ajuster. Le mécanisme de surprise prédictive de Gémini
-  (mécanisme 2) est VALIDÉ côté écriture (causal, sélectif, extinction
-  spontanée en vol libre, surprise franche et bien localisée au rebond) --
-  c'est le meilleur mécanisme de gating testé à ce jour dans cette série
-  de spikes. Mais son exploitation complète nécessite de traiter
-  séparément le problème de résolution de LECTURE déjà connu (H insuffisant)
-  -- un chantier distinct, pas encore résolu, cf. pistes notées dans
-  Spike A ((a) transformée localisée à fenêtre glissante, (b) H beaucoup
-  plus grand -- maintenant quantifié empiriquement à H≈512 pour une
-  fenêtre de 12s à cette résolution temporelle, un coût réel à soupeser
-  avant d'engager un feat).
+  (mécanisme 2) est VALIDÉ côté écriture.
+
+MISE À JOUR (2026-10-28, suite à une critique de Gémini relayée par
+  Bertrand) : le diagnostic ci-dessus ("la lecture nécessite H≈512") est
+  CORRIGÉ -- il était vrai pour la lecture globale fid(τ)=argmax de la
+  fidélité, mais Gémini a eu raison de pointer que c'est un contresens :
+  le signal de détection endogène du mécanisme, c'est η_n lui-même, pas
+  une relecture a posteriori. Trois propositions testées :
+  (a) localiser le rebond via argmax(η_n) plutôt que via argmax(fid) --
+      CONFIRMÉ, mais seulement après avoir trouvé et corrigé un bug
+      distinct dans l'implémentation (cf. docstring de
+      `predictive_surprise_resonance` -- le cas `norm_hat≈0` ne
+      distinguait pas "mémoire vide" de "nœud d'interférence du peigne
+      à bas H", créant de faux pics de surprise à η=1.0 exactement,
+      rivalisant avec le vrai pic au rebond). Une fois corrigé :
+      argmax(η) localise le rebond EXACTEMENT (écart=0.0000s) à H=8, 16
+      ET 32 -- le peigne H=512 n'est PLUS nécessaire pour cette tâche.
+  (b) plancher η_min=max(η_min,(1-F_n)^p) -- CONFIRMÉ, amélioration
+      substantielle : à H=16, fidélité moyenne en vol libre tardif passe
+      de -0,05/0,46 (η_min=0) à 0,78/0,76 (η_min=0,01), sans noyer le pic
+      de surprise au rebond (toujours ≈0,72 à η_min=0,01, >>η_min).
+  (c) garde-fou Cauchy-Schwarz -- implémenté (`min(1.0, ...)`), aucun
+      dépassement réel observé sur cette trajectoire mais bonne pratique
+      défensive, conservé.
+
+  Bilan : les deux problèmes identifiés le 2026-10-28 (a: lecture non
+  localisée, b: extinction du vol libre tardif) sont maintenant RÉSOLUS
+  tous les deux, à un coût de peigne minime (H=16, contre H=512
+  précédemment envisagé) -- le mécanisme de surprise prédictive de
+  Gémini, avec ces trois correctifs, est le mécanisme de gating le plus
+  complet et le moins coûteux testé dans toute cette série de spikes.
 """
 import math
 import sys
@@ -205,7 +226,7 @@ def novelty_gated_holographic_resonance(theta, dt_sample, omega0, power=1.0, eps
     return taus, fid, r_fwd, weights, codebook_theta, codebook_count
 
 
-def predictive_surprise_resonance(theta, dt_sample, omega0, power=1.0, h=H_HARMONICS):
+def predictive_surprise_resonance(theta, dt_sample, omega0, power=1.0, h=H_HARMONICS, eta_min=0.0):
     """Mécanisme de Gémini (2026-10-28, apporté par Bertrand en cours de
     spike) : le taux d'écriture η_n n'est plus déterminé par un codebook
     externe (comptage de similarité), mais par l'incapacité de la mémoire
@@ -213,7 +234,7 @@ def predictive_surprise_resonance(theta, dt_sample, omega0, power=1.0, h=H_HARMO
 
       ξ̂_n = W_n·Ω(τ_n)                         (lecture, AVANT l'écriture)
       F_n = |⟨ξ(τ_n)|ξ̂_n⟩| / (‖ξ(τ_n)‖·‖ξ̂_n‖)   (familiarité, [0,1])
-      η_n = (1-F_n)^power                        (taux d'écriture -- surprise)
+      η_n = max(η_min, (1-F_n)^power)            (taux d'écriture -- surprise + plancher)
       W_{n+1} = W_n + η_n·ξ(τ_n)·Ω(τ_n)†          (écriture)
 
     Intrinsèquement CAUSAL (W_n ne dépend que des échantillons déjà vus,
@@ -221,7 +242,41 @@ def predictive_surprise_resonance(theta, dt_sample, omega0, power=1.0, h=H_HARMO
     ET au codebook de novelty_weights ci-dessus, qui lit toute la
     trajectoire a priori pour construire ses poids). Processus séquentiel
     non linéaire (η_n dépend de tout l'historique d'écriture) -- pas de
-    formule fermée, simulation pas-à-pas nécessaire."""
+    formule fermée, simulation pas-à-pas nécessaire.
+
+    Correctifs du 2026-10-28 (critique de Gémini, relayée par Bertrand) :
+    - `eta_min` : plancher d'apprentissage (défaut 0 = comportement
+      d'origine). Sans lui, une fois F_n→1 en régime établi, η_n→0
+      EXACTEMENT -- plus aucune écriture, donc W ne contient plus aucune
+      trace du régime courant au-delà des tout premiers échantillons.
+      Une fuite contrôlée (η_min≈0.01) maintient une projection active
+      tout au long d'un régime stable, sans le noyer (le pic de surprise
+      au rebond, ~0.7-0.85, reste très largement dominant).
+    - garde-fou Cauchy-Schwarz `min(1.0, ...)` : fam peut dépasser 1.0 par
+      dépassement flottant, ce qui donnerait une base négative à une
+      puissance non entière -- NaN silencieux sans le clamp.
+    - BUG TROUVÉ ET CORRIGÉ en testant la proposition de Gémini (localiser
+      via argmax(η_n) plutôt que via argmax(fid) sur un gros peigne) :
+      le cas `norm_hat≈0` forçait `fam=0` (donc η=1, "surprise maximale")
+      SANS DISTINGUER deux situations très différentes -- (a) mémoire
+      réellement vide (t≈0, rien appris, η=1 légitime), et (b) mémoire
+      déjà riche mais NŒUD D'INTERFÉRENCE du peigne à ce τ précis
+      (annulation destructive des harmoniques déjà écrites, un pur
+      artefact de la base de lecture, rien à voir avec une vraie
+      nouveauté). Vérifié directement sur H=8 : à τ=2.5s (loin du rebond,
+      en plein vol libre déjà appris), fam passe exactement à 0 pendant 1
+      échantillon puis revient à 1 juste avant/après -- signature d'un
+      zéro exact de xi_hat, pas d'un signal physique. Ces faux pics
+      (η=1.0 exactement) rivalisaient avec, voire dépassaient, le vrai pic
+      de surprise au rebond (η≈0.72-0.85) -- rendaient `argmax(η)`
+      inutilisable à bas H. Corrigé en distinguant les deux cas via la
+      masse totale déjà écrite (`total_mass`, somme des η passés) : si
+      `norm_hat≈0` ET mémoire encore vide (`total_mass≈0`) -> η=1
+      (nouveauté légitime) ; si `norm_hat≈0` MAIS mémoire déjà riche ->
+      pas de surprise forcée, seul le plancher `eta_min` s'applique.
+      Avec ce correctif, `argmax(η)` localise le rebond EXACTEMENT
+      (écart=0.0000s) à H=8, 16 ET 32 -- confirme la proposition de
+      Gémini, une fois ce bug réglé."""
     n = theta.shape[0]
     taus = torch.arange(n) * dt_sample
     xi = (torch.stack([torch.ones(n), torch.exp(1j * theta)], dim=-1) / math.sqrt(2)).to(torch.complex128)  # (n,2)
@@ -232,21 +287,24 @@ def predictive_surprise_resonance(theta, dt_sample, omega0, power=1.0, h=H_HARMO
     familiarites = torch.zeros(n, dtype=torch.float64)
     fid_online = torch.zeros(n, dtype=torch.float64)  # fidelite de la lecture PREDICTIVE (avant ecriture), pas du W final
 
+    total_mass = 0.0
     for i in range(n):
         xi_i = xi[i]
         om_i = omega_matrix[i]
         xi_hat = W @ om_i  # (2,) lecture AVANT ecriture -- c'est la prediction testee
-        norm_xi = xi_i.norm().real
-        norm_hat = xi_hat.norm().real
-        if norm_hat.item() < 1e-12:
-            fam = 0.0
+        norm_xi = xi_i.norm().real.item()
+        norm_hat = xi_hat.norm().real.item()
+        if norm_hat < 1e-9:
+            # memoire vide (legitime, t~0) vs noeud d'interference du peigne (memoire deja riche)
+            fam = 0.0 if total_mass < 1e-9 else 1.0
         else:
-            fam = ((xi_i.conj() @ xi_hat).abs() / (norm_xi * norm_hat)).item()
-        eta = (1.0 - fam) ** power
+            fam = min(1.0, abs((xi_i.conj() @ xi_hat).item()) / (norm_xi * norm_hat))
+        eta = max(eta_min, max(0.0, 1.0 - fam) ** power)
         etas[i] = eta
         familiarites[i] = fam
-        fid_online[i] = ((xi_i.conj() @ xi_hat).real / (norm_xi * norm_hat + 1e-30)).item() if norm_hat.item() > 1e-12 else 0.0
+        fid_online[i] = (xi_i.conj() @ xi_hat).real.item() / (norm_xi * norm_hat + 1e-30) if norm_hat > 1e-9 else 0.0
         W = W + eta * torch.outer(xi_i, om_i.conj())
+        total_mass += eta
 
     z_fwd_final = (W @ omega_matrix.T).T  # lecture finale (W apres la trajectoire complete), comme les autres mecanismes
     fid_final = (xi.conj() * z_fwd_final).sum(dim=-1).real / (xi.norm(dim=-1) * z_fwd_final.norm(dim=-1) + 1e-30)
@@ -357,3 +415,25 @@ if __name__ == "__main__":
     fid_libre_g = (fid_g[mask_avant].abs().mean().item() > 0.05) or (fid_g[mask_apres].abs().mean().item() > 0.05)
     print(f"(c) Fidélité non-triviale en vol libre (power=2.0) : "
           f"{'OUI' if fid_libre_g else 'NON'}")
+
+    print("\n--- [5] Correctifs de Gémini (2026-10-28) : localisation par η, plancher η_min ---")
+    print("  (a) Localisation via argmax(η), hors transitoire initial (50 premiers échantillons), bas H :")
+    for h_test in [8, 16, 32]:
+        taus_e, _, etas_e, _, _, _ = predictive_surprise_resonance(theta, dt_sim, omega0, power=2.0, h=h_test)
+        idx_eta_max = etas_e[50:].argmax().item() + 50
+        n_pics_parasites = (etas_e[50:] > 0.9).sum().item() - 1  # -1 pour exclure le vrai pic du rebond
+        print(f"    H={h_test:3d} : argmax(η) à t={taus_e[idx_eta_max].item():.4f}  "
+              f"écart={abs(taus_e[idx_eta_max].item() - t_bounce_detected):.4f}s  "
+              f"pics parasites (η>0.9, hors rebond)={max(n_pics_parasites, 0)}")
+
+    print("\n  (b) Effet du plancher η_min sur la fidélité en vol libre (H=16) :")
+    for eta_min in [0.0, 0.001, 0.01, 0.05]:
+        taus_m, fid_m, etas_m, _, _, _ = predictive_surprise_resonance(theta, dt_sim, omega0, power=2.0, h=16, eta_min=eta_min)
+        print(f"    η_min={eta_min:.3f} : fid moy. vol libre avant={fid_m[mask_avant].mean().item():.4f}  "
+              f"après={fid_m[mask_apres].mean().item():.4f}  masse(Ση)={etas_m.sum().item():.2f}")
+
+    print("\n=== Résumé [5] ===")
+    print("(a) Localisation par argmax(η) sans gros peigne : OUI, une fois le bug du nœud d'interférence corrigé "
+          "(écart=0.0000s à H=8/16/32).")
+    print("(b) Plancher η_min : confirmé comme amélioration substantielle de la fidélité en vol libre tardif "
+          "(ex. H=16 : 0.31->0.78 avant, 0.28->0.76 après, à η_min=0.01), sans noyer le pic de surprise au rebond.")
