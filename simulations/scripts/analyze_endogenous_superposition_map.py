@@ -1,13 +1,13 @@
-"""⚠️ PARTIELLEMENT OBSOLÈTE (2026-10-28, même jour) : `compute_superposition_map`
-mesure A(x,y)/ψ(x,y) à la position FINALE des trajectoires (t1 figé,
-θ=cause Δθ_initiale), pas intégrées sur leur parcours -- diagnostiqué par
-Gémini comme déconnecté de la vraie dynamique (W_statique, pas une carte
-spatio-temporelle). REMPLACÉ par `analyze_time_integrated_superposition_map.py`
-(A,ψ intégrés sur toute la trajectoire, θ=direction instantanée) pour
-toute question de topologie causale/détection de cols. Le PRINCIPE
-endogène ci-dessous (R=|ψ|/A sans base externe) reste correct et est
-repris tel quel dans le remplaçant -- seule l'intégration temporelle
-manquait.
+"""⚠️ DONNÉES D'ENTRÉE À CORRIGER (2026-10-28, précision de Bertrand : ne
+pas confondre méthode et données) : la MÉTHODE (R=|ψ|/A, endogène, sans
+base externe) reste valide -- c'est l'objet auquel `compute_superposition_map`
+l'applique qui est erroné : A(x,y)/ψ(x,y) mesurés à la position FINALE
+des trajectoires (t1 figé, θ=cause Δθ_initiale), pas intégrées sur leur
+parcours -- diagnostiqué par Gémini comme déconnecté de la vraie
+dynamique (W_statique, pas une carte spatio-temporelle). Pour toute
+question de topologie causale/détection de cols, utiliser
+`analyze_time_integrated_superposition_map.py` (même principe R=|ψ|/A,
+mais A,ψ intégrés sur toute la trajectoire, θ=direction instantanée).
 
 Carte de superposition ENDOGÈNE (2026-10-28) -- reformulation de Gémini,
 validée par Bertrand, qui remplace la mesure précédente
