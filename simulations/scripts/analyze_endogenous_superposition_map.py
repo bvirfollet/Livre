@@ -75,6 +75,23 @@ DECISION : cette mesure remplace `analyze_holographic_recall_superposition.py`
   servir de signal endogène pour toute question future de ce programme de
   recherche (ex. détecter automatiquement les "cols" -- cf. programme en
   5 points de Bertrand, point 4 : topologies de contraintes fortes/faibles).
+
+CORRECTIF (2026-10-28, signalé par Bertrand -- "il manque l'indication de
+  l'état d'origine" et "le graphe manque de symétrie") : deux défauts de
+  visualisation corrigés, aucun recalcul de fond.
+  (1) Marqueur de l'état d'origine (x0,y0) + flèche de direction θ0
+      ajouté sur les deux panneaux.
+  (2) Bug de TRANSPOSITION trouvé en creusant le second point : `a_img`/
+      `r_img` sont construits avec la convention `[i,j]=(x=coords[i],
+      y=coords[j])` (héritée de `build_grid_coordinates_sized`), mais
+      `imshow` suppose `[ligne,colonne]=(y,x)` -- l'image affichée était
+      donc transposée par rapport à la géométrie réelle (cause probable
+      du "manque de symétrie" signalé -- le disque, en particulier,
+      chevauchait incorrectement la zone de présence avant correctif).
+      Corrigé en transposant (`.T`) juste avant `imshow` -- toutes les
+      valeurs R/A elles-mêmes étaient correctes, seul l'agencement
+      spatial affiché était faux. Même correctif appliqué dans
+      `analyze_col_detection.py`, qui réutilise ce module.
 """
 import math
 import sys
@@ -143,28 +160,46 @@ if __name__ == "__main__":
     print(f"fraction de pixels quasi purs (R>0.9) : {(r_visited > 0.9).mean() * 100:.1f}%")
 
     # --- figure ---
+    # CORRECTIF (2026-10-28, Bertrand) : les tableaux (a_img, r_img, ...) sont
+    # construits avec la convention [i,j] = (x=coords[i], y=coords[j]) --
+    # imshow suppose [ligne,colonne] = (y,x), donc l'image affichee SANS
+    # transposition etait inversee par rapport a la geometrie reelle
+    # (cause probable du "manque de symetrie" signale). On transpose tout
+    # juste avant imshow ; les coordonnees physiques (x_phys,y_phys,
+    # phys_x_vec/phys_y_vec) restent, elles, correctes telles quelles
+    # (deja indexees [i,j]->(x,y) vrai, utilisees pour les marqueurs).
     fig, axes = plt.subplots(1, 2, figsize=(13, 6))
 
     extent = [x_phys.min().item(), x_phys.max().item(), y_phys.min().item(), y_phys.max().item()]
 
+    def mark_origin(ax):
+        ax.plot(x0, y0, marker="o", markersize=10, color="black", markeredgecolor="white",
+                markeredgewidth=1.5, zorder=7, label="état d'origine (x0,y0)")
+        ax.annotate("", xy=(x0 + 2.5 * math.cos(theta0), y0 + 2.5 * math.sin(theta0)), xytext=(x0, y0),
+                    arrowprops=dict(arrowstyle="->", color="black", linewidth=2), zorder=7)
+
     ax = axes[0]
-    im0 = ax.imshow(a_img, origin="lower", extent=extent, cmap="viridis")
+    im0 = ax.imshow(a_img.T, origin="lower", extent=extent, cmap="viridis")
     ax.set_title("A(x,y) -- présence (volume de trajectoires)")
     ax.set_xlabel("x")
     ax.set_ylabel("y")
-    disk = plt.Circle((0, 0), 3.0, fill=False, color="white", linewidth=1.5, linestyle="--")
+    disk = plt.Circle((0, 0), 3.0, fill=False, color="#ff00ff", linewidth=2.5, linestyle="-", label="disque", zorder=5)
     ax.add_patch(disk)
+    mark_origin(ax)
+    ax.legend(loc="upper right", fontsize=7)
     fig.colorbar(im0, ax=ax, fraction=0.046)
 
     ax2 = axes[1]
     r_display = r_img.copy()
     r_display[~mask_visited] = float("nan")
-    im1 = ax2.imshow(r_display, origin="lower", extent=extent, cmap="RdYlBu", vmin=0, vmax=1)
+    im1 = ax2.imshow(r_display.T, origin="lower", extent=extent, cmap="RdYlBu", vmin=0, vmax=1)
     ax2.set_title("R(x,y) = |ψ|/A -- cohérence (1=col déterministe, 0=superposition)")
     ax2.set_xlabel("x")
     ax2.set_ylabel("y")
-    disk2 = plt.Circle((0, 0), 3.0, fill=False, color="black", linewidth=1.5, linestyle="--")
+    disk2 = plt.Circle((0, 0), 3.0, fill=False, color="#ff00ff", linewidth=2.5, linestyle="-", label="disque", zorder=5)
     ax2.add_patch(disk2)
+    mark_origin(ax2)
+    ax2.legend(loc="upper right", fontsize=7)
     fig.colorbar(im1, ax=ax2, fraction=0.046)
 
     fig.suptitle(f"Billard de Sinaï -- faisceau θ0={theta0}±{delta_theta} rad, M={n_train}, t1={t1}")
