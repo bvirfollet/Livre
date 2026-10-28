@@ -1,4 +1,15 @@
-"""Détection automatique des COLS via R(x,y) (2026-10-28) -- point (4) du
+"""⚠️ OBSOLÈTE (2026-10-28, même jour) : ce script mesure A(x,y)/R(x,y) à
+la position FINALE des trajectoires (t1 figé), pas intégrées sur leur
+parcours -- diagnostiqué par Gémini comme un objet mathématique
+déconnecté (W_statique cause(t0)→effet(t1), pas une vraie carte
+spatio-temporelle). Résultat : 10 cols dont 7 sans aucun support local
+réel (cf. section "SUPPORT LOCAL RÉEL DE W" plus bas), et un classement
+par flux J qui rate le col du disque. REMPLACÉ par
+`analyze_time_integrated_superposition_map.py` (A,R intégrés sur toute la
+trajectoire -- 1 seul col net, exactement au disque, J=53,4). Gardé pour
+archive/traçabilité de la démarche, pas comme référence physique.
+
+Détection automatique des COLS via R(x,y) (2026-10-28) -- point (4) du
 programme en 5 points de Bertrand : "quelles topologies de causes
 probables/conséquences possibles sont la signature de contraintes fortes
 ou faibles ?"

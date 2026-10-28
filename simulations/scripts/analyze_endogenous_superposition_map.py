@@ -1,4 +1,15 @@
-"""Carte de superposition ENDOGÈNE (2026-10-28) -- reformulation de Gémini,
+"""⚠️ PARTIELLEMENT OBSOLÈTE (2026-10-28, même jour) : `compute_superposition_map`
+mesure A(x,y)/ψ(x,y) à la position FINALE des trajectoires (t1 figé,
+θ=cause Δθ_initiale), pas intégrées sur leur parcours -- diagnostiqué par
+Gémini comme déconnecté de la vraie dynamique (W_statique, pas une carte
+spatio-temporelle). REMPLACÉ par `analyze_time_integrated_superposition_map.py`
+(A,ψ intégrés sur toute la trajectoire, θ=direction instantanée) pour
+toute question de topologie causale/détection de cols. Le PRINCIPE
+endogène ci-dessous (R=|ψ|/A sans base externe) reste correct et est
+repris tel quel dans le remplaçant -- seule l'intégration temporelle
+manquait.
+
+Carte de superposition ENDOGÈNE (2026-10-28) -- reformulation de Gémini,
 validée par Bertrand, qui remplace la mesure précédente
 (`analyze_holographic_recall_superposition.py`, NON CONCLUANTE -- base
 externe ξ_A/ξ_B imposée, artefact d'oscillation du peigne temporel).
