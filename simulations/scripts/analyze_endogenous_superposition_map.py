@@ -16,12 +16,12 @@ externe ξ_A/ξ_B imposée, artefact d'oscillation du peigne temporel).
 
 Constat de Gémini : le bloc 2x2 porte DÉJÀ son propre voltmètre de
 superposition, sans aucune base externe ni peigne temporel. Pour un
-"nœud spatial" (un pixel de la grille) traversé par M trajectoires
+"nœud spatial" (un pixel de la grille) traversé par N_traj trajectoires
 possibles (un FAISCEAU de conditions initiales voisines θ0±Δθ, pas une
 trajectoire unique) :
 
-  Z = Σ_{k=1}^{M} (1, e^{iθ_k})/√2 = (1/√2)·(A, ψ)
-  A = M                              (canal présence -- volume de trajectoires)
+  Z = Σ_{k=1}^{N_traj} (1, e^{iθ_k})/√2 = (1/√2)·(A, ψ)
+  A = N_traj                              (canal présence -- volume de trajectoires)
   ψ = Σ_k e^{iθ_k}                   (canal phase -- somme vectorielle des directions)
   R = |ψ|/A ∈ [0,1]                  (paramètre d'ordre de Kuramoto local)
 
@@ -55,7 +55,7 @@ PORTÉE : réutilise entièrement `build_training_set`, `gauss_real` (le
   visualisation.
 
 RESULTAT (2026-10-28) : CONFIRMÉ, sans ambiguïté, et sans artefact.
-  Faisceau θ0=0,3±0,2 rad, M=2000 trajectoires, t1=30 (0 à 2 rebonds sur
+  Faisceau θ0=0,3±0,2 rad, N_traj=2000 trajectoires, t1=30 (0 à 2 rebonds sur
   le disque selon la trajectoire précise du faisceau).
   - R(x,y) varie sur toute sa plage possible (min=0,026 max=0,992,
     médiane=0,647) -- ni dégénéré à 1 partout (aucune information) ni à 0
@@ -119,15 +119,15 @@ from scripts.spike_sinai_retrodiction_bloc2x2 import GRID_SIDE, K_RESOLUTION, ga
 
 
 def compute_superposition_map(train_pairs, delta_thetas, K=K_RESOLUTION):
-    """A(x,y), psi(x,y), R(x,y) sur toute la grille -- somme sur les M
+    """A(x,y), psi(x,y), R(x,y) sur toute la grille -- somme sur les N_traj
     trajectoires du faisceau, aucune base externe, aucun temps."""
     x_grid, y_grid = build_grid_coordinates_sized(GRID_SIDE)
     x_phys, y_phys = x_grid * PHYS_SCALE, y_grid * PHYS_SCALE
 
     gauss_effets = torch.stack([
         gauss_real(x_phys, y_phys, xf, yf) for _, _, (xf, yf), _ in train_pairs
-    ])  # (M, N) reel positif -- "combien ce pixel ressemble a la sortie de la trajectoire i"
-    v_cause = torch.exp(1j * K * torch.tensor(delta_thetas))  # (M,) e^{iK*Delta_theta_i}
+    ])  # (N_traj, N) reel positif -- "combien ce pixel ressemble a la sortie de la trajectoire i"
+    v_cause = torch.exp(1j * K * torch.tensor(delta_thetas))  # (N_traj,) e^{iK*Delta_theta_i}
 
     a_map = gauss_effets.sum(dim=0)  # (N,) reel positif
     psi_map = (gauss_effets.to(torch.complex128) * v_cause.unsqueeze(-1)).sum(dim=0)  # (N,)
@@ -146,7 +146,7 @@ if __name__ == "__main__":
     n_train = 2000
     seed = 0
 
-    print(f"faisceau : θ0={theta0} ± {delta_theta} rad, M={n_train} trajectoires, t1={t1}")
+    print(f"faisceau : θ0={theta0} ± {delta_theta} rad, N_traj={n_train} trajectoires, t1={t1}")
     train_pairs = build_training_set(x0, y0, theta0, speed, delta_theta, t1, n_train, seed=seed)
 
     gen = torch.Generator().manual_seed(seed)
@@ -213,7 +213,7 @@ if __name__ == "__main__":
     ax2.legend(loc="upper right", fontsize=7)
     fig.colorbar(im1, ax=ax2, fraction=0.046)
 
-    fig.suptitle(f"Billard de Sinaï -- faisceau θ0={theta0}±{delta_theta} rad, M={n_train}, t1={t1}")
+    fig.suptitle(f"Billard de Sinaï -- faisceau θ0={theta0}±{delta_theta} rad, N_traj={n_train}, t1={t1}")
     fig.tight_layout()
     out_path = "docs/results/endogenous_superposition_map_2026-10-28.png"
     fig.savefig(out_path, dpi=150)

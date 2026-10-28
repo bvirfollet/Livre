@@ -87,7 +87,7 @@ if __name__ == "__main__":
     seed = 0
     record_every = 200
 
-    print(f"faisceau : (x0,y0)=({x0},{y0})  θ0={theta0} ± {delta_theta} rad, M={n_train}, t1={t1}")
+    print(f"faisceau : (x0,y0)=({x0},{y0})  θ0={theta0} ± {delta_theta} rad, N_traj={n_train}, t1={t1}")
     trajectories, delta_thetas = simulate_beam(x0, y0, theta0, speed, delta_theta, t1, n_train, seed,
                                                 record_every=record_every)
 
@@ -220,7 +220,7 @@ if __name__ == "__main__":
     fig.colorbar(im3, ax=ax4, fraction=0.046)
 
     fig.suptitle(f"Topologie cols/plaines (3e exemple, tir vers mur, t1 long) -- (x0,y0)=({x0},{y0}) "
-                 f"θ0={theta0}±{delta_theta} rad, M={n_train}, t1={t1}")
+                 f"θ0={theta0}±{delta_theta} rad, N_traj={n_train}, t1={t1}")
     fig.tight_layout()
     out_path = "docs/results/reanalyze_time_integrated_cols_wall_2026-10-28.png"
     fig.savefig(out_path, dpi=150)

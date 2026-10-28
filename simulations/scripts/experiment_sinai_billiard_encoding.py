@@ -14,14 +14,14 @@ Le module code la position (et son incertitude spatiale), la phase
 code la direction/vitesse -- sans ça, la "cause" n'aurait aucune
 information cinétique (amnésie cinétique signalée par Gémini).
 
-Construction de `W` -- hétéro-associative, sur `M` exemples (PAS un
+Construction de `W` -- hétéro-associative, sur `N_traj` exemples (PAS un
 seul couple comme `W_seq`) : `ξ_cause_i` est construit depuis la
 condition initiale RÉELLEMENT tirée pour l'essai `i` (pas une cause
 "canonique" répétée -- sinon `W` serait de rang 1 et ne pourrait
 jamais encoder une distribution multi-modale) :
-  W = (1/M) Σ_i ξ_effet_i · ξ_cause_i†
+  W = (1/N_traj) Σ_i ξ_effet_i · ξ_cause_i†
 Interroger `W` avec une cause-requête `ξ_query` donne
-`W@ξ_query = (1/M)Σ_i⟨ξ_cause_i|ξ_query⟩·ξ_effet_i` -- une moyenne des
+`W@ξ_query = (1/N_traj)Σ_i⟨ξ_cause_i|ξ_query⟩·ξ_effet_i` -- une moyenne des
 effets pondérée par la ressemblance de chaque essai à la requête,
 exactement le comportement attendu d'une mémoire associative à noyau.
 

@@ -8,7 +8,7 @@ présence/cohérence qu'à la POSITION FINALE (x_f,y_f) à t1=30 -- une table
 de correspondance cause(t0)→effet(t1) figée, PAS le vrai W holographique
 temporel (W_chrono=Σηₙξ(τₙ)Ω(τₙ)† de `spike_holographic_novelty.py`).
 Conséquence directe, déjà mesurée dans la session précédente : au col du
-disque, ZÉRO trajectoire à moins de 2 unités, même à M=8000 -- parce qu'à
+disque, ZÉRO trajectoire à moins de 2 unités, même à N_traj=8000 -- parce qu'à
 t=30, toutes les billes ont quitté le disque depuis longtemps (rebond
 vers t≈5) et se sont accumulées dans une caustique lointaine. Le A(x,y)
 mesuré près du disque n'était qu'un artefact de queue gaussienne d'une
@@ -17,8 +17,8 @@ bille passée au large, pas une vraie présence.
 Correctif : intégrer la présence et la phase sur TOUTE la trajectoire,
 pas seulement son point final --
 
-  A(x,y)  = Σ_{m=1}^{M} ∫₀^{t1} g_σ(x-x_m(t), y-y_m(t)) dt
-  ψ(x,y)  = Σ_{m=1}^{M} ∫₀^{t1} e^{iθ_m(t)} · g_σ(x-x_m(t), y-y_m(t)) dt
+  A(x,y)  = Σ_{m=1}^{N_traj} ∫₀^{t1} g_σ(x-x_m(t), y-y_m(t)) dt
+  ψ(x,y)  = Σ_{m=1}^{N_traj} ∫₀^{t1} e^{iθ_m(t)} · g_σ(x-x_m(t), y-y_m(t)) dt
   R(x,y)  = |ψ(x,y)| / A(x,y)
 
 θ_m(t) = direction INSTANTANÉE de la trajectoire m à l'instant t (pas la
@@ -41,9 +41,9 @@ PORTÉE : réutilise `simulate_sinai_trajectory` (déjà validé) --
 
 RESULTAT (2026-10-28) : CONFIRME le diagnostic de Gémini, de façon nette.
 
-  Support réel au disque (anneau à ±1 unité du bord, M=2000) : A moyen
+  Support réel au disque (anneau à ±1 unité du bord, N_traj=2000) : A moyen
   =1107,84 (max=5887,17), R moyen=0,733 -- CONTRE un support quasi nul
-  (0 cas à <1 unité, parfois 0 à <2 unités même à M=8000) avec l'ancienne
+  (0 cas à <1 unité, parfois 0 à <2 unités même à N_traj=8000) avec l'ancienne
   mesure figée à t1. Confirme exactement le diagnostic : au disque,
   100% des trajectoires du faisceau passent réellement par là au moment
   du rebond -- ce n'est qu'à t1=30 (figé) qu'elles n'y sont plus.
@@ -99,7 +99,7 @@ BOX_HALF_PHYS = 10.0
 
 
 def simulate_beam(x0, y0, theta0, speed, delta_theta, t1, n_samples, seed, record_every=200, dt=0.001):
-    """Simule M trajectoires du faisceau, retient la trajectoire COMPLÈTE
+    """Simule N_traj trajectoires du faisceau, retient la trajectoire COMPLÈTE
     sous-échantillonnée (pas seulement le point final). Retourne une
     liste de (ts, xs, ys) par trajectoire + les Δθ tirés (diagnostic)."""
     gen = torch.Generator().manual_seed(seed)
@@ -182,7 +182,7 @@ if __name__ == "__main__":
     seed = 0
     record_every = 200  # dt=0.001 -> echantillon tous les 0.2 temps
 
-    print(f"faisceau : θ0={theta0} ± {delta_theta} rad, M={n_train} trajectoires, t1={t1}, "
+    print(f"faisceau : θ0={theta0} ± {delta_theta} rad, N_traj={n_train} trajectoires, t1={t1}, "
           f"échantillon temporel tous les {record_every * 0.001:.2f} unités de temps")
     trajectories, delta_thetas = simulate_beam(x0, y0, theta0, speed, delta_theta, t1, n_train, seed,
                                                 record_every=record_every)
@@ -284,7 +284,7 @@ if __name__ == "__main__":
     fig.colorbar(im1, ax=ax2, fraction=0.046)
 
     fig.suptitle(f"Superposition intégrée dans le temps -- faisceau θ0={theta0}±{delta_theta} rad, "
-                 f"M={n_train}, t1={t1}")
+                 f"N_traj={n_train}, t1={t1}")
     fig.tight_layout()
     out_path = "docs/results/time_integrated_superposition_map_2026-10-28.png"
     fig.savefig(out_path, dpi=150)

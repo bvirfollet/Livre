@@ -2,13 +2,13 @@
 du PIVOT (2026-10-28), proposition de Gémini relayée par Bertrand, pour
 fermer le point 3 du programme (oracle à deux segments Cause→Col→Cible).
 
-Idée : au lieu de séparer la mémoire temporelle (W∈C^{2×H}, surprise η_n,
+Idée : au lieu de séparer la mémoire temporelle (M∈C^{2×H}, surprise η_n,
 `spike_holographic_novelty.py`, VALIDÉE) et les cartes spatiales
 intégrées (A(x,y),R(x,y), `analyze_time_integrated_superposition_map.py`,
 VALIDÉES), fusionner les deux dans un seul état :
 
   ξ(τ_n) = g(x(τ_n),y(τ_n)) ⊗ (1,e^{iKθ(τ_n)})/√2 ∈ C^{2N}   (N=GRID_SIDE²)
-  W = Σ_n η_n·ξ(τ_n)·Ω(τ_n)† ∈ C^{2N×H}                      (même règle causale)
+  M = Σ_n η_n·ξ(τ_n)·Ω(τ_n)† ∈ C^{2N×H}                      (même règle causale)
 
 Portée volontairement réduite pour cette première étape (sur les deux
 proposées par Gémini -- "vérification du pivot" puis "test comparatif de
@@ -17,7 +17,7 @@ pivot, pas encore l'oracle à deux segments complet (question distincte,
 plus lourde, hors scope ici -- règle des 2h).
 
 Choix de scope, actés avant de coder (cf. discussion avec Bertrand) :
-  - UNE SEULE trajectoire (pas un faisceau de M) -- une écriture
+  - UNE SEULE trajectoire (pas un faisceau de N_traj) -- une écriture
     séquentielle causale sur plusieurs trajectoires indépendantes n'a de
     sens que si on les enchaîne arbitrairement (chaque trajectoire
     recommence à τ=0), ce qui casserait la causalité globale du
@@ -33,7 +33,7 @@ Trajectoire réutilisée (déjà caractérisée dans `spike_holographic_novelty.
 `spike_holographic_salience.py`) : x0,y0=(-8,0.3), θ0=0.02, t_max=12,
 un seul rebond réel sur le disque à t≈5.027.
 
-Question (binaire) : ξ_col=W·Ω(τ_col), lu à τ_col=argmax(η_n), "allume"-t-il
+Question (binaire) : ξ_col=M·Ω(τ_col), lu à τ_col=argmax(η_n), "allume"-t-il
   précisément la gaussienne spatiale au point de contact réel sur le
   disque (erreur de localisation petite devant le pas de grille), ET la
   phase du canal directionnel à ce pixel correspond-elle à la direction
@@ -50,13 +50,13 @@ Contraintes identifiées a priori :
     lecture se transpose sans dégradation à cette dimension plus grande.
 
 Protocole de test minimal :
-  [1] Construction séquentielle de W∈C^{2N×H} sur la trajectoire unique,
+  [1] Construction séquentielle de M∈C^{2N×H} sur la trajectoire unique,
       mêmes formules que `predictive_surprise_resonance` (η_min=0.01,
       power=2.0), étendues au canal spatial.
   [2] τ_col=argmax(η_n) -- vérifier qu'il correspond au vrai rebond
       (comparaison directe, déjà attendu robuste d'après le spike
       précédent).
-  [3] ξ_col=W·Ω(τ_col) -- extraire le canal présence (reshape N→grille),
+  [3] ξ_col=M·Ω(τ_col) -- extraire le canal présence (reshape N→grille),
       trouver le pixel dominant, comparer à la position réelle du
       rebond sur le disque. Extraire la phase au pixel dominant,
       comparer à la direction réelle à cet instant.
@@ -85,11 +85,11 @@ RESULTAT (2026-10-28) : OUI -- pivot validé, avec une correction de
   critères) : τ_col à t=5,0300 (écart=0,001s), pixel dominant à
   (-2,82;0,26) -- écart spatial=0,213 (moins d'un demi pas de grille),
   phase=2,424 rad contre 2,854 rad réel -- écart=24,7°<29° (seuil fixé a
-  priori). **PIVOT VALIDÉ** sur les deux critères. Coût : W∈C^{3200×64},
+  priori). **PIVOT VALIDÉ** sur les deux critères. Coût : M∈C^{3200×64},
   204 800 coefficients complexes (~3,2 Mo en complex128) -- toujours
   modeste, mais 8x plus que l'estimation initiale de Gémini (H=8,
   25 600 coefficients, ~200 Ko) ; À COMPARER avant de généraliser à un
-  faisceau complet (coût multiplié par M).
+  faisceau complet (coût multiplié par N_traj).
 
 DECISION : l'idée centrale de Gémini (fusion spatio-temporelle par
   produit tensoriel ξ=g(x,y)⊗direction, écriture causale η_n inchangée)
@@ -103,7 +103,7 @@ DECISION : l'idée centrale de Gémini (fusion spatio-temporelle par
   oracle à deux segments Cause→Col→Cible) -- NON FAITE ici, hors scope
   de ce spike (règle des 2h), explicitement la suite proposée par
   Gémini. Portée de ce spike : une seule trajectoire, pas un faisceau --
-  l'extension à M trajectoires (pour construire le "territoire physique"
+  l'extension à N_traj trajectoires (pour construire le "territoire physique"
   moyenné évoqué par Gémini) reste une question ouverte distincte.
 """
 import math
@@ -123,8 +123,8 @@ K_DIRECTION = 1.0  # direction brute pour cette etape -- cf. docstring
 
 
 def build_spatiotemporal_pivot(xs, ys, theta, dt_sample, omega0, power=2.0, h=8, eta_min=0.01, k=K_DIRECTION):
-    """Construit W in C^{2N x H} sequentiellement (regle causale deja
-    validee, etendue au canal spatial). Retourne W, les eta_n, taus, et
+    """Construit M in C^{2N x H} sequentiellement (regle causale deja
+    validee, etendue au canal spatial). Retourne M, les eta_n, taus, et
     le omega_matrix (pour la relecture au pivot)."""
     n_grid = GRID_SIDE * GRID_SIDE
     x_grid, y_grid = build_grid_coordinates_sized(GRID_SIDE)
@@ -134,7 +134,7 @@ def build_spatiotemporal_pivot(xs, ys, theta, dt_sample, omega0, power=2.0, h=8,
     taus = torch.arange(n) * dt_sample
     omega_matrix = harmonic_comb(taus, omega0, h).to(torch.complex128)  # (n,H)
 
-    W = torch.zeros(2 * n_grid, h, dtype=torch.complex128)
+    M = torch.zeros(2 * n_grid, h, dtype=torch.complex128)
     etas = torch.zeros(n, dtype=torch.float64)
     total_mass = 0.0
 
@@ -146,7 +146,7 @@ def build_spatiotemporal_pivot(xs, ys, theta, dt_sample, omega0, power=2.0, h=8,
         xi_i = torch.outer(g_i.to(torch.complex128), dir_i).reshape(-1)  # (2N,) = g_i (x) dir_i
 
         om_i = omega_matrix[i]  # (H,)
-        xi_hat = W @ om_i  # (2N,) lecture AVANT ecriture
+        xi_hat = M @ om_i  # (2N,) lecture AVANT ecriture
         norm_xi = xi_i.norm().real.item()
         norm_hat = xi_hat.norm().real.item()
         if norm_hat < 1e-9:
@@ -155,10 +155,10 @@ def build_spatiotemporal_pivot(xs, ys, theta, dt_sample, omega0, power=2.0, h=8,
             fam = min(1.0, abs((xi_i.conj() @ xi_hat).item()) / (norm_xi * norm_hat))
         eta = max(eta_min, max(0.0, 1.0 - fam) ** power)
         etas[i] = eta
-        W = W + eta * torch.outer(xi_i, om_i.conj())
+        M = M + eta * torch.outer(xi_i, om_i.conj())
         total_mass += eta
 
-    return W, etas, taus, omega_matrix, x_phys, y_phys
+    return M, etas, taus, omega_matrix, x_phys, y_phys
 
 
 if __name__ == "__main__":
@@ -187,10 +187,10 @@ if __name__ == "__main__":
     print(f"rebond détecté : t={t_bounce:.4f}  position réelle=({x_bounce_true:.4f},{y_bounce_true:.4f})  "
           f"direction après={theta_apres_true:.4f} rad")
 
-    print("\n--- [1] Construction séquentielle de W∈C^{2N×H} ---")
-    W, etas, taus, omega_matrix, x_phys, y_phys = build_spatiotemporal_pivot(
+    print("\n--- [1] Construction séquentielle de M∈C^{2N×H} ---")
+    M, etas, taus, omega_matrix, x_phys, y_phys = build_spatiotemporal_pivot(
         xs_t, ys_t, theta, record_every * dt_sim, omega0, power=2.0, h=64, eta_min=0.01)
-    print(f"  W shape = {tuple(W.shape)}  ({W.shape[0]*W.shape[1]} coefficients complexes)")
+    print(f"  M shape = {tuple(M.shape)}  ({M.shape[0]*M.shape[1]} coefficients complexes)")
 
     print("\n--- [2] τ_col = argmax(η_n) ---")
     transient_guard = 20  # exclut le "eta=1 a memoire vide" du tout premier echantillon (meme artefact
@@ -200,8 +200,8 @@ if __name__ == "__main__":
     print(f"  τ_col détecté à t={t_col:.4f}  (écart au vrai rebond={abs(t_col - t_bounce):.4f}s)  "
           f"η_col={etas[idx_col].item():.4f}")
 
-    print("\n--- [3] Lecture du pivot ξ_col = W·Ω(τ_col) ---")
-    xi_col = W @ omega_matrix[idx_col]  # (2N,)
+    print("\n--- [3] Lecture du pivot ξ_col = M·Ω(τ_col) ---")
+    xi_col = M @ omega_matrix[idx_col]  # (2N,)
     n_grid = GRID_SIDE * GRID_SIDE
     xi_col_grid = xi_col.reshape(n_grid, 2)  # (N,2) : (presence, presence*phase)
     presence = xi_col_grid[:, 0].abs()  # canal presence (reel en theorie, abs par securite numerique)
@@ -230,10 +230,10 @@ if __name__ == "__main__":
 
     print("\n--- Balayage de H (règle des ≥3 tentatives) -- diagnostic de l'écart angulaire initial à H=8 ---")
     for h_test in [8, 16, 32, 64, 128, 256]:
-        W_t, etas_t, taus_t, om_t, _, _ = build_spatiotemporal_pivot(xs_t, ys_t, theta, record_every * dt_sim,
+        M_t, etas_t, taus_t, om_t, _, _ = build_spatiotemporal_pivot(xs_t, ys_t, theta, record_every * dt_sim,
                                                                       omega0, power=2.0, h=h_test, eta_min=0.01)
         idx_col_t = etas_t[20:].argmax().item() + 20
-        xi_col_t = (W_t @ om_t[idx_col_t]).reshape(GRID_SIDE * GRID_SIDE, 2)
+        xi_col_t = (M_t @ om_t[idx_col_t]).reshape(GRID_SIDE * GRID_SIDE, 2)
         presence_t = xi_col_t[:, 0].abs()
         idx_pix_t = presence_t.argmax().item()
         x_piv_t, y_piv_t = x_phys[idx_pix_t].item(), y_phys[idx_pix_t].item()

@@ -39,7 +39,7 @@ sous-ensemble à R_retro élevé.
 
 RESULTAT (2026-10-27) : OUI, validé sur les 3 vérifications, avec une
   réserve statistique honnête sur la queue extrême.
-  [1] Cas trivial M=1 : wᵢ=1,0 exactement, R_retro=1,0 par construction.
+  [1] Cas trivial N_traj=1 : wᵢ=1,0 exactement, R_retro=1,0 par construction.
   [2] Rétrodiction sur 500 trajectoires de test fraîches (seed=777, jamais
       vues par W) : vue CUMULATIVE par seuil R_retro>=t (plus robuste que
       des tranches disjointes, qui instabilisent la corrélation à petit
@@ -57,7 +57,7 @@ RESULTAT (2026-10-27) : OUI, validé sur les 3 vérifications, avec une
       façon MONOTONE SANS EXCEPTION sur les 10 seuils testés
       (0,00489->0,00154, facteur ×3,2) -- signal robuste même dans la
       queue à petit n, où la corrélation ne l'est plus.
-  [3] Garde-fou cohérence (cas dégénéré M=1) : confirmé en [1].
+  [3] Garde-fou cohérence (cas dégénéré N_traj=1) : confirmé en [1].
 
 DECISION : la rétrodiction bayésienne (W†) sur mémoire bloc 2x2 est
   validée -- R_retro est un indice de confiance FIABLE (pas un artefact),
@@ -71,7 +71,7 @@ DECISION : la rétrodiction bayésienne (W†) sur mémoire bloc 2x2 est
   dans un feat séparé, pas dans ce spike (règle des 2h).
 
 Protocole de test minimal :
-  [1] Vérification algébrique -- cas trivial à 1 exemple (M=1) : un seul
+  [1] Vérification algébrique -- cas trivial à 1 exemple (N_traj=1) : un seul
       exemple d'entraînement doit dominer totalement (wᵢ=1, R_retro=1).
   [2] Rétrodiction sur 500 trajectoires de test tenues à l'écart
       (seed=777, jamais vues par W), vue cumulative par seuil R_retro>=t.
@@ -113,13 +113,13 @@ def run_retrodiction(x0, y0, theta0, speed, delta_theta, t1, n_train, n_test, se
 
     gauss_effets_train = torch.stack([
         gauss_real(x_phys, y_phys, xf, yf) for _, _, (xf, yf), _ in train_pairs
-    ])  # (M, N) reel positif
-    v_cause_train = torch.exp(1j * K * torch.tensor(delta_thetas_train))  # (M,) e^{iK*Delta_theta_i}
+    ])  # (N_traj, N) reel positif
+    v_cause_train = torch.exp(1j * K * torch.tensor(delta_thetas_train))  # (N_traj,) e^{iK*Delta_theta_i}
 
     results = []
     for dtheta_test, (_, _, (xf_test, yf_test), _) in zip(delta_thetas_test, test_pairs):
         gauss_goal = gauss_real(x_phys, y_phys, xf_test, yf_test)
-        w = gauss_effets_train @ gauss_goal  # (M,) reel positif, w_i=<gauss_effet_i|gauss_goal>
+        w = gauss_effets_train @ gauss_goal  # (N_traj,) reel positif, w_i=<gauss_effet_i|gauss_goal>
 
         z0 = w.sum() / math.sqrt(2)
         z1 = (w.to(torch.complex128) * v_cause_train).sum() / math.sqrt(2)
@@ -165,7 +165,7 @@ if __name__ == "__main__":
     t1 = 100.0
     n_train = 200
 
-    print("--- [1] Cas trivial M=1 (un seul exemple d'entrainement) ---")
+    print("--- [1] Cas trivial N_traj=1 (un seul exemple d'entrainement) ---")
     single_results = run_retrodiction(x0, y0, theta0, speed, delta_theta, t1, 1, 1, seed_train=999, seed_test=999)
     print(f"  R_retro = {single_results[0]['r_retro']:.6f}  (doit valoir 1.0)\n")
 

@@ -113,8 +113,8 @@ RESULTAT LARGEUR : balayage de level_fraction (0,3/0,5/0,7, règle des ≥3
   seuil, pas de divergence). MAIS les 10/10 cols sont classés "OUVERT"
   (minorant seulement, pas une largeur exacte) : le balayage sort de la
   zone visitée par le faisceau avant de franchir le seuil, dans au moins
-  une des deux directions. Diagnostiqué (pas supposé) : tester M=8000
-  (×4) au lieu de M=2000 ne change quasiment rien à la surface couverte
+  une des deux directions. Diagnostiqué (pas supposé) : tester N_traj=8000
+  (×4) au lieu de N_traj=2000 ne change quasiment rien à la surface couverte
   (972 contre 946 pixels sur 1600) -- ce n'est PAS un problème de densité
   d'échantillonnage, c'est structurel : le faisceau couvre un CORRIDOR
   fini (en forme d'éventail/branches), pas un disque plein autour de
@@ -190,7 +190,7 @@ DECISION J/S_plaine : la méthode fonctionne et élimine effectivement les
   en aval (près de (0;7,5)), pas par le rebond lui-même.
 
   Vérification rapide à t1 plus court (6,0 et 10,0 au lieu de 30,0,
-  mêmes θ0/Δθ/M) : AUCUN col ne passe les filtres de détection à ces
+  mêmes θ0/Δθ/N_traj) : AUCUN col ne passe les filtres de détection à ces
   horizons (0 cols retenus les deux fois, seulement 127 et 242 pixels
   visités sur 1600) -- la structure de points-selles significative
   n'existe tout simplement pas encore à ces échelles de temps, le
@@ -210,7 +210,7 @@ SUPPORT LOCAL RÉEL DE W (2026-10-28, question de Bertrand -- "combien de
   mécanisme de gating par surprise/nouveauté (η_n, `spike_holographic_novelty.py`)
   n'intervient dans ce W -- celui-ci est le W hétéro-associatif SPATIAL
   de `compute_superposition_map`/`build_training_set`, une somme PLATE
-  sur M=2000 trajectoires, sans aucune pondération d'apprentissage. Mais
+  sur N_traj=2000 trajectoires, sans aucune pondération d'apprentissage. Mais
   la préoccupation reste fondée sous une autre forme : A(x,y) est un
   poids gaussien CONTINU (σ=1), pas un nombre de cas -- un col peut
   afficher un A non négligeable sans qu'AUCUNE trajectoire n'atterrisse
@@ -218,13 +218,13 @@ SUPPORT LOCAL RÉEL DE W (2026-10-28, question de Bertrand -- "combien de
   gaussiennes lointaines.
 
 RESULTAT : mesuré directement (distance euclidienne entre la position
-  finale EXACTE des M trajectoires et chaque col, pas le noyau) --
+  finale EXACTE des N_traj trajectoires et chaque col, pas le noyau) --
   3 des 10 cols seulement ont un vrai support local (13, 2-3, 29-42 cas
-  selon M à moins de 1 unité physique). **7 des 10 ont ZÉRO trajectoire
+  selon N_traj à moins de 1 unité physique). **7 des 10 ont ZÉRO trajectoire
   à moins de 1 unité** -- leur A non nul vient entièrement de
   recouvrements à 2-3 unités. Le pire cas : le col à la surface du
   disque (-1,79;-1,79) a ZÉRO cas à moins de 2 UNITÉS, même testé à
-  M=8000 (×4) -- son A=2,26 et son R=0,610 sont construits uniquement à
+  N_traj=8000 (×4) -- son A=2,26 et son R=0,610 sont construits uniquement à
   partir de 115 trajectoires situées à 2-3 unités, une zone géométrique
   structurellement vide, pas un problème de densité d'échantillonnage
   (confirmé : M×4 ne change rien à ce chiffre, exactement comme pour la
@@ -233,7 +233,7 @@ RESULTAT : mesuré directement (distance euclidienne entre la position
 DECISION SUPPORT LOCAL : CONFIRME la préoccupation de Bertrand, pour une
   raison différente du gating -- R est non fiable sur la majorité des
   cols détectés, PAS parce que trop peu d'exemples existent au total
-  (M=2000 est large), mais parce que le faisceau laisse des POCHES
+  (N_traj=2000 est large), mais parce que le faisceau laisse des POCHES
   GÉOMÉTRIQUEMENT VIDES que seul le lissage gaussien comble
   artificiellement. Le col (-1,79;-1,79) -- celui qui touche directement
   le disque, le plus intéressant physiquement -- est précisément le
@@ -417,7 +417,7 @@ if __name__ == "__main__":
     n_train = 2000
     seed = 0
 
-    print(f"faisceau : θ0={theta0} ± {delta_theta} rad, M={n_train} trajectoires, t1={t1}")
+    print(f"faisceau : θ0={theta0} ± {delta_theta} rad, N_traj={n_train} trajectoires, t1={t1}")
     train_pairs = build_training_set(x0, y0, theta0, speed, delta_theta, t1, n_train, seed=seed)
     gen = torch.Generator().manual_seed(seed)
     delta_thetas = [(torch.rand((), generator=gen).item() * 2 - 1) * delta_theta for _ in range(n_train)]
@@ -614,7 +614,7 @@ if __name__ == "__main__":
     ax4.set_ylabel("y")
     fig.colorbar(im3, ax=ax4, fraction=0.046)
 
-    fig.suptitle(f"Topologie cols/plaines -- faisceau θ0={theta0}±{delta_theta} rad, M={n_train}, t1={t1}")
+    fig.suptitle(f"Topologie cols/plaines -- faisceau θ0={theta0}±{delta_theta} rad, N_traj={n_train}, t1={t1}")
     fig.tight_layout()
     out_path = "docs/results/col_detection_2026-10-28.png"
     fig.savefig(out_path, dpi=150)
