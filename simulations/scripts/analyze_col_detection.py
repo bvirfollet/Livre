@@ -186,6 +186,48 @@ DECISION J/S_plaine : la méthode fonctionne et élimine effectivement les
   col d'impact disque comme primaire avant que la caustique en aval ne
   prenne le dessus. Non résolu, prochaine étape naturelle si ce fil est
   repris.
+
+SUPPORT LOCAL RÉEL DE W (2026-10-28, question de Bertrand -- "combien de
+  'cas' ont servi à construire W ? avec un apprentissage proportionnel à
+  l'intérêt, W pourrait être mal définie"). Clarification d'abord : AUCUN
+  mécanisme de gating par surprise/nouveauté (η_n, `spike_holographic_novelty.py`)
+  n'intervient dans ce W -- celui-ci est le W hétéro-associatif SPATIAL
+  de `compute_superposition_map`/`build_training_set`, une somme PLATE
+  sur M=2000 trajectoires, sans aucune pondération d'apprentissage. Mais
+  la préoccupation reste fondée sous une autre forme : A(x,y) est un
+  poids gaussien CONTINU (σ=1), pas un nombre de cas -- un col peut
+  afficher un A non négligeable sans qu'AUCUNE trajectoire n'atterrisse
+  vraiment à proximité, uniquement par recouvrement de queues de
+  gaussiennes lointaines.
+
+RESULTAT : mesuré directement (distance euclidienne entre la position
+  finale EXACTE des M trajectoires et chaque col, pas le noyau) --
+  3 des 10 cols seulement ont un vrai support local (13, 2-3, 29-42 cas
+  selon M à moins de 1 unité physique). **7 des 10 ont ZÉRO trajectoire
+  à moins de 1 unité** -- leur A non nul vient entièrement de
+  recouvrements à 2-3 unités. Le pire cas : le col à la surface du
+  disque (-1,79;-1,79) a ZÉRO cas à moins de 2 UNITÉS, même testé à
+  M=8000 (×4) -- son A=2,26 et son R=0,610 sont construits uniquement à
+  partir de 115 trajectoires situées à 2-3 unités, une zone géométrique
+  structurellement vide, pas un problème de densité d'échantillonnage
+  (confirmé : M×4 ne change rien à ce chiffre, exactement comme pour la
+  surface totale visitée déjà diagnostiquée plus haut).
+
+DECISION SUPPORT LOCAL : CONFIRME la préoccupation de Bertrand, pour une
+  raison différente du gating -- R est non fiable sur la majorité des
+  cols détectés, PAS parce que trop peu d'exemples existent au total
+  (M=2000 est large), mais parce que le faisceau laisse des POCHES
+  GÉOMÉTRIQUEMENT VIDES que seul le lissage gaussien comble
+  artificiellement. Le col (-1,79;-1,79) -- celui qui touche directement
+  le disque, le plus intéressant physiquement -- est précisément le
+  moins fiable statistiquement. Implication directe pour tout le travail
+  précédent de cette session (classement par J, largeur du passage) :
+  ces résultats doivent être relus à la lumière de ce tableau de support
+  local, pas pris tels quels. Correction nécessaire, non faite ici :
+  soit élargir/multiplier le faisceau pour couvrir réellement le
+  voisinage de chaque col d'intérêt (pas un faisceau unique centré sur
+  θ0), soit pondérer/filtrer explicitement par le support local (cas<1.0
+  ou cas<2.0) en plus de A et J.
 """
 import math
 import sys
@@ -454,6 +496,20 @@ if __name__ == "__main__":
     print(f"  carrefour le plus massif : (x,y)=({phys_x_vec[idx_max_plaine]:+.2f},"
           f"{phys_y_vec[idx_max_plaine]:+.2f})  S_plaine={s_plaine[idx_max_plaine]:.2f}  "
           f"A={a_img[idx_max_plaine]:.2f}  R={r_img[idx_max_plaine]:.3f}")
+
+    print("\n--- Support local réel par col (question de Bertrand, 2026-10-28) : "
+          "A(x,y) est un poids gaussien CONTINU (σ=1), pas un nombre de cas ---")
+    print("  combien de trajectoires DISCRÈTES (position finale exacte, pas le noyau) tombent "
+          "réellement près de chaque col ?")
+    finals = np.array([[xf, yf] for _, _, (xf, yf), _ in train_pairs])
+    print(f"  {'(x,y) du col':>16} | {'A(pixel)':>9} | {'cas<1.0':>8} | {'cas<2.0':>8} | {'cas<3.0':>8}")
+    print("  " + "-" * 62)
+    for i, j, r_col, prom in sorted(cols, key=lambda c: -(a_img[c[0], c[1]] * c[2])):
+        xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
+        d = np.hypot(finals[:, 0] - xc, finals[:, 1] - yc)
+        n1, n2, n3 = int((d < 1.0).sum()), int((d < 2.0).sum()), int((d < 3.0).sum())
+        flag = "  <-- QUASI AUCUN SUPPORT LOCAL" if n1 == 0 and n2 <= 1 else ""
+        print(f"  ({xc:+6.2f},{yc:+6.2f}) | {a_img[i, j]:9.2f} | {n1:8d} | {n2:8d} | {n3:8d}{flag}")
 
     # --- figure ---
     # CORRECTIF (2026-10-28, Bertrand) : meme bug d'orientation que
