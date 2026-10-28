@@ -134,6 +134,58 @@ DECISION LARGEUR : la mesure est correcte et reproductible mais reste,
   force" d'une contrainte -- un col haut et large n'est pas aussi
   "serré" qu'un col plus bas mais étroit, deux notions orthogonales de
   ce programme de recherche (point 4).
+
+FLUX CAUSAL J=A·R ET CARTE DES PLAINES S_plaine=A·(1-R²) (2026-10-28,
+  proposition de Gémini -- "une region ou R≈1 n'est un VRAI col que si
+  elle est traversee par un volume reel de trajectoires, pas si c'est
+  trivialement pur parce que peu de trajectoires y passent").
+
+RESULTAT J : classement par flux décroissant, coude net (×1,8) après le
+  rang 2 -- 2 cols PRIMAIRES (J≥2,3 : (-8,97;+2,31) J=3,97 et
+  (-3,85;+8,46) J=2,94), 8 secondaires/fantômes. **Ce résultat NE
+  CONFIRME PAS l'attente de Gémini** ("le col primaire d'impact sur le
+  disque ressort en tête absolue") -- les deux cols directement adjacents
+  au disque ((+4,87;+0,26) J=1,41 et (-1,79;-1,79) J=1,38) restent dans
+  le peloton secondaire, pas en tête. Les deux cols réellement primaires
+  sont loin du disque (distance 6,3 et 6,3), mais tous deux bordent la
+  grande caustique massive identifiée indépendamment par S_plaine (voir
+  ci-dessous) -- leur J élevé vient d'une présence locale élevée (A=4,05
+  et 3,04) liée à CETTE caustique, pas à l'impact sur le disque. Honnête
+  à signaler : pour CE faisceau précis (θ0=0,3±0,2, t1=30 -- une fenêtre
+  de temps longue, bien après le rebond), le "col primaire" au sens du
+  flux J n'est pas l'impact disque -- hypothèse non confirmée telle
+  quelle, pas une erreur de méthode mais une divergence avec l'intuition
+  de départ, à creuser (peut-être avec un t1 plus court, plus proche du
+  rebond lui-même, où le flux disque dominerait davantage).
+
+RESULTAT S_plaine : carte calculée sur toute la grille, carrefour le
+  plus massif localisé à (+1,28;+8,46), S_plaine=121,55 (A=121,95,
+  R=0,057) -- correspond exactement à la tache jaune de A(x,y) déjà
+  repérée visuellement avant cette passe (la grande caustique de
+  divergence). S_plaine s'annule bien dans le vide et dans les cols
+  étroits, comme attendu -- carte qualitativement conforme à la
+  prédiction de Gémini.
+
+DECISION J/S_plaine : la méthode fonctionne et élimine effectivement les
+  cols fantômes en périphérie (A proche de 0) -- mais sur CE faisceau
+  précis, le classement par J révèle une structure DIFFÉRENTE de celle
+  anticipée : le flux causal dominant est capté par la grande caustique
+  en aval (près de (0;7,5)), pas par le rebond lui-même.
+
+  Vérification rapide à t1 plus court (6,0 et 10,0 au lieu de 30,0,
+  mêmes θ0/Δθ/M) : AUCUN col ne passe les filtres de détection à ces
+  horizons (0 cols retenus les deux fois, seulement 127 et 242 pixels
+  visités sur 1600) -- la structure de points-selles significative
+  n'existe tout simplement pas encore à ces échelles de temps, le
+  faisceau n'a pas eu le temps de développer une vraie topologie
+  cols/plaines (trop peu de divergence accumulée). Confirme que la
+  structure cols/plaines mesurée ici est un phénomène qui se développe
+  avec le temps d'intégration, pas une signature instantanée du rebond
+  seul -- cohérent avec, mais ne tranche pas encore, la question ouverte
+  de savoir si un t1 intermédiaire (entre 10 et 30) ferait émerger le
+  col d'impact disque comme primaire avant que la caustique en aval ne
+  prenne le dessus. Non résolu, prochaine étape naturelle si ce fil est
+  repris.
 """
 import math
 import sys
@@ -361,6 +413,48 @@ if __name__ == "__main__":
               f"largeur={w_narrow:.2f}{flag}  longueur_crête={w_wide:.2f}  aspect={aspect:.1f}  "
               f"dist_disque={dist_disk:+.2f}")
 
+    print("\n--- Flux causal J=A·R (proposition Gémini, 2026-10-28) -- tri des cols par volume réel, pas juste pureté ---")
+    cols_with_j = []
+    for i, j, r_col, prom, w_narrow, w_wide, angle, is_open in cols_with_width:
+        a_col = a_img[i, j]
+        j_flux = a_col * r_col
+        j2_flux = a_col * r_col ** 2
+        cols_with_j.append((i, j, r_col, prom, w_narrow, w_wide, angle, is_open, a_col, j_flux, j2_flux))
+
+    for i, j, r_col, prom, w_narrow, w_wide, angle, is_open, a_col, j_flux, j2_flux in \
+            sorted(cols_with_j, key=lambda c: -c[9]):
+        xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
+        dist_disk = math.hypot(xc, yc) - DISK_RADIUS_PHYS
+        print(f"  (x,y)=({xc:+.2f},{yc:+.2f})  R={r_col:.3f}  A={a_col:6.2f}  J=A·R={j_flux:6.2f}  "
+              f"J2=A·R²={j2_flux:6.2f}  largeur={w_narrow:.2f}  dist_disque={dist_disk:+.2f}")
+
+    j_values = np.array([c[9] for c in cols_with_j])
+    j_sorted = np.sort(j_values)[::-1]
+    print(f"\n  J trié décroissant : {[f'{v:.2f}' for v in j_sorted]}")
+    # seuil de significativite : plus grand ecart relatif dans la sequence triee (coude)
+    ratios = j_sorted[:-1] / np.maximum(j_sorted[1:], 1e-6)
+    cut_idx = int(np.argmax(ratios))
+    print(f"  plus grand saut relatif (coude) après le rang {cut_idx + 1} (J={j_sorted[cut_idx]:.2f} -> "
+          f"{j_sorted[cut_idx + 1]:.2f}, ratio=×{ratios[cut_idx]:.1f})")
+    j_threshold = (j_sorted[cut_idx] + j_sorted[cut_idx + 1]) / 2
+    cols_primary = [c for c in cols_with_j if c[9] >= j_threshold]
+    cols_secondary = [c for c in cols_with_j if c[9] < j_threshold]
+    print(f"  -> {len(cols_primary)} col(s) PRIMAIRE(S) (J≥{j_threshold:.2f}), "
+          f"{len(cols_secondary)} secondaire(s)/fantôme(s) (J<{j_threshold:.2f})")
+    for i, j, r_col, prom, w_narrow, w_wide, angle, is_open, a_col, j_flux, j2_flux in cols_primary:
+        xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
+        print(f"     PRIMAIRE : (x,y)=({xc:+.2f},{yc:+.2f})  R={r_col:.3f}  A={a_col:.2f}  J={j_flux:.2f}")
+
+    print("\n--- Carte des plaines S_plaine(x,y)=A·(1-R²) (proposition Gémini) ---")
+    s_plaine = a_img * (1 - r_img ** 2)
+    s_plaine_visited = s_plaine[mask_visited]
+    print(f"  S_plaine sur pixels atteints : min={s_plaine_visited.min():.2f} max={s_plaine_visited.max():.2f} "
+          f"médiane={np.median(s_plaine_visited):.2f}")
+    idx_max_plaine = np.unravel_index(np.argmax(s_plaine), s_plaine.shape)
+    print(f"  carrefour le plus massif : (x,y)=({phys_x_vec[idx_max_plaine]:+.2f},"
+          f"{phys_y_vec[idx_max_plaine]:+.2f})  S_plaine={s_plaine[idx_max_plaine]:.2f}  "
+          f"A={a_img[idx_max_plaine]:.2f}  R={r_img[idx_max_plaine]:.3f}")
+
     # --- figure ---
     # CORRECTIF (2026-10-28, Bertrand) : meme bug d'orientation que
     # analyze_endogenous_superposition_map.py -- tableaux indexes
@@ -369,8 +463,9 @@ if __name__ == "__main__":
     # (phys_x_vec/phys_y_vec, deja indexees correctement) restent
     # inchangees -- c'est ce decalage qui faisait apparaitre un "col"
     # comme isole/deconnecte de la zone coloree qu'il decrivait en realite.
-    fig, axes = plt.subplots(1, 2, figsize=(13, 6))
+    fig, axes = plt.subplots(2, 2, figsize=(13, 12))
     extent = [x_phys.min().item(), x_phys.max().item(), y_phys.min().item(), y_phys.max().item()]
+    j_set_primary = {(c[0], c[1]) for c in cols_primary}
 
     def mark_origin(ax):
         ax.plot(x0, y0, marker="o", markersize=10, color="black", markeredgecolor="white",
@@ -378,23 +473,27 @@ if __name__ == "__main__":
         ax.annotate("", xy=(x0 + 2.5 * math.cos(theta0), y0 + 2.5 * math.sin(theta0)), xytext=(x0, y0),
                     arrowprops=dict(arrowstyle="->", color="black", linewidth=2), zorder=7)
 
-    ax = axes[0]
+    ax = axes[0, 0]
     r_display = r_img.copy()
     r_display[~mask_visited] = np.nan
     im0 = ax.imshow(r_display.T, origin="lower", extent=extent, cmap="RdYlBu", vmin=0, vmax=1)
-    ax.set_title("R(x,y) -- cols détectés (points-selles, R≥0.6)")
+    ax.set_title("R(x,y) -- cols détectés, triés par flux J=A·R")
     disk = plt.Circle((0, 0), DISK_RADIUS_PHYS, fill=False, color="#ff00ff", linewidth=2.5, label="disque", zorder=5)
     ax.add_patch(disk)
     for i, j, r_col, prom, w_narrow, w_wide, angle, is_open in cols_with_width:
         xc, yc = phys_x_vec[i, j], phys_y_vec[i, j]
-        ax.plot(xc, yc, marker="*", markersize=14, color="black", markeredgecolor="white",
-                markeredgewidth=1, zorder=6)
-        # segment le long de la direction ETROITE (largeur du passage), longueur = w_narrow
+        is_primary = (i, j) in j_set_primary
+        marker_color = "gold" if is_primary else "gray"
+        marker_size = 20 if is_primary else 8
+        ax.plot(xc, yc, marker="*", markersize=marker_size, color=marker_color,
+                markeredgecolor="black", markeredgewidth=1, zorder=6)
         dx, dy = math.cos(angle) * w_narrow / 2, math.sin(angle) * w_narrow / 2
         style = ":" if is_open else "-"
         ax.plot([xc - dx, xc + dx], [yc - dy, yc + dy], color="lime", linewidth=2.5, linestyle=style, zorder=6)
-    ax.plot([], [], marker="*", markersize=14, color="black", markeredgecolor="white",
-             linestyle="none", label="col détecté")
+    ax.plot([], [], marker="*", markersize=20, color="gold", markeredgecolor="black",
+             linestyle="none", label=f"col PRIMAIRE (J≥{j_threshold:.1f})")
+    ax.plot([], [], marker="*", markersize=8, color="gray", markeredgecolor="black",
+             linestyle="none", label="col secondaire/fantôme")
     ax.plot([], [], color="lime", linewidth=2.5, label="largeur du passage (pointillé=minorant)")
     mark_origin(ax)
     ax.legend(loc="upper right", fontsize=7)
@@ -402,7 +501,7 @@ if __name__ == "__main__":
     ax.set_ylabel("y")
     fig.colorbar(im0, ax=ax, fraction=0.046)
 
-    ax2 = axes[1]
+    ax2 = axes[0, 1]
     det_display = det_h.copy()
     det_display[~mask_visited] = np.nan
     im1 = ax2.imshow(det_display.T, origin="lower", extent=extent, cmap="PuOr",
@@ -416,7 +515,33 @@ if __name__ == "__main__":
     ax2.set_ylabel("y")
     fig.colorbar(im1, ax=ax2, fraction=0.046)
 
-    fig.suptitle(f"Détection de cols causaux -- faisceau θ0={theta0}±{delta_theta} rad, M={n_train}, t1={t1}")
+    ax3 = axes[1, 0]
+    a_display = a_img.copy()
+    a_display[~mask_visited] = np.nan
+    im2 = ax3.imshow(a_display.T, origin="lower", extent=extent, cmap="viridis")
+    ax3.set_title("A(x,y) -- présence (volume de trajectoires)")
+    disk3 = plt.Circle((0, 0), DISK_RADIUS_PHYS, fill=False, color="#ff00ff", linewidth=2.5, label="disque", zorder=5)
+    ax3.add_patch(disk3)
+    mark_origin(ax3)
+    ax3.legend(loc="upper right", fontsize=7)
+    ax3.set_xlabel("x")
+    ax3.set_ylabel("y")
+    fig.colorbar(im2, ax=ax3, fraction=0.046)
+
+    ax4 = axes[1, 1]
+    s_display = s_plaine.copy()
+    s_display[~mask_visited] = np.nan
+    im3 = ax4.imshow(s_display.T, origin="lower", extent=extent, cmap="inferno")
+    ax4.set_title("S_plaine(x,y)=A·(1-R²) -- carrefours de redistribution massive")
+    disk4 = plt.Circle((0, 0), DISK_RADIUS_PHYS, fill=False, color="#00ffff", linewidth=2.5, label="disque", zorder=5)
+    ax4.add_patch(disk4)
+    mark_origin(ax4)
+    ax4.legend(loc="upper right", fontsize=7)
+    ax4.set_xlabel("x")
+    ax4.set_ylabel("y")
+    fig.colorbar(im3, ax=ax4, fraction=0.046)
+
+    fig.suptitle(f"Topologie cols/plaines -- faisceau θ0={theta0}±{delta_theta} rad, M={n_train}, t1={t1}")
     fig.tight_layout()
     out_path = "docs/results/col_detection_2026-10-28.png"
     fig.savefig(out_path, dpi=150)
