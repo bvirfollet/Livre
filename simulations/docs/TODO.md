@@ -766,4 +766,32 @@
   citant « Hopfield » pour BERT réel doit se limiter à l'équivalence de
   formule, jamais à la dynamique d'attracteur.
 
+- [x] **Oracle à deux segments (fermeture bicausale amont/aval) — fil gelé,
+  état documenté (2026-10-29)**, branche `dev/k-ana-faible-transfert-
+  unitaire`, trois spikes successifs (commits `3f1382c`, `58fdc85`,
+  `f4ff8da`). Question : un découpage de trajectoire en deux segments
+  (rétrodiction amont + propagation aval depuis un pivot reconstruit)
+  bat-il le saut direct sur `Sinai_billiard` chaotique ?
+  **Validé et acquis** : la détection endogène temporelle des ruptures
+  cinématiques par `argmax(η_n)` ; la topologie de champ spatiale
+  (`A`, `R`, `J`, `S_plaine`) intégrée sur le faisceau, qui localise le
+  col sans a priori externe (cf. travail antérieur col/J/width,
+  `docs/DevPlan.md`).
+  **Infirmé** : piloter la fermeture bicausale comme un solveur
+  balistique séquentiel (découpage discret en tronçons amont/aval
+  réinjectés point par point) — trois correctifs physiques appliqués
+  et vérifiés corrects un par un (dégagement de frontière radial,
+  distinction angle incident/réfléchi, fermeture bicausale déjà
+  correcte), un critère de sélection de pivot par minimax causal
+  (`P_k=η_k/max(τ_amont,τ_aval)` et sa variante gaussienne) testé et
+  infirmé à son tour (1/4 et 2/4 d'accord avec le meilleur pivot
+  empirique, pas mieux que le hasard) — cause de fond : `η_k` (surprise
+  locale en marche avant) n'est pas un proxy de la stabilité de la
+  trajectoire rétrograde qui en découle, dégénère en multiple quasi
+  constant de lui-même sur un cas temporellement symétrique et perd
+  tout pouvoir de discrimination. **Décision (Gémini/Bertrand,
+  2026-10-29) : clôture du spike, pas de nouveau proxy empirique
+  (« pure portée » notamment, explicitement écarté) — chantier gelé
+  sous cet état documenté, pas repris sans nouvelle idée structurelle.**
+
 <!-- Format : - [x] YYYY-MM-DD — description (commit: abc1234) -->
