@@ -14,6 +14,20 @@
 
 ## Priorité normale
 
+- [ ] **Réouverture conditionnelle — oracle à deux segments / fermeture
+  bicausale (2026-10-29)** : fil gelé (cf. Historique ci-dessous,
+  commits `3f1382c`/`58fdc85`/`f4ff8da`/`a47d7b7`) après infirmation du
+  solveur balistique séquentiel ET du critère minimax de sélection de
+  pivot (`η_k` n'est pas un proxy de la stabilité de la trajectoire
+  rétrograde). Ne pas reprendre en poursuivant un nouveau proxy
+  empirique ad hoc (déjà écarté explicitement par Gémini/Bertrand) —
+  **à rouvrir uniquement une fois établies les conditions correctes
+  d'une étude de rétrocausalité raisonnée** (un cadre qui fonde le choix
+  du pivot/de la segmentation sur autre chose qu'une surprise locale en
+  marche avant ou qu'un critère de portée improvisé) — condition de
+  réouverture non encore formulée, à poser avant tout nouveau spike sur
+  ce fil.
+
 - [ ] **Recherche séparée, long terme — professeur/tokenizer FRANÇAIS
   (2026-10-04)** : préférence explicite de Bertrand (francophone,
   notamment pour l'évaluation de la finesse du langage — nuance,
