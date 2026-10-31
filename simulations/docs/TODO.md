@@ -248,6 +248,47 @@
   lancées — coût de calcul à discuter avant, saut d'échelle important) :
   plan complet 10 géométries × 3 graines ; persistance à T=200 cycles.
 
+  **✅✅ CONFIRMATOIRE (z≥5σ) — plan 10×3 + persistance à 200 cycles
+  (2026-11-01)**, commit `180656a`. Plan allégé à T3/E4/E5 (proposition
+  de Bertrand pour réduire le coût) : 3 graines de bruit (`--noise-seed
+  1/2/3`) × 10 géométries chacune, 30 combinaisons (géométrie, graine)
+  comparées par paire (CRN) :
+
+  | comparaison | Δ moyen | erreur-type | z | cohérence |
+  |---|---|---|---|---|
+  | E4 − T3 | +0,1050 | 0,0095 | **11,09** | 29/30 positif |
+  | E5 − T3 | -0,0075 | 0,0142 | -0,53 | 13/30 (nul) |
+  | E4 − E5 | +0,1125 | 0,0119 | **9,44** | 29/30 positif |
+
+  Cohérent par graine (E4−T3 : +0,110/+0,112/+0,092 sur les graines
+  1/2/3). **z=11,09 et z=9,44 dépassent le seuil 5σ du projet — première
+  fois dans tout le fil triade.**
+
+  **200 cycles complets (3 géométries, T3/E4/E5)** : piège méthodologique
+  trouvé et corrigé — le point final brut (une seule évaluation, t=200)
+  donnait un écart E4-E5 quasi nul et incohérent en signe, artefact du
+  bruit d'évaluation à un seul point (écart-type binomial≈0,08, anticipé
+  par Bertrand). Corrigé en moyennant sur les 20% derniers cycles
+  (critère de stabilité déjà prescrit par la spec, section 8) :
+  E4−T3=+0,067 (3/3 positif), E5−T3=+0,008 (1/3), E4−E5=+0,058 (3/3).
+  **L'avantage d'E4 persiste à T=200 cycles, sans effacement.**
+
+  **Décision** : le résultat central (R3/E4 apprend un vrai vocabulaire
+  objet↔mot) est maintenant CONFIRMATOIRE au sens des règles Producteur
+  du projet. Reste avant toute citation dans `Simulations_API.md` : une
+  entrée `docs/test_plan.md` dédiée (n'existe pas encore pour `triade`)
+  et validation de la formulation exacte avec Bertrand — non fait ici.
+
+  **E4z (mémoire complexe à absorption moyenne fixée) — v2.3, premier
+  test R contre C de la mémoire : NÉGATIF propre (2026-11-01)**, commit
+  `180656a`, `scripts/triade_bicausale_v23.py`. 5 géométries, même
+  preset/sigma_y. E4z bat T3 (+0,085, z=2,26) mais **E4z − E4 (apparié) =
+  -0,015, z=-0,65 : aucune différence significative**. Donner à l'agent
+  un budget d'absorption réallouable (mais net nul par construction) ne
+  change rien de mesurable par rapport à une mémoire purement réfractive
+  — pas encore d'avantage pour la mémoire complexe à ce stade, premier
+  jalon vers la question C contre H (section 10 de la spec) reporté.
+
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
   et `contributions/claude/Revue_Claude_Analogie_Fig_Chaldni`) : hypothèse
