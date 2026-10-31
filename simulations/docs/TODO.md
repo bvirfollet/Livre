@@ -154,6 +154,37 @@
   jugé utile. Le correctif CRN lui-même est à adopter pour tout futur
   balayage sur ce fil (comparaisons appariées, variance réduite).
 
+  **⚠️ Résultat le plus important du fil à ce jour — l'avantage d'E1 est
+  un effet d'amortissement en masse, PAS un vocabulaire (2026-10-31)**,
+  `scripts/check_anechoic.py` (script d'une autre instance Claude,
+  identifié par Bertrand, résultat vérifié et documenté ici), commit
+  `8c2bc1d`. E1 garde l'essentiel de son avantage même sous un bruit de
+  réception ABSOLU (pas seulement relatif) : désignation(rel)=0,975,
+  désignation(abs)=0,950, contre T0=0,700/0,700 — donc PAS un artefact du
+  modèle de bruit relatif. **Mais** un absorbeur UNIFORME, SANS AUCUNE
+  structure spatiale apprise (`Re(W)=0`, `Im(W)` constant calé sur la
+  SEULE moyenne d'Im(W) d'E1, nouvelle condition témoin T3) ÉGALE OU
+  DÉPASSE la désignation d'E1 sur les deux métriques (0,975/0,975 contre
+  0,975/0,950). **Toute structure spatiale apprise par E1 — y compris sa
+  signature réelle à q≈k0 déjà confirmée
+  (`spike_triade_radial_spectrum_reflection.py`) — n'est donc PAS
+  l'ingrédient actif de son avantage en désignation.** Un pur effet
+  d'amortissement en masse (« chambre anéchoïque », supprime le
+  brouillage inter-scènes par réverbération/réflexions parasites dans la
+  cavité) suffit à le reproduire, sans aucun apprentissage. **Le récit
+  « E1 apprend un bon vocabulaire » doit être abandonné ou fortement
+  relativisé** comme explication de son avantage en désignation.
+  Réserve méthodologique relevée, non corrigée (n'invalide pas la
+  conclusion) : `P=Q=8` dans ce preset rend le test de taille utilisé
+  pour distinguer bruit d'émission/réception dans le script ambigu (il
+  applique probablement le bruit absolu aux deux, pas seulement à la
+  réception) — effet jugé mineur mais pas vérifié isolément. **Reste
+  ouvert** : la structure à q≈k0 d'E1 a-t-elle un rôle au-delà de
+  l'amortissement en masse sur une autre métrique (séparation
+  inter-scènes, cohérence R_m) ? T3 (absorbeur uniforme) à envisager
+  comme nouvelle condition témoin officielle du plan d'expérience
+  (section 7 de la spec) avant toute future comparaison E1 vs témoins.
+
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
   et `contributions/claude/Revue_Claude_Analogie_Fig_Chaldni`) : hypothèse
