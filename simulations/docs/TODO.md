@@ -100,8 +100,11 @@
   test (réseau/grating plutôt que rosace) — pas de conclusion sur un
   seul run.
 
-  **Correction de Gémini testée — spectre radial par bandes, réflexion
-  Z_A, dictionnaire frais — PARTIEL (2026-10-31)**,
+  **Correction de Bertrand testée** (attribution corrigée par Bertrand
+  lui-même, 2026-10-31 : bandes spectrales, miroir de Bragg et
+  dictionnaire périmé venaient de sa propre réponse, pas de Gémini — à
+  ne pas mélanger dans le journal à trois acteurs) **— spectre radial
+  par bandes, réflexion Z_A, dictionnaire frais — PARTIEL (2026-10-31)**,
   `spike_triade_radial_spectrum_reflection.py`, commit `3bf3152`. Trois
   points vérifiés avant implémentation (pas acceptés sur parole) :
   **(a) confirmé nettement** — E1 a bien une structure spectrale forte,
@@ -123,6 +126,33 @@
   évaluation, pas un effet du correctif. À refaire avec un flux rng
   séparé (ou plusieurs graines) avant de conclure sur le dictionnaire
   périmé.
+
+  **Correctif CRN appliqué, dictionnaire périmé INFIRMÉ proprement, sens
+  opposé (2026-10-31)**, `spike_triade_crn_lowpass_resonance.py`, commit
+  `b588588`. Flux `rng_train`/`rng_eval` séparés (évaluation reconstruite
+  à partir d'une graine pure fonction de `(noise_seed,1,t)`, indépendante
+  de l'historique) : test de cohérence vert (deux évaluations, même
+  graine, même W → métriques identiques à 6 décimales). Avec le confond
+  éliminé, T0 devient EXACTEMENT invariant au mode dictionnaire
+  (Δ=+0,000, contre -0,075 avant correctif — confirme que c'était bien
+  un artefact) — **et E4 (R3) se DÉGRADE légèrement avec le dictionnaire
+  rafraîchi (0,725→0,675, Δ=-0,050), l'inverse de l'hypothèse**. Le bug
+  de dictionnaire périmé N'EST PAS la cause de la sous-performance de
+  R3 — piste proposée deux fois (par Bertrand, relayée une fois comme
+  venant de Gémini), maintenant close par un test propre. Métrique
+  passe-bas corrigée en même temps (remplace la bande q≈0 vide par
+  construction du spike précédent — bug identifié : largeur de bande
+  exactement égale au pas de grille radial minimal, donc aucun bin non
+  nul possible) : fonctionne, non triviale (T1 mélangé à 0,02, T2/E1-E4
+  entre 0,11-0,19), mais sans corrélation exploitable avec la
+  désignation sur ce run. Hypothèse de résonance d'E1 (transmission +
+  stockage simultanés) testée avec une métrique jugée a posteriori mal
+  choisie (puissance agrégée sur canaux bruts plutôt que canal SVD
+  dominant) — résultat brut va dans le sens opposé (E1 au plus bas sur
+  les deux), mais NON CONCLUANT, la métrique ne répond pas à la question
+  posée — à refaire sur σ1²(T_BA) et le vecteur singulier dominant si
+  jugé utile. Le correctif CRN lui-même est à adopter pour tout futur
+  balayage sur ce fil (comparaisons appariées, variance réduite).
 
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
