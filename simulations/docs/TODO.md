@@ -100,6 +100,30 @@
   test (réseau/grating plutôt que rosace) — pas de conclusion sur un
   seul run.
 
+  **Correction de Gémini testée — spectre radial par bandes, réflexion
+  Z_A, dictionnaire frais — PARTIEL (2026-10-31)**,
+  `spike_triade_radial_spectrum_reflection.py`, commit `3bf3152`. Trois
+  points vérifiés avant implémentation (pas acceptés sur parole) :
+  **(a) confirmé nettement** — E1 a bien une structure spectrale forte,
+  à q≈k0 (0,465, >2× tout le reste), quasi nulle à 2k0 — la conclusion
+  « E1 n'a pas de structure » du spike précédent était prématurée
+  (mauvaise bande mesurée, pas absence de structure). **(b) et (c) NON
+  confirmés, en contradiction de direction avec l'hypothèse du miroir de
+  Bragg** : corr(frac_2k0, réflexion_A)=-0,089 (attendu positif) ;
+  corr(réflexion_A, désignation)=+0,405 (attendu négatif) — E1, la
+  MEILLEURE condition sur la désignation, a aussi la réflexion la PLUS
+  ÉLEVÉE de toutes. Le récit « réseau à 2k0 → miroir de Bragg → mauvaise
+  désignation » n'est pas soutenu sur ce run — la tension E3/E4 (haute
+  fraction 2k0, mauvaise désignation) reste INEXPLIQUÉE. **(d)
+  inconclusif, biais de méthode trouvé via le témoin T0** : rafraîchir
+  le dictionnaire à chaque cycle améliore E4 (+0,100) mais dégrade aussi
+  T0 (-0,075) — T0 est mécaniquement insensible à ce correctif
+  (`rule="none"` ignore `book`), donc ce changement n'est qu'un artefact
+  de reséquençage du flux `rng` partagé entre modes d'entraînement/
+  évaluation, pas un effet du correctif. À refaire avec un flux rng
+  séparé (ou plusieurs graines) avant de conclure sur le dictionnaire
+  périmé.
+
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
   et `contributions/claude/Revue_Claude_Analogie_Fig_Chaldni`) : hypothèse
