@@ -82,7 +82,8 @@
   `hopfield` (équivalence 1-pas), `weights` (projecteur HuggingFace), `glue`
   (harnais d'évaluation), `perceval` (pont photonique), `qpu` (accès matériel
   Quandela Cloud), `superposition` (Monte-Carlo Leggett-Garg, cf.
-  `docs/DevPlan.md`), `docs`.
+  `docs/DevPlan.md`), `triade` (triade de résonateurs bicausaux, Helmholtz,
+  cf. `docs/DevPlan.md`), `docs`.
 - Ne **jamais** ajouter de trailer `Co-Authored-By` ni aucune mention d'un
   modèle ou service d'IA.
 - **1 commit = 1 responsabilité** : si un diff touche > 1 scope logique,
