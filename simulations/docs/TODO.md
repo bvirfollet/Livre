@@ -67,6 +67,39 @@
   (spectre de Gram M2, critères d'intégration au dictionnaire section 6)
   pas encore extraites du JSON archivé ; balayage de `ε` (section 7).
 
+  **⚠️ Piège méthodologique trouvé (2026-10-31)** : le JSON archivé
+  ci-dessus ne contient PAS le W réel — `main()` exclut explicitement
+  `final_W_abs`/`final_field` avant d'écrire le JSON (seule une figure
+  PNG existe, et seulement pour une condition). Toute analyse future du
+  champ W doit ré-entraîner (déterministe, mêmes graines) via
+  `train_condition` (`spike_triade_residual_g_tensor_direction.py`), pas
+  relire le JSON.
+
+  **Résidu de g(x,y)⊗(1,e^{iKθ}) contre W appris (E4) — infirmé
+  (2026-10-31)**, `spike_triade_residual_g_tensor_direction.py`, commit
+  `c5d182b` : résidu relatif minimal 0,80-0,85 sur les deux agents, gain
+  du terme angulaire (K≥1 vs K=0) négligeable voire négatif. Diagnostic :
+  σ optimal bute sur la borne de recherche (quasi-plat sur toute la
+  zone) — W à 60 cycles n'a peut-être simplement pas encore la structure
+  spatiale nécessaire pour qu'un test de forme ait un sens ; à refaire à
+  T=200 cycles avant de généraliser.
+
+  **Spectre de puissance 2D de W, condition de Bragg |q|≈2k₀ — PARTIEL
+  (2026-10-31)**, `spike_triade_bragg_spectrum.py`, commit `aa58861` :
+  E3 (R2-log) et E4 (R3) montrent un enrichissement net (≈2,6-3,05×) de
+  l'énergie spectrale sur l'anneau |q-2k₀|<0,15k₀, sur les deux agents,
+  bien au-dessus du témoin T1 (≈0,6×) — T0 est un témoin dégénéré pour ce
+  test (W≡0 par construction sous `rule="none"`). E1 et E2 restent proches
+  ou sous le niveau du témoin. **Tension non résolue, à garder en tête** :
+  E3/E4 sont précisément les deux conditions avec la PIRE qualité de
+  vocabulaire dans le balayage ci-dessus (désignation 0,70, sous T0=0,85)
+  alors qu'E1 (meilleure désignation, 1,00) ne montre aucune structure à
+  2k₀ — si W était un « hologramme de la transaction » portant le
+  vocabulaire, on attendrait l'inverse. Hypothèse ni confirmée ni
+  infirmée globalement, piste à comprendre avant de changer de base de
+  test (réseau/grating plutôt que rosace) — pas de conclusion sur un
+  seul run.
+
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
   et `contributions/claude/Revue_Claude_Analogie_Fig_Chaldni`) : hypothèse
