@@ -223,6 +223,31 @@
   preset medium) ; affiner la grille de calibrage (sigma_y=1,5 tombe
   juste à la borne basse de [0,6;0,7], pas centré).
 
+  **✅ Contrôle le plus important du fil — étiquettes mélangées (E5),
+  confirme : E4 apprend un vrai vocabulaire (2026-10-31)**, condition
+  `R3shuf` ajoutée (dérangement des scènes redessiné à chaque cycle,
+  jamais la vraie scène ni la même erreur deux fois), commit `35b94b0`.
+  Demande de Bertrand, priorité 1 de ses « prochaines étapes » après le
+  résultat v2.2 : si l'avantage d'E4 disparaît avec des cibles fausses,
+  c'est bien l'association scène↔mot qui est apprise ; s'il reste,
+  R3 améliore autre chose. Même preset/sigma_y/géométries que le
+  résultat v2.2 (medium, sigma_y=1,5, 5 géométries) :
+
+  | condition | désignation | Δ vs T3 | z (apparié) |
+  |---|---|---|---|
+  | T3 | 0,605 | — | — |
+  | E4 | 0,705 | +0,100 | +4,47 |
+  | E5 | 0,550 | -0,055 | -1,72 |
+
+  E4 - E5 (apparié, CRN) : +0,155, z=+7,21. **L'avantage d'E4 disparaît
+  avec de fausses étiquettes, et devient même légèrement négatif**
+  (4/5 géométries E5≤T3) — contrôle net et sans ambiguïté. **R3 apprend
+  bien une association objet↔mot spécifique**, pas un effet générique
+  de séparation/discrimination qui aurait survécu à un mauvais
+  étiquetage. Reste à faire (priorités 2 et 3 de Bertrand, PAS
+  lancées — coût de calcul à discuter avant, saut d'échelle important) :
+  plan complet 10 géométries × 3 graines ; persistance à T=200 cycles.
+
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
   et `contributions/claude/Revue_Claude_Analogie_Fig_Chaldni`) : hypothèse
