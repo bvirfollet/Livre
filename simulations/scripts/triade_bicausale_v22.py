@@ -99,10 +99,42 @@ DECISION : premier résultat propre et positif du fil triade pour
   spec section 7 ; z=4,47 < seuil 5σ habituel du projet) -- mais c'est
   la première fois dans tout ce fil qu'une condition apprenante bat
   proprement son témoin sur une base méthodologique qui tient (curtains
-  + CRN + bruit absolu calibré + réel). Prochaine étape naturelle :
-  étendre à 10 géométries × 3 graines avant toute citation, et vérifier
-  si l'avantage d'E4 persiste à T=200 cycles complets (ce run reste au
-  preset medium, 60 cycles)."""
+  + CRN + bruit absolu calibré + réel).
+
+RESULTAT 2 (2026-10-31, contrôle demandé par Bertrand, priorité 1 de ses
+  "prochaines étapes") : condition E5 ajoutée -- R3 entraînée exactement
+  comme E4, mais contre une cible délibérément MAL étiquetée, un
+  dérangement redessiné à CHAQUE cycle (jamais la vraie scène, jamais la
+  même erreur deux fois -- cf. `rule="R3shuf"`, `cycle_gradient`). A
+  continue d'émettre le mot VRAI de la scène ; seule la cible utilisée
+  par R3 pour juger "bon"/"mauvais" est faussée. Même preset/sigma_y/
+  géométries que RESULTAT 1 (medium, sigma_y=1,5, 5 géométries),
+  comparaison appariée (CRN) :
+
+    condition   désignation   Δ vs T3   erreur-type   z (apparié)
+    T3          0,605         --        --            --
+    E4          0,705         +0,100    0,022         +4,47
+    E5          0,550         -0,055    0,032         -1,72
+
+    E4 - E5 (appariée) : +0,155  erreur-type=0,022  z=+7,21
+
+  **L'avantage d'E4 DISPARAÎT avec des étiquettes fausses -- et devient
+  même légèrement négatif** (4/5 géométries montrent E5 ≤ T3, une seule
+  légèrement au-dessus). L'écart E4 contre E5, à bruit et géométrie
+  strictement identiques (CRN), est énorme et sans ambiguïté (z=7,21).
+  C'est exactement le résultat prédit par Bertrand pour départager les
+  deux lectures : **R3 apprend bien une association objet↔mot
+  spécifique, pas un effet générique de discrimination/séparation qui
+  aurait survécu à un mauvais étiquetage.**
+
+DECISION 2 : le contrôle le plus important et le plus direct de ce fil
+  est passé -- l'avantage d'E4 EST un vocabulaire appris (association
+  correcte scène↔mot), pas un artefact de structure générique. Reste à
+  faire (priorités 2 et 3 de Bertrand, non lancées ici -- coût de calcul
+  à discuter avant de lancer, saut d'échelle important par rapport à ce
+  run) : étendre à 10 géométries × 3 graines avant toute citation
+  formelle ; vérifier si l'avantage persiste/grandit/s'efface à T=200
+  cycles complets (ce run reste au preset medium, 60 cycles)."""
 from __future__ import annotations
 
 import argparse
@@ -180,6 +212,12 @@ CONDITIONS = {
     "E2":  dict(rule="R2",    shuffle=False, sinai=None, curtains=True,  learn_imag=False),
     "E3":  dict(rule="R2log", shuffle=False, sinai=None, curtains=True,  learn_imag=False),
     "E4":  dict(rule="R3",    shuffle=False, sinai=None, curtains=True,  learn_imag=False),
+    # v2.2 control (Bertrand, 2026-10-31): R3 trained against MISLABELLED
+    # targets, redrawn every cycle (derangement, never the true scene) --
+    # tests whether E4's advantage over T3 is a genuine object<->word
+    # association, or a generic discrimination/separation effect that would
+    # survive even wrong labels.
+    "E5":  dict(rule="R3shuf", shuffle=False, sinai=None, curtains=True,  learn_imag=False),
     # legacy v2.1 behaviour, for reproduction only
     "E1c": dict(rule="R1",    shuffle=False, sinai=None, curtains=False, learn_imag=True),
     "E4c": dict(rule="R3",    shuffle=False, sinai=None, curtains=False, learn_imag=True),
@@ -352,6 +390,17 @@ def cycle_gradient(rule, geo, W, freqs, book, cfg, rng):
         return None
     G = np.zeros(geo.N, dtype=complex)
     scenes = cfg.scenes
+    wrong_scene = None
+    if rule == "R3shuf":
+        # fresh derangement every cycle (never the true scene) -- control
+        # for E4 (Bertrand, 2026-10-31): mislabelled targets, redrawn each
+        # cycle so no stable (even if wrong) mapping can be learned either.
+        perm = rng.permutation(len(scenes))
+        for i in range(len(perm)):
+            if perm[i] == i:
+                j = (i + 1) % len(perm)
+                perm[i], perm[j] = perm[j], perm[i]
+        wrong_scene = {scenes[i]: scenes[perm[i]] for i in range(len(scenes))}
     for m in scenes:
         V_s = geo.scene_potential(m, rng)               # slightly noisy presentation
         for n, k in enumerate(freqs):
@@ -368,6 +417,16 @@ def cycle_gradient(rule, geo, W, freqs, book, cfg, rng):
                 M_on = np.outer(u, u.conj())
                 M_off = sum(np.outer(book[(mm, n)]["u"], book[(mm, n)]["u"].conj())
                             for mm in scenes if mm != m)
+                _, _, J_on, g_on = transaction(sol, c, M_on)
+                _, _, J_off, g_off = transaction(sol, c, M_off)
+                delta = cfg.delta_rel * J_on
+                G += g_on / J_on - cfg.beta * g_off / (J_off + delta)
+            elif rule == "R3shuf":
+                m_wrong = wrong_scene[m]                # A still says v(m) truthfully;
+                u_wrong = book[(m_wrong, n)]["u"]        # the TARGET fed to R3 is wrong
+                M_on = np.outer(u_wrong, u_wrong.conj())
+                M_off = sum(np.outer(book[(mm, n)]["u"], book[(mm, n)]["u"].conj())
+                            for mm in scenes if mm != m_wrong)
                 _, _, J_on, g_on = transaction(sol, c, M_on)
                 _, _, J_off, g_off = transaction(sol, c, M_off)
                 delta = cfg.delta_rel * J_on
