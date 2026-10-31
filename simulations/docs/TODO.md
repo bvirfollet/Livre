@@ -33,11 +33,39 @@
   pour la condition T2, ni de la mémoire holographique spatio-temporelle
   `M` pour porter le vocabulaire émergent ; les deux restent à trancher
   plus tard, explicitement différées, pas écartées.
-  **Reste à faire** : balayage complet des conditions (T0/T1/T2/E1-E4),
-  plusieurs géométries/graines de bruit, mesures de vocabulaire
-  (canaux ouverts, spectre de Gram, cohérence de Kuramoto) et critères
-  de citation (spec sections 6-8) — rien de tout cela n'a encore été
-  lancé, seul le spike de faisabilité l'a été.
+  **Balayage exploratoire complet fait (2026-10-31)** — `--preset
+  medium`, T0/T1/T2/E1/E2/E3/E4, **une seule géométrie (seed 0), une
+  seule graine de bruit (seed 1)** — PAS le plan de répétition de la
+  spec (10 géométries × 3 graines, section 7), résultat archivé
+  (`docs/results/triade_bicausale_medium_exploratory_2026-10-31.json`/
+  `.png`). **Observation brute, honnête, à ne pas sur-interpréter** :
+
+  | condition | n_open | désignation | agree_AB | R_moyen |
+  |---|---|---|---|---|
+  | T0 (témoin, η=0) | 1,10 | 0,85 | 0,45 | 0,851 |
+  | T1 (témoin, W mélangés) | 1,05 | 0,725 | 0,575 | 0,779 |
+  | T2 (R2, disque Sinaï figé) | 1,35 | 0,825 | 0,675 | 0,827 |
+  | **E1 (R1, hebbienne v1)** | **1,35** | **1,00** | **0,85** | **0,972** |
+  | E2 (R2, adjointe) | 1,10 | 0,775 | 0,65 | 0,767 |
+  | E3 (R2-log, diversité) | 1,00 | 0,70 | 0,575 | 0,779 |
+  | E4 (R3, contrastive) | 1,05 | 0,70 | 0,60 | 0,785 |
+
+  **E1 (règle hebbienne locale, pas bicausale) dépasse nettement les
+  deux témoins sur toutes les mesures** sur ce run unique. **E2/E3/E4
+  (les trois règles adjointes/bicausales) ne dépassent PAS T0** sur la
+  désignation ni sur `R_moyen` — à l'opposé de la lecture anticipée par
+  la spec (section 8, « E2 > E1 renforcerait l'interprétation
+  bicausale »). **Aucune conclusion tirée à ce stade** : `n_runs=1`,
+  aucun intervalle de confiance, variance cycle-à-cycle visible dans le
+  journal brut (ex. désignation E1 retombe à 0,57 à t=50 avant de
+  remonter à 1,00 à t=60) — cohérent avec du bruit d'échantillonnage
+  (`n_test=8` présentations par scène par évaluation), pas
+  nécessairement un effet réel. **Reste à faire avant toute lecture
+  sérieuse** : le plan de répétition pré-enregistré de la spec (10
+  géométries × 3 graines), condition sine qua non avant de comparer les
+  conditions entre elles (section 7) ; mesures de vocabulaire fines
+  (spectre de Gram M2, critères d'intégration au dictionnaire section 6)
+  pas encore extraites du JSON archivé ; balayage de `ε` (section 7).
 
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
