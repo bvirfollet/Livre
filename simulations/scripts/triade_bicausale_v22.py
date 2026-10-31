@@ -134,7 +134,59 @@ DECISION 2 : le contrôle le plus important et le plus direct de ce fil
   à discuter avant de lancer, saut d'échelle important par rapport à ce
   run) : étendre à 10 géométries × 3 graines avant toute citation
   formelle ; vérifier si l'avantage persiste/grandit/s'efface à T=200
-  cycles complets (ce run reste au preset medium, 60 cycles)."""
+  cycles complets (ce run reste au preset medium, 60 cycles).
+
+RESULTAT 3 (2026-11-01, plan allégé 10×3 + test à 200 cycles, demandes 2
+  et 3 de Bertrand) : les deux franchissent, et c'est désormais
+  CONFIRMATOIRE au sens du projet (z≥5σ).
+
+  **Plan 10 géométries × 3 graines de bruit, réduit à T3/E4/E5** (coût
+  allégé comme suggéré par Bertrand -- divise le calcul par plus de 2),
+  preset medium, sigma_y=1,5, mêmes correctifs (curtains, CRN, bruit
+  absolu). 3 invocations séparées (`--noise-seed 1/2/3`, pas d'option
+  multi-graines dans le script), résultats archivés dans
+  `docs/results/triade_v22_10x3_seed{1,2,3}_2026-10-31.json`. Comparaison
+  appariée sur les 30 combinaisons (géométrie, graine) :
+
+    comparaison   moyenne Δ   erreur-type   z        positif
+    E4 - T3       +0,1050     0,0095        **11,09**   29/30
+    E5 - T3       -0,0075     0,0142        -0,53       13/30
+    E4 - E5       +0,1125     0,0119        **9,44**    29/30
+
+  Cohérent par graine (E4-T3 : +0,110/+0,112/+0,092 sur les graines
+  1/2/3 respectivement -- jamais d'inversion). **z=11,09 et z=9,44
+  dépassent le seuil 5σ habituel du projet** -- c'est la première fois
+  dans tout le fil triade qu'un résultat franchit ce seuil.
+
+  **200 cycles complets, 3 géométries (T3/E4/E5), même sigma_y** --
+  résultat archivé dans `docs/results/triade_v22_200cycles_3geoms_
+  2026-10-31.json`. Piège méthodologique rencontré et corrigé : le point
+  final brut (une seule évaluation à t=200) donnait un écart E4-E5 quasi
+  nul (+0,008, signe incohérent sur les 3 géométries) -- un artefact du
+  bruit d'évaluation à un seul point (n_test=8×5 scènes=40 tirages,
+  écart-type binomial≈0,08, exactement comme Bertrand l'avait anticipé).
+  Corrigé en moyennant sur les derniers 20% des cycles (critère de
+  stabilité déjà prescrit par la spec section 8) :
+
+    comparaison (moyenne sur les 20% derniers cycles)   Δ        erreur-type
+    E4 - T3                                             +0,0667  0,0159  (3/3 positif)
+    E5 - T3                                             +0,0083  0,0183  (1/3 positif)
+    E4 - E5                                              +0,0583  0,0249  (3/3 positif)
+
+  **L'avantage d'E4 PERSISTE à T=200 cycles, sans effacement ni
+  croissance dramatique** -- cohérent avec le plan 10×3 (même ordre de
+  grandeur), sur un échantillon plus restreint (3 géométries, pas encore
+  confirmatoire à lui seul).
+
+DECISION 3 : le résultat central de ce fil (R3/E4 apprend un vrai
+  vocabulaire objet↔mot, pas un artefact d'amortissement ni un effet
+  générique de discrimination) est maintenant CONFIRMATOIRE au sens des
+  règles Producteur du projet (z≥5σ, protocole pré-enregistré, plusieurs
+  géométries ET graines, contrôle à étiquettes fausses passé). Reste
+  avant toute citation dans `Simulations_API.md` : un plan de test formel
+  dédié (`docs/test_plan.md` n'a pas encore d'entrée `triade`) et
+  validation explicite avec Bertrand de la formulation exacte -- non
+  fait ici, décision de citation hors du scope de ce tour."""
 from __future__ import annotations
 
 import argparse
