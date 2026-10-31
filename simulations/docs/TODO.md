@@ -14,6 +14,31 @@
 
 ## Priorité normale
 
+- [ ] **Recherche séparée, neuve — triade de résonateurs bicausaux
+  (2026-10-31)**, branche `dev/triade-bicausale`, scope `triade`. Suite
+  explicite du fil « oracle à deux segments » gelé (cf. Historique,
+  `dev/k-ana-faible-transfert-unitaire`) : Bertrand a fourni une nouvelle
+  spécification (`contributions/claude/Triade de résonateurs bicausaux
+  spécification v2.1.md`) et un PoC déjà écrit
+  (`contributions/claude/Triade.py`) — émergence d'un vocabulaire partagé
+  entre deux agents résonants A/B via un milieu C non plastique
+  (opérateur de Helmholtz creux, cycle 69 = transaction bicausale,
+  gradient adjoint, cf. spec section 4). Spike de faisabilité fait et
+  validé (`spike_triade_bicausale.py`, commit `f871828`) : les 3
+  vérifications obligatoires de la spec (réciprocité, gradient adjoint
+  vs différences finies, pics de résonance sur le spectre de Dirichlet
+  de C) passent toutes. **Décision explicite de Bertrand (2026-10-31)**,
+  pour ce tour : reprendre la méthode/discipline du projet seulement —
+  PAS encore de réutilisation du moteur physique `Sinai_billiard` réel
+  pour la condition T2, ni de la mémoire holographique spatio-temporelle
+  `M` pour porter le vocabulaire émergent ; les deux restent à trancher
+  plus tard, explicitement différées, pas écartées.
+  **Reste à faire** : balayage complet des conditions (T0/T1/T2/E1-E4),
+  plusieurs géométries/graines de bruit, mesures de vocabulaire
+  (canaux ouverts, spectre de Gram, cohérence de Kuramoto) et critères
+  de citation (spec sections 6-8) — rien de tout cela n'a encore été
+  lancé, seul le spike de faisabilité l'a été.
+
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
   et `contributions/claude/Revue_Claude_Analogie_Fig_Chaldni`) : hypothèse
