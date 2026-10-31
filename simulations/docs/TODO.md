@@ -185,6 +185,44 @@
   comme nouvelle condition témoin officielle du plan d'expérience
   (section 7 de la spec) avant toute future comparaison E1 vs témoins.
 
+  **✅ v2.2 — premier résultat positif propre du fil : E4/R3 bat T3
+  (2026-10-31)**, `scripts/triade_bicausale_v22.py`, commit `22a2436`.
+  T3 devient officiellement la condition témoin de référence (plus T0),
+  avec « rideaux » fixes (`eps_ag_rel=3,4`, amortissement identique
+  donné gratuitement à TOUTES les conditions sauf T0), `W` appris
+  restreint au RÉEL (plus de raccourci d'absorption apprise), bruit de
+  réception ABSOLU calibré sur T3 (calibrage : `sigma_y=1,5`, seule
+  valeur de la grille {0,5;0,75;1;1,5;2} dans [0,6;0,7], T3=0,600),
+  correctif CRN déjà validé repris nativement dans `run_condition`.
+  Comparaison appariée par géométrie (5 géométries, légitime grâce au
+  CRN), calculée après le run (pas dans le script, fait à la main) :
+
+  | condition | désignation | Δ vs T3 | erreur-type | z (apparié) |
+  |---|---|---|---|---|
+  | T3 | 0,605 | — | — | — |
+  | T1 | 0,600 | -0,005 | 0,040 | -0,13 |
+  | E1 | 0,620 | +0,015 | 0,038 | +0,40 |
+  | E2 | 0,560 | -0,045 | 0,045 | -1,00 |
+  | E3 | 0,590 | -0,015 | 0,053 | -0,28 |
+  | **E4** | **0,705** | **+0,100** | **0,022** | **+4,47** |
+
+  T1≈T3 (garde-fou de cohérence vert). **L'avantage d'E1 a disparu**
+  (z=0,40) — confirme directement le diagnostic anéchoïque de
+  `check_anechoic.py` (v2.1) : une fois l'amortissement de masse donné
+  gratuitement à tous et le raccourci d'absorption apprise retiré, il
+  ne reste rien de son avantage. **E4 (R3, contrastive) montre un
+  avantage net et cohérent sur 5/5 géométries** (z≈4,47, sous le seuil
+  5σ habituel du projet mais jamais en dessous de T3) — cohérent avec
+  la remarque de la spec elle-même sur R2 (« maximise la transmission,
+  ne garantit pas la distinction des mots ») : E2/E3 ne montrent aucun
+  avantage. **Premier résultat positif propre de tout le fil triade**
+  pour l'hypothèse bicausale — mais pas confirmatoire (5
+  géométries/1 graine, pas le plan 10×3 de la spec section 7, z<5σ).
+  **Reste à faire avant citation** : étendre à 10×3 ; vérifier la
+  persistance à T=200 cycles complets (ce run reste à 60 cycles,
+  preset medium) ; affiner la grille de calibrage (sigma_y=1,5 tombe
+  juste à la borne basse de [0,6;0,7], pas centré).
+
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
   et `contributions/claude/Revue_Claude_Analogie_Fig_Chaldni`) : hypothèse
