@@ -331,6 +331,24 @@
   **Décision** : étape 1 du plan v3 (« niveau information ») remplie.
   Étape 2 (niveau agents, T3m/E4m/E4zm/E5m) reste à faire.
 
+  **Correction de rigueur signalée par une autre instance de Claude
+  (2026-11-01)** : la correction de la featurisation ci-dessus a été
+  décidée après avoir vu des résultats nuls sur 6 des 10 géométries —
+  pas un pré-enregistrement propre, même si le correctif était justifié
+  mathématiquement. **Réplication pré-enregistrée avant tout run**
+  (`scripts/check_motion_replication.py`), 10 géométries neuves jamais
+  vues (seeds 10-19), avec un témoin ajouté : `R_noise` (R + 2 colonnes
+  de bruit gaussien de même échelle que `p_q`, sans information) pour
+  trancher si l'avantage venait du contenu de phase ou simplement d'avoir
+  plus de dimensions. Résultat archivé
+  (`docs/results/check_motion_replication_seeds10-19_2026-11-01.json`,
+  figure `.png`) : **réplique et se renforce**. C_inv−R=+0,105
+  (t(9)=11,0, p=1,6×10⁻⁶, 10/10) ; R_noise≈R (p=0,55, pas de différence) ;
+  C_inv−R_noise=+0,100 (t(9)=10,0, p=3,5×10⁻⁶, 10/10). Le témoin exclut
+  proprement l'explication « juste plus de dimensions » — c'est bien le
+  contenu de phase. Critère 1 du plan confirmé sur 20 géométries
+  indépendantes au total (seeds 0-9 et 10-19).
+
   **Spécifications v4 et v4.1 reçues et lues (2026-11-01)**, non encore
   implémentées. v4 (section 14) ajoute noms/verbes/phrases et la couleur
   comme trace de l'ordre (test de H par composition d'opérateurs, cas
