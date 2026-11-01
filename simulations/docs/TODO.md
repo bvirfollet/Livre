@@ -347,6 +347,16 @@
   P2 K_ana ; P3 verbes ; P4 phrases ; P5 couleur/H ; P6 ponts triade
   humain-IA et protocole cognitif de Peres).
 
+  **Manquement protocolaire signalé (2026-11-01)** : le protocole prescrit
+  des figures (spec section 9, 6 panneaux) ; seuls les deux runs
+  exploratoires du 31/10 en ont produit. Tous les résultats confirmatoires
+  depuis (E5, plan 10×3+200 cycles, E4z) n'ont jamais eu de figure
+  archivée — appelaient `run_condition`/`train_condition` directement,
+  en contournant `main()`/`make_figure`. Corrigé pour le run du mouvement
+  élémentaire ci-dessus (`check_motion_multigeo_10geo_2026-11-01.png`).
+  **Reste à faire** : figures a posteriori pour E5, 10×3+200 cycles et
+  E4z à partir des JSON déjà archivés dans `docs/results/`.
+
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
   et `contributions/claude/Revue_Claude_Analogie_Fig_Chaldni`) : hypothèse
