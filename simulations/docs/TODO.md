@@ -289,6 +289,64 @@
   — pas encore d'avantage pour la mémoire complexe à ce stade, premier
   jalon vers la question C contre H (section 10 de la spec) reporté.
 
+  **Hypothèse notée après E4z (2026-11-01)** : l'absence d'avantage de C
+  tient au caractère statique des scènes testées — R suffit déjà sur un
+  objet immobile. Prédiction : C n'apporte un avantage que lorsque la
+  cible à mémoriser varie dans le temps (objet dynamique). Condition de
+  réouverture : il faut une condition où l'objet-cible change pour
+  départager R et C sur ce point. **Reprise et formalisée indépendamment
+  par la spécification v3** (`Triade de résonateurs bicausaux
+  spécification v3.md`, section 13, « mouvement élémentaire »,
+  ambiguïté de Doppler) — correspondance directe, non devinée à partir
+  de l'hypothèse mais convergente.
+
+  **Vérification de principe du mouvement élémentaire (`check_motion.py`,
+  script d'une autre instance Claude), confirmée à 10 géométries
+  (2026-11-01)**, `scripts/check_motion_multigeo.py`, résultat archivé
+  `docs/results/check_motion_multigeo_10geo_2026-11-01.json`. Le symlink
+  `scripts/triade.py` (pointait vers v2.1, sans `eps_ag_rel`) a dû être
+  repointé vers `triade_bicausale_v23.py` pour que `check_motion.py`
+  tourne. **Piège méthodologique détecté et corrigé avant le run final**
+  (pas après coup sur un résultat déjà vu) : une première version de la
+  feature « C » invariante à la phase globale (`p_q=Δy₂·conj(Δy₁)` seul,
+  2 nombres) était strictement plus pauvre que celle de R (3 intensités)
+  — violait directement l'exigence de la spec (« C ne peut jamais faire
+  moins bien que R par construction ») et a produit un faux résultat nul
+  sur les 6 premières géométries avant d'être repéré. Corrigé en
+  construisant C comme sur-ensemble strict de R (intensités + `p_q`).
+  Résultat final, critères pré-enregistrés (section 13/9.2 de la spec) :
+  - Q=1, radial, jitter=0 : C−R = +0,082, t(9)=5,03, p=7×10⁻⁴, **10/10
+    géométries positives** (test des signes p≈1×10⁻³). **CONFIRMÉ.**
+  - Tendance avec Q : pic à Q=2 (+0,132) puis décroissance (Q=4:+0,118,
+    Q=8:+0,100) — forme non monotone depuis Q=1 mais identique à celle
+    déjà vue dans l'exploratoire à 1 géométrie, pas un artefact du
+    passage à 10 géométries.
+  - Gigue de phase : le gap ne s'efface pas vers 0, il s'**inverse
+    significativement** à jitter=π (−0,028, t=−3,14, p=0,012) — plus
+    fort que la prédiction (disparition), lu comme un effet de
+    généralisation d'un classifieur fini sur des features devenues pur
+    bruit, pas une violation de la garantie d'information.
+  - Contrôle transverse (4 directions) : R et C_inv tous deux au-dessus
+    du hasard pour tout Q.
+  **Décision** : étape 1 du plan v3 (« niveau information ») remplie.
+  Étape 2 (niveau agents, T3m/E4m/E4zm/E5m) reste à faire.
+
+  **Spécifications v4 et v4.1 reçues et lues (2026-11-01)**, non encore
+  implémentées. v4 (section 14) ajoute noms/verbes/phrases et la couleur
+  comme trace de l'ordre (test de H par composition d'opérateurs, cas
+  non commutatif, signature des 4π). **v4.1 consolide v2 à v4** et
+  introduit trois mécanismes explicitement séparés (sédimentation W,
+  pression analytique `γ_champ`/`β_déc`, mémoire de travail) reliés au
+  K_ana du manuscrit, une nouvelle phase P2 dédiée (balayage de
+  `γ_champ`, décision probabiliste `β_déc` sur scènes ambiguës, jeu de
+  nommage E6), un score de confiance (log-vraisemblance + Brier) comme
+  mesure principale plutôt que la seule exactitude, et un resserrement
+  statistique (test de Student + test des signes sur différences
+  appariées, correction multi-comparaisons — remplace le « z » gaussien
+  calculé à la main jusqu'ici). Plan en 6 phases (P1 noms, franchie ;
+  P2 K_ana ; P3 verbes ; P4 phrases ; P5 couleur/H ; P6 ponts triade
+  humain-IA et protocole cognitif de Peres).
+
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
   et `contributions/claude/Revue_Claude_Analogie_Fig_Chaldni`) : hypothèse
