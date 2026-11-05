@@ -40,6 +40,7 @@ T_TRIAL = 8 * T0
 NSTEPS = int(round(T_TRIAL / DT))
 BURN = int(0.25 * NSTEPS)
 NORM_BOUND = 40.0   # consigne : >= 12 ; releve a 40 car la bande [0,5 w_min ; 2 w_max] monte a 21,7 rad/u (||a|| ~ 15-31 avec Gram)
+D_NOISE = 0.01       # V1b : ecart-type du bruit initial sur d (avenant v9)
 INIT_SCALE = 0.1
 THRESH = 0.85
 
@@ -118,6 +119,9 @@ def init_variant(variant, seed, G):
     d0 = torch.zeros(4, dtype=torch.float64); learn_d, d_lr = False, 0.0
     if variant == "V1":
         learn_d, d_lr = True, 1.0
+    elif variant == "V1b":
+        # V1 corrige : d=0 est un point selle (gradient exactement nul si a reelle) -> V1 == V0 ; petit bruit initial
+        d0 = D_NOISE * torch.randn(4, generator=g, dtype=torch.float64); learn_d, d_lr = True, 1.0
     elif variant == "V2":
         d0 = torch.tensor(om / LAM)
     elif variant == "V2u":

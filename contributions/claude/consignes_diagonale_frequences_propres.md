@@ -312,3 +312,9 @@ Toujours ouvert (section 12.4) : décision à Bertrand.
     - Ajouter une mesure secondaire, fixée avant le lancement : l'aire sous la courbe d'exactitude sur les 60 premières époques. Comparaison V2 contre V0L, au même seuil de 9 graines sur 10.
 - **Instabilité de V0 (0,81 → 0,26 → 0,93) :** relever la courbe complète ; les trois taux diront si c'est un effet du taux.
 - **Préenregistrement :** commiter le harnais et ce fichier **avant** de lancer la série, pour figer les critères. Puis lancer les 180 exécutions.
+
+## 15. Avenant v9 : V1 dégénérée, variante V1b
+
+- **Constat (série du 5 novembre, 180 exécutions).** V1 (d appris, init 0) est identique à V0 graine par graine : `d` reste à 0. Cause : pour `a` réelle, le gradient de la perte en `d` est exactement nul en `d = 0` (vérifié : `d.grad = 0` à `d = 0`, non nul à `d = 0,3`). C'est un point selle, pas une erreur de code. V1 tel que défini ne mesure rien ; ses résultats ne comptent pas.
+- **Correction : V1b.** Même chose que V1, avec `d` initial = 0,01 × N(0,1) (même graine que les autres variantes), appris au taux de `a`, non borné. Rien d'autre ne change : mêmes graines 0 à 9, 3 taux, seuil 0,85, `auc60`.
+- **Statut.** Ajout décidé *avant* de voir un résultat V1b, motivé par un défaut de définition et non par un résultat. La série principale (V2 contre V0L, etc.) n'est pas modifiée.
