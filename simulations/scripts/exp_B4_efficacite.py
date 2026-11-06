@@ -17,6 +17,8 @@ VARIANTES  (d = diagonale imaginaire de a ; la frequence effective est lam*d)
   V0   d = 0
   V1   d appris librement, init 0, meme taux que a, non borne
   V1b  comme V1 mais d init = 0,01 N(0,1) (V1 : point selle, == V0)
+  V0La avenant v11 : V0L avec O = identite (frequences sur les paires de motifs (0,1) et (2,3))
+  V2-2 avenant v11 : V2 a deux frequences (w0=w1, w2=w3), une par moitie (log) de la bande ; le Gram les etale
   V2   d gele = omega_k / lam, omega_k tires par strates log dans [0,5 w_min ; 2 w_max_stim]
   V2u  d gele = omega_bar / lam, meme omega_bar pour les 4 motifs (tire dans la meme plage)
   V3   d init comme V2, appris au taux lr_a / 20, borne |lam d| <= 2 w_max_stim
@@ -139,6 +141,19 @@ def init_variant(variant, seed, G):
         ev, U = np.linalg.eigh(G.numpy()); Gmh = U @ np.diag(ev ** -0.5) @ U.T
         a_real = Gmh @ (O @ S @ O.T) @ Gmh / LAM          # antisymetrique reelle
         P0 = torch.tensor(a_real / 2)                      # P - P^T = a_real
+    elif variant == "V0La":
+        # avenant v11 : comme V0L mais O = identite (fréquences portées par les paires de motifs (0,1) et (2,3))
+        w = np.exp(rng.uniform(math.log(lo), math.log(hi), 2))
+        S = np.zeros((4, 4)); S[0, 1], S[1, 0] = w[0], -w[0]; S[2, 3], S[3, 2] = w[1], -w[1]
+        ev, U = np.linalg.eigh(G.numpy()); Gmh = U @ np.diag(ev ** -0.5) @ U.T
+        P0 = torch.tensor(Gmh @ S @ Gmh / LAM / 2)
+    elif variant == "V2-2":
+        # avenant v11 : comme V2 mais 2 frequences : w0=w1, w2=w3 ; une par moitie (log) de la bande, attribuees au hasard
+        r2 = np.random.default_rng(20_000 + seed)
+        mid = math.sqrt(lo * hi)
+        wa = float(np.exp(r2.uniform(math.log(lo), math.log(mid)))); wb = float(np.exp(r2.uniform(math.log(mid), math.log(hi))))
+        pair = r2.permutation([wa, wb])
+        d0 = torch.tensor([pair[0], pair[0], pair[1], pair[1]] ) / LAM
     elif variant != "V0":
         raise ValueError(variant)
     return P0, d0, learn_d, d_lr

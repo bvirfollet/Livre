@@ -349,3 +349,41 @@ Toujours ouvert (section 12.4) : décision à Bertrand.
 ### 15.4 Note sur le contrôle mélangé
 
 Le mélange conserve la période moyenne, donc le nombre d'impulsions par essai, qui diffère d'une classe à l'autre. Le taux résiduel (0,65–0,72) s'explique sans doute par ce comptage. Le contrôle sépare la résonance du comptage, pas le rythme du hasard. À écrire dans le compte rendu.
+
+## 16. Avenant v11 (6 novembre, soir) : après la confirmation, séparer trois explications
+
+### 16.1 Résultat acquis
+
+Confirmation préenregistrée (r = 2, ×1, graines 1000 à 1029) : **V2 bat V0L sur 27 graines sur 30** (p ≈ 4 × 10⁻⁶), seuil 22. Conclusion selon le §15.3 : le tempérament par motif apporte un gain au-delà de l'échelle de départ. V2 y parvient avec une mémoire trois fois plus faible (‖a‖ ≈ 3,1 contre 9,7).
+
+### 16.2 Ce que la confirmation ne sépare pas
+
+V2 diffère de V0L sur trois points à la fois :
+
+1. **Alignement avec la lecture :** les fréquences de V2 sont diagonales dans la base des motifs, celle de la lecture P_k. Celles de V0L portent sur des modes mélangés par une rotation aléatoire O.
+2. **Nombre de fréquences distinctes :** 4 pour V2, 2 pour V0L.
+3. **Tempérament propre à chaque motif,** au sens du projet.
+
+L'hypothèse (3) n'est établie que si (1) et (2) sont écartées.
+
+### 16.3 Deux contrôles (préenregistrés ici)
+
+| Variante | Définition | Question |
+| --- | --- | --- |
+| V0La | comme V0L, mais O = identité : les deux paires de fréquences portent sur les paires de motifs (0,1) et (2,3) | l'alignement avec la lecture explique-t-il le gain ? |
+| V2-2 | comme V2, mais deux fréquences seulement : ω₀ = ω₁ et ω₂ = ω₃, tirées par strates sur deux moitiés de la bande | le nombre de fréquences explique-t-il le gain ? |
+
+- **Condition :** r = 2, ×1, graines 2000 à 2029 (données nouvelles).
+- **Comparaisons :** V2 contre V0La, et V2 contre V2-2.
+- **Mesure principale :** passage stable à 0,85. **Critère :** au moins 22 graines sur 30 pour chaque comparaison. Avec deux comparaisons, le risque d'un faux positif reste sous 0,02.
+
+| Résultat | Conclusion |
+| --- | --- |
+| V2 > V0La et V2 > V2-2 | le gain tient à des fréquences propres à chaque motif, au-delà de l'alignement et du nombre |
+| V2 ≈ V0La | le gain venait surtout de l'alignement avec la lecture |
+| V2 ≈ V2-2 | le gain venait surtout du nombre de fréquences |
+
+### 16.4 Ensuite
+
+- Archiver tous les résultats (commit `experiment(triade)`), puis mettre à jour TODO.md et DevPlan.md.
+- La polyrythmie (§12.3) est débloquée, mais elle passe après les contrôles du §16.3. Elle n'a de sens que si l'on sait d'où vient le gain.
