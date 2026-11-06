@@ -312,9 +312,46 @@ Toujours ouvert (section 12.4) : décision à Bertrand.
     - Ajouter une mesure secondaire, fixée avant le lancement : l'aire sous la courbe d'exactitude sur les 60 premières époques. Comparaison V2 contre V0L, au même seuil de 9 graines sur 10.
 - **Instabilité de V0 (0,81 → 0,26 → 0,93) :** relever la courbe complète ; les trois taux diront si c'est un effet du taux.
 - **Préenregistrement :** commiter le harnais et ce fichier **avant** de lancer la série, pour figer les critères. Puis lancer les 180 exécutions.
+- **Ajouts de la revue du harnais (5 novembre) :**
+    - seul le taux de la mémoire (P, d) varie avec le facteur ×0,5/×1/×2 ; le classifieur garde 0,05, pour que la comparaison porte sur la mémoire ;
+    - mesure secondaire supplémentaire : passage **stable** à 0,85 (3 relevés consécutifs), car un premier passage peut être un accident (cf. V0 : 0,81 → 0,26 → 0,93) ;
+    - fréquences finales de λ·aG archivées, pour voir si V0 apprend à s'accorder ;
+    - alerte si la norme initiale de V0L dépasse la borne.
 
-## 15. Avenant v9 : V1 dégénérée, variante V1b
+## 15. Avenant v10 (6 novembre) : définition du taux, série à refaire, confirmation
 
-- **Constat (série du 5 novembre, 180 exécutions).** V1 (d appris, init 0) est identique à V0 graine par graine : `d` reste à 0. Cause : pour `a` réelle, le gradient de la perte en `d` est exactement nul en `d = 0` (vérifié : `d.grad = 0` à `d = 0`, non nul à `d = 0,3`). C'est un point selle, pas une erreur de code. V1 tel que défini ne mesure rien ; ses résultats ne comptent pas.
-- **Correction : V1b.** Même chose que V1, avec `d` initial = 0,01 × N(0,1) (même graine que les autres variantes), appris au taux de `a`, non borné. Rien d'autre ne change : mêmes graines 0 à 9, 3 taux, seuil 0,85, `auc60`.
-- **Statut.** Ajout décidé *avant* de voir un résultat V1b, motivé par un défaut de définition et non par un résultat. La série principale (V2 contre V0L, etc.) n'est pas modifiée.
+### 15.1 Définition du taux
+
+**Le facteur ×0,5/×1/×2 s'applique à la mémoire (P, d) seulement ; le classifieur garde 0,05** (section 14, ajouts de la revue). La série du 5 novembre appliquait le facteur aussi au classifieur.
+
+- **À ×1 :** les deux définitions coïncident. Les résultats restent valides : r = 1 et r = 2, contrôle mélangé, dégénérescence de V1.
+- **À ×0,5 et ×2 :** les résultats sont à refaire. Le seul 9/10 obtenu pour V2 contre V0L (auc60, ×2, r = 2) dépendait de cette définition.
+
+### 15.2 Série à refaire
+
+- Taux ×0,5 et ×2, à r = 1 et r = 2, avec les 6 variantes et V1b à la place de V1. On utilise 10 graines, soit environ 4 × 60 exécutions.
+- **Harnais :** le script revu (section 14), auquel on ajoute V1b (d initial = 0,01 × N(0,1), appris au taux de a, non borné).
+- Rapporter les deux jeux de résultats (ancien et nouveau), le passage stable à 0,85 et les fréquences finales.
+- Cette série n'est pas préenregistrée au sens strict, puisque les anciens résultats ont été vus. Elle est consignée comme avenant.
+
+### 15.3 Test de confirmation V2 contre V0L (préenregistré ici, avant tout lancement)
+
+- **Condition unique :** r = 2, taux ×1. Elle n'est pas affectée par la question de définition.
+- **Comparaison :** V2 contre V0L seulement, sur 30 graines nouvelles (graines 100 à 129), données comprises.
+- **Mesure principale :** les époques jusqu'à 0,85, en passage stable (3 relevés consécutifs). **Mesure secondaire :** auc60.
+- **Critère :** test des signes unilatéral, p < 0,01 sur la mesure principale (au moins 22 graines sur 30 en faveur de V2, égalités exclues et rapportées).
+- **Conclusion :**
+    - critère atteint : le tempérament par motif apporte un gain au-delà de l'échelle de départ ;
+    - critère non atteint : on retient que c'est l'échelle de départ qui compte, et la question est close.
+
+### 15.4 Note sur le contrôle mélangé
+
+Le mélange conserve la période moyenne, donc le nombre d'impulsions par essai, qui diffère d'une classe à l'autre. Le taux résiduel (0,65–0,72) s'explique sans doute par ce comptage. Le contrôle sépare la résonance du comptage, pas le rythme du hasard. À écrire dans le compte rendu.
+
+## 16. Avenant v10 : définition du taux d'apprentissage
+
+- **Constat.** Dans la première série (5 novembre), le facteur de taux ×0,5 / ×2 multipliait aussi le taux du classifieur. Les deux scripts concordent à ×1 (mêmes époques jusqu'à 0,85, vérifié sur la graine 0), mais divergent à ×2 (graines 0 à 2 : V2 plus rapide que V0L sur 3/3 dans la première version, 1 victoire, 1 égalité, 1 défaite dans la seconde).
+- **Décision.** Le facteur ne s'applique qu'à la mémoire (P, d) ; le classifieur garde 0,05 (`LR_CLF`). Cela isole la question posée.
+- **Mesures ajoutées :** passage stable à 0,85 (3 relevés consécutifs), `auc_60` par paliers (définition de l'autre instance), fréquences finales de λ·aG.
+- **Portée.** Séries ×0,5 et ×2 relancées à r = 2 et r = 1, 7 variantes (V0, V0L, V1, V1b, V2, V2u, V3 ; V1 reste dégénérée = V0), graines 0 à 9. ×1 : inchangé (série d'origine conservée). Les résultats de la première version à ×0,5 et ×2 restent archivés et sont rapportés à côté, non remplacés.
+- **Statut.** Changement décidé après avoir vu des résultats (non pré-enregistré au sens strict), motivé par un défaut de définition ; on rapporte les deux jeux.

@@ -1,7 +1,7 @@
 """Test B4 (efficacite d'apprentissage d'un rythme) -- banc d'entrainement.
-Consigne : contributions/claude/consignes_diagonale_frequences_propres.md, sections 9 a 12.
+Consigne : contributions/claude/consignes_diagonale_frequences_propres.md, sections 9 a 14.
 
-ETAT : criteres figes par l'avenant v8 (section 14), valides par Bertrand. Serie : 10 graines x 6 variantes x 3 taux.
+ETAT : version de l'avenant v10 (taux de la memoire seul). Series x0,5 et x2 relancees ; x1 inchange.
 
 CONVENTION : psi' = W psi -> la precession est portee par Im(diag).
 DYNAMIQUE (ecart a la 9.2, consigne 12.1) : B est simule SANS W_hebb :
@@ -16,18 +16,21 @@ PARAMETRISATION de a :  a = (P - P^T) + i diag(d)   (P reelle 4x4 apprise ; d re
 VARIANTES  (d = diagonale imaginaire de a ; la frequence effective est lam*d)
   V0   d = 0
   V1   d appris librement, init 0, meme taux que a, non borne
+  V1b  comme V1 mais d init = 0,01 N(0,1) (V1 : point selle, == V0)
   V2   d gele = omega_k / lam, omega_k tires par strates log dans [0,5 w_min ; 2 w_max_stim]
   V2u  d gele = omega_bar / lam, meme omega_bar pour les 4 motifs (tire dans la meme plage)
   V3   d init comme V2, appris au taux lr_a / 20, borne |lam d| <= 2 w_max_stim
   V0L  consigne 13.1 : comme V0 (diagonale nulle), a antisymetrique reelle ALEATOIRE dont les 2 frequences de
        lam*(aG) sont tirees log-uniformes dans la meme bande que V2 (egale la bande, pas seulement la norme)
 Initialisation : P = 0,1 * N(0,1) (comme ABCD), meme graine pour toutes les variantes.
-Mesures (avenant v8) : balance accuracy sur un lot gele (25/classe) a CHAQUE epoque pendant les 30 premieres, puis
-toutes les 5 -> epoques jusqu'a >= 0,85 (censure a N_EPOCHS) ; mesure secondaire auc60 = moyenne de l'exactitude
-sur les 60 premieres epoques (dernier relevé reporté entre deux mesures), comparaison V2 contre V0L, seuil 9 graines sur 10 ; balance accuracy finale sur test (50/classe) ; ||a||, max|lam d|.
+Mesures (section 14) : balance accuracy sur un lot gele (25/classe) a CHAQUE epoque jusqu'a 30, puis toutes
+les 5 -> epoques jusqu'a >= 0,85 (premier passage, et passage stable = 3 releves consecutifs >= 0,85),
+censure a N_EPOCHS ; aire sous la courbe d'exactitude sur les 60 premieres epoques (mesure secondaire) ;
+balance accuracy finale sur test (50/classe) ; ||a||, max|lam d| ; frequences initiales ET finales de lam*aG.
+Taux : seul le taux de la memoire (P, d) est multiplie par le facteur ; le classifieur garde 0,05.
 Controle : --shuffled (intervalles aleatoires de meme moyenne ; le taux doit tomber).
 """
-import argparse, json, math, sys, time
+import argparse, json, math, os, sys, time
 import numpy as np, torch
 
 LAM, Q_RATIO, T0, A_STIM = 2.0, 1.2, 1.0, 1.0
@@ -40,15 +43,16 @@ T_TRIAL = 8 * T0
 NSTEPS = int(round(T_TRIAL / DT))
 BURN = int(0.25 * NSTEPS)
 NORM_BOUND = 40.0   # consigne : >= 12 ; releve a 40 car la bande [0,5 w_min ; 2 w_max] monte a 21,7 rad/u (||a|| ~ 15-31 avec Gram)
-D_NOISE = 0.01       # V1b : ecart-type du bruit initial sur d (avenant v9)
 INIT_SCALE = 0.1
+D_NOISE = 0.01       # V1b : ecart-type du bruit initial sur d (avenant v9)
 THRESH = 0.85
 
 CD = torch.complex128
 
 
 def load_gram(r):
-    z = np.load("docs/results/gram_motifs_r1_r2.npz")
+    here = os.path.dirname(os.path.abspath(__file__))
+    z = np.load(os.path.join(here, "..", "docs", "results", "gram_motifs_r1_r2.npz"))
     return torch.tensor(z[f"G_r{float(r)}"], dtype=torch.float64)
 
 
@@ -140,15 +144,44 @@ def init_variant(variant, seed, G):
     return P0, d0, learn_d, d_lr
 
 
-def run(variant, seed, G, n_epochs, n_per_class, lr_a, shuffled, eval_every=5, dense_until=30, auc_epochs=60, log=False):
-    P0, d0, learn_d, d_lr = init_variant(variant, seed, G)
+LR_CLF = 0.05
+AUC_EPOCHS = 60
+STABLE_N = 3
+
+
+def eval_now(ep):
+    return ep <= 30 or ep % 5 == 0
+
+
+def auc_of(curve, horizon):
+    """Aire normalisee sous la courbe (ep, acc) sur [1, horizon], interpolation par paliers."""
+    pts = [(e, a) for e, a in curve if e <= horizon]
+    if not pts:
+        return None
+    tot, prev_e, prev_a = 0.0, 0, 0.0
+    for e, a in pts:
+        tot += (e - prev_e) * prev_a; prev_e, prev_a = e, a
+    tot += (horizon - prev_e) * prev_a
+    return tot / horizon
+
+
+def freqs_of(P, d, G):
     with torch.no_grad():
-        init_freqs = sorted((torch.linalg.eigvals(LAM * (build_a(P0, d0) @ G.to(CD))).imag).tolist())
+        return sorted((torch.linalg.eigvals(LAM * (build_a(P, d) @ G.to(CD)))).imag.tolist())
+
+
+def run(variant, seed, G, n_epochs, n_per_class, lr_a, shuffled, log=False):
+    P0, d0, learn_d, d_lr = init_variant(variant, seed, G)
+    init_freqs = freqs_of(P0, d0, G)
+    init_norm = float((P0 - P0.T).norm())
+    if init_norm > NORM_BOUND:
+        print(f"  ATTENTION [{variant} s={seed}] norme initiale {init_norm:.1f} > borne {NORM_BOUND} : "
+              f"le premier pas changera les frequences initiales", flush=True)
     P = P0.clone().requires_grad_(True)
     d = d0.clone().requires_grad_(learn_d)
     torch.manual_seed(seed)
     clf = torch.nn.Linear(4, 4)
-    groups = [{"params": [P], "lr": lr_a}, {"params": clf.parameters(), "lr": lr_a}]
+    groups = [{"params": [P], "lr": lr_a}, {"params": clf.parameters(), "lr": LR_CLF}]
     if learn_d:
         groups.append({"params": [d], "lr": lr_a * d_lr})
     opt = torch.optim.Adam(groups)
@@ -156,8 +189,7 @@ def run(variant, seed, G, n_epochs, n_per_class, lr_a, shuffled, eval_every=5, d
     fva, yva = make_dataset(25, 200 + seed, shuffled)
     fte, yte = make_dataset(50, 300 + seed, shuffled)
     mu = sd = None
-    first_hit, curve = None, []
-    last_acc = 0.0
+    first_hit, stable_hit, run_len, curve = None, None, 0, []
     for ep in range(1, n_epochs + 1):
         opt.zero_grad()
         Ptr = powers(build_a(P, d), G, ftr)
@@ -171,26 +203,28 @@ def run(variant, seed, G, n_epochs, n_per_class, lr_a, shuffled, eval_every=5, d
                 P.mul_(NORM_BOUND / nrm)       # rescale uniforme de P : preserve la direction de P - P^T
             if variant == "V3":
                 d.clamp_(-OMEGA_BOUND / LAM, OMEGA_BOUND / LAM)
-        if ep <= dense_until or ep % eval_every == 0:   # avenant v8 : relevé à chaque époque au début
+        if eval_now(ep):
             with torch.no_grad():
                 acc = balanced_acc(clf(((powers(build_a(P, d), G, fva) - mu) / sd).float()), yva)
             curve.append((ep, acc))
             if first_hit is None and acc >= THRESH:
                 first_hit = ep
+            run_len = run_len + 1 if acc >= THRESH else 0
+            if stable_hit is None and run_len >= STABLE_N:
+                stable_hit = ep
             if log:
                 print(f"    [{variant} s={seed}] ep={ep} loss={loss.item():.3f} val={acc:.2f} |a|={(P-P.T).norm():.2f}", flush=True)
     with torch.no_grad():
         acc_te = balanced_acc(clf(((powers(build_a(P, d), G, fte) - mu) / sd).float()), yte)
         a = build_a(P, d)
         herm = float((a + a.conj().T).norm())
-    cd = dict(curve)
-    filled, cur = [], 0.0
-    for e in range(1, min(auc_epochs, n_epochs) + 1):
-        cur = cd.get(e, cur)
-        filled.append(cur)
-    auc = float(sum(filled) / len(filled))      # aire normalisée (moyenne de l'exactitude, report du dernier relevé)
-    return {"variant": variant, "seed": seed, "auc60": auc, "epochs_to_085": first_hit if first_hit is not None else n_epochs,
-            "censored": first_hit is None, "acc_test": acc_te, "acc_val_curve": curve,
+    return {"variant": variant, "seed": seed, "epochs_to_085": first_hit if first_hit is not None else n_epochs,
+            "censored": first_hit is None,
+            "epochs_to_085_stable": stable_hit if stable_hit is not None else n_epochs,
+            "censored_stable": stable_hit is None,
+            "auc_60": auc_of(curve, min(AUC_EPOCHS, n_epochs)),
+            "acc_test": acc_te, "acc_val_curve": curve, "init_norm": init_norm,
+            "final_freqs": freqs_of(P.detach(), d.detach(), G),
             "norm_offdiag": float((P - P.T).norm()), "max_lam_d": float(LAM * d.abs().max()),
             "anti_herm_dev": herm, "init_freqs": init_freqs, "loss_final": float(loss.item()), "nan": bool(not math.isfinite(loss.item()))}
 
@@ -232,7 +266,7 @@ def selftest(G):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--variants", nargs="+", default=["V0", "V1", "V2", "V2u", "V3"])
+    ap.add_argument("--variants", nargs="+", default=["V0", "V0L", "V1b", "V2", "V2u", "V3"])
     ap.add_argument("--seeds", type=int, nargs="+", default=[0])
     ap.add_argument("--epochs", type=int, default=200)
     ap.add_argument("--n-per-class", type=int, default=50)
@@ -255,6 +289,7 @@ if __name__ == "__main__":
                 res.update({"lr_factor": lrf, "shuffled": args.shuffled, "n_per_class": args.n_per_class, "epochs": args.epochs})
                 results.append(res)
                 print(f"lr x{lrf} seed={seed} {v:4s} ep->0.85={res['epochs_to_085']:3d}{'*' if res['censored'] else ' '} "
+                      f"stable={res['epochs_to_085_stable']:3d} auc60={res['auc_60']:.2f} "
                       f"test={res['acc_test']:.2f} |a|={res['norm_offdiag']:.2f} max|lam d|={res['max_lam_d']:.1f} "
                       f"({time.time() - t:.0f}s)", flush=True)
                 if args.out:
