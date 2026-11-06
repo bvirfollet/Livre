@@ -375,6 +375,23 @@
   **Reste à faire** : figures a posteriori pour E5, 10×3+200 cycles et
   E4z à partir des JSON déjà archivés dans `docs/results/`.
 
+- [x] **Diagonale de W / fréquences propres — test B4-eff (2026-11-04 à 06)**, branche
+  `dev/triade-bicausale`, scope `triade`. Consigne : `contributions/claude/consignes_diagonale_frequences_propres.md`
+  (§9 à §15). Harnais `scripts/exp_B4_efficacite.py`, résultats `docs/results/B4_*.json`. Question : un
+  tempérament initial (diagonale imaginaire de a, V2) accélère-t-il l'apprentissage d'un rythme (4 vitesses,
+  classifieur linéaire commun) ? **Résultats (Strate 1, simulation, pas de citation API)** :
+  V2 ≈ V3 > V0L > V0 ≈ V1b ; V2 bat V0 sur 9-10 graines/10 à tous les taux et r ; la diagonale libre (V1)
+  est un point selle (gradient nul en d=0 → identique à V0), V1b (bruit 0,01) n'apprend pas les fréquences ;
+  contrôle « intervalles mélangés » : tous échouent (taux résiduel 0,65-0,72 attribué au comptage des
+  impulsions, §15.4). **Confirmation préenregistrée V2 contre V0L** (r=2, ×1, graines 1000-1029) : V2 gagne
+  27/30 (p≈4×10⁻⁶, critère ≥22), donc le tempérament par motif apporte un gain au-delà de l'échelle de départ.
+  **Limites** : confirmation à une seule condition ; V2 contre V2u non tranché (contrôle approché, le
+  recouvrement étale les fréquences) → la dispersion n'est pas établie ; ×0,5/×2 refaits après avoir vu des
+  résultats (avenant v10, taux de la mémoire seul). **Reste ouvert** : perturbations de forme non simulées ;
+  tâche indépendante §8 (paires confondues à r=1) ; test A (non-régression ABCD) ; polyrythmie §12.3 (condition
+  de lancement maintenant remplie) ; archivage du garde-fou `scripts/garde_fou_B4_oracle.py` (dépend de
+  modules d'une autre branche, décision à Bertrand) et des `scripts/ctrl_flux_loss_diag*.py`.
+
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
   et `contributions/claude/Revue_Claude_Analogie_Fig_Chaldni`) : hypothèse

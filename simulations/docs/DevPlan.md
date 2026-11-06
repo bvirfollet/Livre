@@ -1124,6 +1124,25 @@ qu'on a trouvé, mais ce n'est pas non plus démontré — piste distincte,
 à traiter séparément si jugée prioritaire, pas à confondre avec le
 résultat classique ci-dessus.
 
+### Recherche — Triade : diagonale de W et fréquences propres (B4-eff, 2026-11-06)
+
+**Question :** une diagonale imaginaire non nulle (fréquence propre par motif, a_kk = iω_k/λ) accélère-t-elle
+l'apprentissage d'un rythme par rapport à une mémoire à diagonale nulle ? Tâche B4 : 4 vitesses (q=1,2),
+lecture par puissances projetées P_k et classifieur linéaire commun ; B4 sature en exactitude finale
+(garde-fou : 2 fréquences suffisent), donc la mesure est l'**efficacité** (époques jusqu'à 0,85, passage
+stable, aire sur 60 époques).
+
+**Protocole :** variantes V0, V0L (échelle de départ sans tempérament), V1 (libre, dégénérée) / V1b, V2
+(gelée), V2u (uniforme, contrôle approché), V3 (lente) ; 10 graines appariées, r=1 et r=2, taux de la
+mémoire ×0,5/×1/×2 (classifieur à 0,05), seuil 9/10 (test des signes). Critères pré-enregistrés par avenants
+v6-v8 ; avenants v9/v10 après résultats (V1 point selle, définition du taux), signalés comme tels.
+
+**Résultats :** voir `docs/TODO.md` (entrée du 2026-11-04 à 06). Confirmation préenregistrée V2 contre V0L :
+27/30, p≈4×10⁻⁶. Scripts : `scripts/exp_B4_efficacite.py` ; résultats : `docs/results/B4_*.json`.
+
+**Statut :** résultat de simulation (Strate 1 au sens du projet), non cité dans `Simulations_API.md`
+(pas de test dédié dans `docs/test_plan.md` pour `triade`).
+
 ### Recherche — Compression hermitienne pour portage mobile
 
 **Statut :** non planifié, non chiffré en phase numérotée. Indépendant du
