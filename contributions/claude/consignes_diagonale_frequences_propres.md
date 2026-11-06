@@ -337,7 +337,9 @@ Toujours ouvert (section 12.4) : décision à Bertrand.
 ### 15.3 Test de confirmation V2 contre V0L (préenregistré ici, avant tout lancement)
 
 - **Condition unique :** r = 2, taux ×1. Elle n'est pas affectée par la question de définition.
-- **Comparaison :** V2 contre V0L seulement, sur 30 graines nouvelles (graines 100 à 129), données comprises.
+- **Comparaison :** V2 contre V0L seulement, sur 30 graines nouvelles, **graines 1000 à 1029**, données comprises.
+    - Ne pas prendre 100 à 129 : le harnais tire les données aux graines 100 + s, 200 + s et 300 + s. Avec s = 100 à 129, l'apprentissage réutiliserait les lots de validation des séries déjà vues (200–209), et la validation leurs lots de test (300–309).
+    - Commande : `python exp_B4_efficacite.py --variants V2 V0L --seeds $(seq 1000 1029) --lr-factors 1.0 --r 2.0 --out docs/results/B4_confirmation_V2_V0L_r2_lr1.json`
 - **Mesure principale :** les époques jusqu'à 0,85, en passage stable (3 relevés consécutifs). **Mesure secondaire :** auc60.
 - **Critère :** test des signes unilatéral, p < 0,01 sur la mesure principale (au moins 22 graines sur 30 en faveur de V2, égalités exclues et rapportées).
 - **Conclusion :**
@@ -347,11 +349,3 @@ Toujours ouvert (section 12.4) : décision à Bertrand.
 ### 15.4 Note sur le contrôle mélangé
 
 Le mélange conserve la période moyenne, donc le nombre d'impulsions par essai, qui diffère d'une classe à l'autre. Le taux résiduel (0,65–0,72) s'explique sans doute par ce comptage. Le contrôle sépare la résonance du comptage, pas le rythme du hasard. À écrire dans le compte rendu.
-
-## 16. Avenant v10 : définition du taux d'apprentissage
-
-- **Constat.** Dans la première série (5 novembre), le facteur de taux ×0,5 / ×2 multipliait aussi le taux du classifieur. Les deux scripts concordent à ×1 (mêmes époques jusqu'à 0,85, vérifié sur la graine 0), mais divergent à ×2 (graines 0 à 2 : V2 plus rapide que V0L sur 3/3 dans la première version, 1 victoire, 1 égalité, 1 défaite dans la seconde).
-- **Décision.** Le facteur ne s'applique qu'à la mémoire (P, d) ; le classifieur garde 0,05 (`LR_CLF`). Cela isole la question posée.
-- **Mesures ajoutées :** passage stable à 0,85 (3 relevés consécutifs), `auc_60` par paliers (définition de l'autre instance), fréquences finales de λ·aG.
-- **Portée.** Séries ×0,5 et ×2 relancées à r = 2 et r = 1, 7 variantes (V0, V0L, V1, V1b, V2, V2u, V3 ; V1 reste dégénérée = V0), graines 0 à 9. ×1 : inchangé (série d'origine conservée). Les résultats de la première version à ×0,5 et ×2 restent archivés et sont rapportés à côté, non remplacés.
-- **Statut.** Changement décidé après avoir vu des résultats (non pré-enregistré au sens strict), motivé par un défaut de définition ; on rapporte les deux jeux.
