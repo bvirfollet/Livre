@@ -57,10 +57,14 @@ CONDITIONS = ["T0", "TOm", "C1", "C2", "C3"]
 
 
 # ---------------------------------------------------------------- taches et stimuli
-def task_of(life, j):
+T0_OUT_RANGE = (1.4, 2.0)   # transfert hors plage (consigne 23.2) : vitesses plus lentes que toutes celles vecues
+
+
+def task_of(life, j, t0_range=None):
     """Tache j de la vie : periode de base et graine de donnees (identiques pour toutes les conditions)."""
+    lo, hi = t0_range or T0_RANGE
     rng = np.random.default_rng(1_000_000 + 100_000 * life + j)
-    return {"T0": float(np.exp(rng.uniform(math.log(T0_RANGE[0]), math.log(T0_RANGE[1])))),
+    return {"T0": float(np.exp(rng.uniform(math.log(lo), math.log(hi)))),
             "seed": 50_000_000 + 100_000 * life + 10 * j}
 
 
@@ -213,8 +217,16 @@ def test_tasks(life):
 
 
 def transfer_score(omega, life, G):
-    ep = [learn_task(omega, t, G, CENSOR, stop_at_stable=True)[1:] for t in test_tasks(life)]
-    return {"epochs": [e for e, _ in ep], "censored": [c for _, c in ep], "score": float(np.mean([e for e, _ in ep]))}
+    """Mesure principale (taches 100-104) + deux mesures secondaires preenregistrees (consigne 23.2) :
+    peu de donnees (taches 200-204, 25 exemples par classe) et hors plage (taches 300-304, T0 dans T0_OUT_RANGE)."""
+    def run(tasks, n_per_class=50):
+        ep = [learn_task(omega, t, G, CENSOR, stop_at_stable=True, n_per_class=n_per_class)[1:] for t in tasks]
+        return [e for e, _ in ep], [c for _, c in ep], float(np.mean([e for e, _ in ep]))
+    e, c, sc = run(test_tasks(life))
+    el, cl, scl = run([task_of(life, 200 + j) for j in range(N_TEST_TASKS)], 25)
+    eo, co, sco = run([task_of(life, 300 + j, T0_OUT_RANGE) for j in range(N_TEST_TASKS)])
+    return {"epochs": e, "censored": c, "score": sc, "epochs_low": el, "censored_low": cl, "score_low": scl,
+            "epochs_out": eo, "censored_out": co, "score_out": sco}
 
 
 def plv_report(omega, a, task, G):
@@ -264,7 +276,9 @@ def run_life(cond, life, G, log=True):
     else:
         om, traj = live(cond, life, G, log)
     res = {"cond": cond, "life": life, "omega_init": omega_init(cond, life).tolist(), "omega_final": om.tolist(),
-           "std_logw_final": float(np.log(om).std()) if cond != "T0" else 0.0, "traj": traj}
+           "std_logw_final": float(np.log(om).std()) if cond != "T0" else 0.0,
+           "displacement": float(np.linalg.norm(np.log(om) - np.log(omega_init(cond, life)))) if cond != "T0" else 0.0,
+           "traj": traj}
     res.update(transfer_score(om, life, G))
     res["seconds"] = time.time() - t
     return res
@@ -341,7 +355,7 @@ if __name__ == "__main__":
         for cond in args.conds:
             res = run_life(cond, life, G)
             results.append(res)
-            print(f"vie={life} {cond:3s} score={res['score']:.1f} epochs={res['epochs']} std log w={res['std_logw_final']:.3f} "
+            print(f"vie={life} {cond:3s} score={res['score']:.1f} bas={res['score_low']:.1f} hors={res['score_out']:.1f} depl={res['displacement']:.2f} epochs={res['epochs']} std log w={res['std_logw_final']:.3f} "
                   f"({res['seconds']:.0f}s)", flush=True)
             if args.out:
                 json.dump(results, open(args.out, "w"), indent=1)
