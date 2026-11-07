@@ -1152,7 +1152,22 @@ seule la structure diffère : rotation sur soi contre échange entre paires de m
 r=2, ×1, critère préenregistré ≥22/30 sur le passage stable. V2-2 gagne 23/30 (p≈0,001) ; auc60 26/30.
 Lecture : à fréquences nominales égales, la diagonale imaginaire est un meilleur résonateur de rythme que
 l'échange ; le placement seul n'explique pas le gain. Réserves : le Gram étale V2-2 et pas V0Ls ; mémoire
-hors diagonale de V0Ls ~4× plus grande (non isolée). Résultats : `docs/results/B4_controle_v17_r2_lr1.json`.
+hors diagonale de V0Ls plus grande (~4× en norme finale, 10-50× en norme initiale ; non isolée). Résultats : `docs/results/B4_controle_v17_r2_lr1.json`.
+
+**Réplication v18 (2026-11-07, avenant §18) :** graines 4000-4029, r=1, ×1. V2-2 contre V0Ls : 19/30 sur le
+passage stable (seuil 22 non atteint) : même sens qu'à r=2, plus faible à fort recouvrement. L'analyse de l'écart selon
+le rapport des normes initiales n'est pas faisable (10-50× partout, aucune plage de normes rapprochées). Résultats :
+`docs/results/B4_controle_v18_r1_lr1.json`.
+
+**Boucle lente du 9 (§19-§21, 2026-11-07) :** Ω ajusté lentement entre tâches sans étiquettes, par un critère
+d'harmonie sur la dynamique ; conditions T0, TΩ (comparaison principale), C1, C2, C3 ; 15 vies, critère 13/15
+pour C2 et C3 contre TΩ. Script `scripts/exp_B4_boucle_lente.py` (autotest vert, série non lancée). Le garde-fou
+§19.7 a échoué avec R = |moyenne e^{iθ}| (décalages de phase fixes) ; la cohérence est redéfinie en PLV (§20).
+Garde-fou v2 : propriétés 2 et 3 OK, propriété 1 en échec strict (C1 maximal à dispersion faible non nulle, 5/5
+graines ; `scripts/diag_B4_boucle_lente_prop1.py`, `docs/results/diag_B4_boucle_lente_prop1_2026-11-07.json`).
+Amendement après coup (§21) : C1 perd au moins 50 % entre son maximum et s ≥ 1, à confirmer (49,6 % à s=1 en
+mémoire apprise). Ouvert : écart (viii) (durée de stimulation fixe), lancement d'une vie par condition puis de la
+série.
 
 **Statut :** résultat de simulation (Strate 1 au sens du projet), non cité dans `Simulations_API.md`
 (pas de test dédié dans `docs/test_plan.md` pour `triade`).

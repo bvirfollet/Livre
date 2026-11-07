@@ -402,8 +402,22 @@
   V2-2 contre V0Ls (mêmes fréquences nominales, nombre et placement ; rotation sur soi contre échange entre
   paires). **V2-2 gagne 23/30** sur le passage stable (p≈0,001, seuil 22 atteint) ; auc60 26/30. À fréquences
   nominales égales, la diagonale imaginaire est un meilleur résonateur de rythme que l'échange. Réserves :
-  le Gram étale V2-2 et pas V0Ls (fréquences effectives différentes) ; V0Ls part avec une mémoire hors
-  diagonale ~4× plus grande (non isolé) ; une seule condition. Polyrythmie §12.3 débloquée.
+  le Gram étale V2-2 et pas V0Ls (fréquences effectives différentes) ; l'écart de normes entre V0Ls et
+  V2-2 n'est pas isolé (~4× en norme finale, 10-50× en norme initiale) ; une seule condition. Polyrythmie §12.3 débloquée.
+  **Réplication v18 (2026-11-07, avenant §18)** (graines 4000-4029, r=1, ×1, `docs/results/B4_controle_v18_r1_lr1.json`) :
+  **V2-2 contre V0Ls : 19/30** sur le passage stable, seuil 22 non atteint → issue « même sens, plus faible à fort
+  recouvrement » (§18). L'analyse de l'écart selon le rapport des normes initiales n'est pas faisable : le rapport
+  est de 10 à 50× sur toutes les graines, sans plage où les normes se rapprochent. La propriété de la rotation sur soi
+  est donc établie à r=2 seulement ; à r=1, indication dans le même sens.
+  **Boucle lente du 9 (§19-§21, 2026-11-07)** : script `scripts/exp_B4_boucle_lente.py` (commit `0a7cf2e`, autotest
+  vert, série non lancée). Garde-fou §19.7 (R = |moyenne e^{iθ}|) : 3 propriétés échouent (décalages de phase fixes),
+  cohérence redéfinie en PLV (§20). Garde-fou v2 : propriétés 2 et 3 OK ; **propriété 1 échoue strictement** (C1
+  maximal à s=0,25 mémoire aléatoire, s=0,5 mémoire apprise, 5/5 graines, 100 stimuli ; non dû au bruit ;
+  `docs/results/diag_B4_boucle_lente_prop1_2026-11-07.json`). Amendement déclaré après coup (§21) : C1 décroît
+  d'au moins 50 % entre son maximum et s ≥ 1. **À vérifier** : mémoire apprise, perte de 49,6 % à s=1 (50 % à
+  peine manqués) et 67 % à s=2 ; mémoire aléatoire, 62 % à s=1 ; la formulation « s ≥ 1 » est ambiguë. Écart (viii) à
+  valider (durée de stimulation fixe à 8 unités, non 8 T₀). Reste : lancer 1 vie par condition (durées), puis 15 vies × 5
+  conditions (~12 h).
 
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
