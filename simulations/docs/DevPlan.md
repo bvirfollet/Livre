@@ -1140,6 +1140,13 @@ v6-v8 ; avenants v9/v10 après résultats (V1 point selle, définition du taux),
 **Résultats :** voir `docs/TODO.md` (entrée du 2026-11-04 à 06). Confirmation préenregistrée V2 contre V0L :
 27/30, p≈4×10⁻⁶. Scripts : `scripts/exp_B4_efficacite.py` ; résultats : `docs/results/B4_*.json`.
 
+**Contrôles v11 (2026-11-07) :** graines 2000-2029, r=2, ×1, V0L en témoin ; mesure principale = passage
+stable à 0,85, critère préenregistré ≥22/30, égalités exclues. V2 contre V0La : 23/30 (p≈0,003, atteint).
+V2 contre V2-2 : 15/15 (non atteint). Témoin V2 contre V0L : 21/30 (p≈0,012), contre 27/30 à la
+confirmation. Lecture : le gain ne vient ni de l'échelle de départ ni de l'alignement ; le nombre de
+fréquences distinctes ne le distingue pas (V2-2 ≈ V2). V2-2 approché (le Gram étale les fréquences).
+Résultats : `docs/results/B4_controles_v11_r2_lr1.json`.
+
 **Statut :** résultat de simulation (Strate 1 au sens du projet), non cité dans `Simulations_API.md`
 (pas de test dédié dans `docs/test_plan.md` pour `triade`).
 

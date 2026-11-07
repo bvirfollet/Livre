@@ -391,6 +391,13 @@
   tâche indépendante §8 (paires confondues à r=1) ; test A (non-régression ABCD) ; polyrythmie §12.3 (condition
   de lancement maintenant remplie) ; archivage du garde-fou `scripts/garde_fou_B4_oracle.py` (dépend de
   modules d'une autre branche, décision à Bertrand) et des `scripts/ctrl_flux_loss_diag*.py`.
+  **Contrôles de l'avenant v11 (2026-11-07)** (graines neuves 2000-2029, r=2, ×1, V0L en témoin,
+  `docs/results/B4_controles_v11_r2_lr1.json`) : passage stable à 0,85, critère ≥22/30. **V2 bat V0La
+  23/30 (p≈0,003)** : l'alignement avec la lecture n'explique pas le gain. **V2 contre V2-2 : 15/15** (non
+  atteint) : deux fréquences bien placées valent quatre ; le nombre de fréquences n'est pas séparé du
+  gain. **Témoin V2 contre V0L : 21/30** (p≈0,012) contre 27/30 en confirmation : gain réel mais plus
+  faible. V2-2 est un contrôle approché (Gram) ; attribution des paires tirée au hasard. Reste à
+  séparer « tempérament par motif » de « fréquences dans la bande ».
 
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`
