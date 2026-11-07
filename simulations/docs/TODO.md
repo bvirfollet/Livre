@@ -398,6 +398,12 @@
   gain. **Témoin V2 contre V0L : 21/30** (p≈0,012) contre 27/30 en confirmation : gain réel mais plus
   faible. V2-2 est un contrôle approché (Gram) ; attribution des paires tirée au hasard. Reste à
   séparer « tempérament par motif » de « fréquences dans la bande ».
+  **Contrôle v17 (2026-11-07, avenant v12)** (graines 3000-3029, r=2, ×1, `docs/results/B4_controle_v17_r2_lr1.json`) :
+  V2-2 contre V0Ls (mêmes fréquences nominales, nombre et placement ; rotation sur soi contre échange entre
+  paires). **V2-2 gagne 23/30** sur le passage stable (p≈0,001, seuil 22 atteint) ; auc60 26/30. À fréquences
+  nominales égales, la diagonale imaginaire est un meilleur résonateur de rythme que l'échange. Réserves :
+  le Gram étale V2-2 et pas V0Ls (fréquences effectives différentes) ; V0Ls part avec une mémoire hors
+  diagonale ~4× plus grande (non isolé) ; une seule condition. Polyrythmie §12.3 débloquée.
 
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`

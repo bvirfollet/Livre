@@ -1147,6 +1147,13 @@ confirmation. Lecture : le gain ne vient ni de l'échelle de départ ni de l'ali
 fréquences distinctes ne le distingue pas (V2-2 ≈ V2). V2-2 approché (le Gram étale les fréquences).
 Résultats : `docs/results/B4_controles_v11_r2_lr1.json`.
 
+**Contrôle v17 (2026-11-07, avenant v12) :** V2-2 contre V0Ls (mêmes fréquences, même nombre, même placement ;
+seule la structure diffère : rotation sur soi contre échange entre paires de motifs), graines 3000-3029,
+r=2, ×1, critère préenregistré ≥22/30 sur le passage stable. V2-2 gagne 23/30 (p≈0,001) ; auc60 26/30.
+Lecture : à fréquences nominales égales, la diagonale imaginaire est un meilleur résonateur de rythme que
+l'échange ; le placement seul n'explique pas le gain. Réserves : le Gram étale V2-2 et pas V0Ls ; mémoire
+hors diagonale de V0Ls ~4× plus grande (non isolée). Résultats : `docs/results/B4_controle_v17_r2_lr1.json`.
+
 **Statut :** résultat de simulation (Strate 1 au sens du projet), non cité dans `Simulations_API.md`
 (pas de test dédié dans `docs/test_plan.md` pour `triade`).
 
