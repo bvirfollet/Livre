@@ -19,6 +19,8 @@ VARIANTES  (d = diagonale imaginaire de a ; la frequence effective est lam*d)
   V1b  comme V1 mais d init = 0,01 N(0,1) (V1 : point selle, == V0)
   V0La avenant v11 : V0L avec O = identite (frequences sur les paires de motifs (0,1) et (2,3))
   V2-2 avenant v11 : V2 a deux frequences (w0=w1, w2=w3), une par moitie (log) de la bande ; le Gram les etale
+  V0Ls consigne 17 : memes frequences que V2-2 (meme tirage, meme placement), mais en echange antisymetrique
+       entre les paires de motifs (0,1) et (2,3), O = identite, d = 0 (seule la structure differe de V2-2)
   V2   d gele = omega_k / lam, omega_k tires par strates log dans [0,5 w_min ; 2 w_max_stim]
   V2u  d gele = omega_bar / lam, meme omega_bar pour les 4 motifs (tire dans la meme plage)
   V3   d init comme V2, appris au taux lr_a / 20, borne |lam d| <= 2 w_max_stim
@@ -154,6 +156,15 @@ def init_variant(variant, seed, G):
         wa = float(np.exp(r2.uniform(math.log(lo), math.log(mid)))); wb = float(np.exp(r2.uniform(math.log(mid), math.log(hi))))
         pair = r2.permutation([wa, wb])
         d0 = torch.tensor([pair[0], pair[0], pair[1], pair[1]] ) / LAM
+    elif variant == "V0Ls":
+        # consigne 17 : memes frequences que V2-2 (meme graine 20_000+seed, meme ordre), portees par l'echange entre paires
+        r2 = np.random.default_rng(20_000 + seed)
+        mid = math.sqrt(lo * hi)
+        wa = float(np.exp(r2.uniform(math.log(lo), math.log(mid)))); wb = float(np.exp(r2.uniform(math.log(mid), math.log(hi))))
+        pair = r2.permutation([wa, wb])
+        S = np.zeros((4, 4)); S[0, 1], S[1, 0] = pair[0], -pair[0]; S[2, 3], S[3, 2] = pair[1], -pair[1]
+        ev, U = np.linalg.eigh(G.numpy()); Gmh = U @ np.diag(ev ** -0.5) @ U.T
+        P0 = torch.tensor(Gmh @ S @ Gmh / LAM / 2)
     elif variant != "V0":
         raise ValueError(variant)
     return P0, d0, learn_d, d_lr
