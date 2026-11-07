@@ -12,7 +12,7 @@ om=B.stratified_omegas(np.random.default_rng(7_000_000))
 a_learn,_,_=L.learn_task(om,task,G,L.N_LEARN)
 z=np.log(B.stratified_omegas(np.random.default_rng(1))); z=z-z.mean()
 lbar=math.log(math.sqrt(L.BAND[0]*L.BAND[1]))
-S=[0.0,0.1,0.25,0.5,1.0,2.0]; seeds=[101,102,103,104,105]
+S=[0.0,0.1,0.25,0.5,1.0,2.0]; seeds=[int(x) for x in sys.argv[2:]] or [101,102,103,104,105]
 out={}
 for name,a in (("aleatoire",a_rand),("apprise",a_learn)):
     M=np.zeros((len(seeds),len(S)))
