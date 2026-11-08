@@ -410,7 +410,7 @@
   est de 10 à 50× sur toutes les graines, sans plage où les normes se rapprochent. La propriété de la rotation sur soi
   est donc établie à r=2 seulement ; à r=1, indication dans le même sens.
   **Boucle lente du 9 (§19-§21, 2026-11-07)** : script `scripts/exp_B4_boucle_lente.py` (commit `0a7cf2e`, autotest
-  vert, série non lancée). Garde-fou §19.7 (R = |moyenne e^{iθ}|) : 3 propriétés échouent (décalages de phase fixes),
+  vert). Garde-fou §19.7 (R = |moyenne e^{iθ}|) : 3 propriétés échouent (décalages de phase fixes),
   cohérence redéfinie en PLV (§20). Garde-fou v2 : propriétés 2 et 3 OK ; **propriété 1 échoue strictement** (C1
   maximal à s=0,25 mémoire aléatoire, s=0,5 mémoire apprise, 5/5 graines, 100 stimuli ; non dû au bruit ;
   `docs/results/diag_B4_boucle_lente_prop1_2026-11-07.json`). Amendement déclaré après coup (§21) : C1 décroît
@@ -418,6 +418,7 @@
   peine manqués) et 67 % à s=2 ; mémoire aléatoire, 62 % à s=1 ; la formulation « s ≥ 1 » est ambiguë. Écart (viii) à
   valider (durée de stimulation fixe à 8 unités, non 8 T₀). Reste : lancer 1 vie par condition (durées), puis 15 vies × 5
   conditions (~12 h).
+  **Série du 7-8/11 (consignes §22-§23, 15 vies 5000-5014 × 5 conditions, `docs/results/B4_boucle_lente_serie_5000-5014_2026-11-07.json`, commit `78e0962`).** Balayage de C1 sur graines neuves 201-205 : mémoire aléatoire, argmax s=0,25 (5/5), baisse de 61,6 % à s=1 ; mémoire apprise, argmax s=0,5, 48,4 % à s=1 (descriptif). Écart (viii) accepté (§23). Score = époques jusqu'au passage stable (moyenne sur 15 vies) : T0 88,3 (5 censures, minorant) ; TΩ 12,6 ; C1 10,3 ; C2 11,7 ; C3 13,1. **Critère préenregistré 13/15 non atteint** : C2 bat TΩ 8/15, C3 10/15 (p≈0,15), C1 9/15. Mesures secondaires (peu de données ; hors plage T0) : C2 10/15 et 7/15, C3 9/15 et 7/15, aucune ≥ 13. Déplacement médian de ω : C1 0,82, C2 0,67, C3 0,39 (≥ 0,2) : le 9 n'est pas « trop lent », l'égalité avec TΩ est conclusive. Contrôle d'unisson : dispersion finale C1 < C3 sur 15/15, C1 < C2 sur 10/15 (seuil 12 non atteint) : la distinction harmonie/uniformité n'est pas mise à l'épreuve vis-à-vis de C2. Lecture §19.8 : « tous ≈ TΩ » ; dans ce montage (r=2, 4 vitesses, 5 pas par tâche), la boucle lente n'apporte pas de transfert mesurable au-delà de tempéraments fixes bien tirés. Plancher de saturation probable (TΩ à 9-13 époques, minimum 3). Strate 1 (simulation), non citable. **Voies de sortie** : tâche où TΩ ne sature pas (polyrythmie §12.3) ; série distincte avec plus de pas pour le 9 (non requise par §23.3). Analyse de la norme (§22.2) : descriptive seulement.
 
 - [ ] **Piste Chladni-Hopfield sur BERT hermitien** (discussion du
   2026-09-18, cf. `contributions/claude/annexe_chladni_hopfield_v3.md`

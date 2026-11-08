@@ -1161,13 +1161,15 @@ le rapport des normes initiales n'est pas faisable (10-50× partout, aucune plag
 
 **Boucle lente du 9 (§19-§21, 2026-11-07) :** Ω ajusté lentement entre tâches sans étiquettes, par un critère
 d'harmonie sur la dynamique ; conditions T0, TΩ (comparaison principale), C1, C2, C3 ; 15 vies, critère 13/15
-pour C2 et C3 contre TΩ. Script `scripts/exp_B4_boucle_lente.py` (autotest vert, série non lancée). Le garde-fou
+pour C2 et C3 contre TΩ. Script `scripts/exp_B4_boucle_lente.py` (autotest vert). Le garde-fou
 §19.7 a échoué avec R = |moyenne e^{iθ}| (décalages de phase fixes) ; la cohérence est redéfinie en PLV (§20).
 Garde-fou v2 : propriétés 2 et 3 OK, propriété 1 en échec strict (C1 maximal à dispersion faible non nulle, 5/5
 graines ; `scripts/diag_B4_boucle_lente_prop1.py`, `docs/results/diag_B4_boucle_lente_prop1_2026-11-07.json`).
 Amendement après coup (§21) : C1 perd au moins 50 % entre son maximum et s ≥ 1, à confirmer (49,6 % à s=1 en
 mémoire apprise). Ouvert : écart (viii) (durée de stimulation fixe), lancement d'une vie par condition puis de la
 série.
+
+**Série du 7-8/11 (consignes §22-§23, 15 vies 5000-5014 × 5 conditions, `docs/results/B4_boucle_lente_serie_5000-5014_2026-11-07.json`, commit `78e0962`).** Balayage de C1 sur graines neuves 201-205 : mémoire aléatoire, argmax s=0,25 (5/5), baisse de 61,6 % à s=1 ; mémoire apprise, argmax s=0,5, 48,4 % à s=1 (descriptif). Écart (viii) accepté (§23). Score = époques jusqu'au passage stable (moyenne sur 15 vies) : T0 88,3 (5 censures, minorant) ; TΩ 12,6 ; C1 10,3 ; C2 11,7 ; C3 13,1. **Critère préenregistré 13/15 non atteint** : C2 bat TΩ 8/15, C3 10/15 (p≈0,15), C1 9/15. Mesures secondaires (peu de données ; hors plage T0) : C2 10/15 et 7/15, C3 9/15 et 7/15, aucune ≥ 13. Déplacement médian de ω : C1 0,82, C2 0,67, C3 0,39 (≥ 0,2) : le 9 n'est pas « trop lent », l'égalité avec TΩ est conclusive. Contrôle d'unisson : dispersion finale C1 < C3 sur 15/15, C1 < C2 sur 10/15 (seuil 12 non atteint) : la distinction harmonie/uniformité n'est pas mise à l'épreuve vis-à-vis de C2. Lecture §19.8 : « tous ≈ TΩ » ; dans ce montage (r=2, 4 vitesses, 5 pas par tâche), la boucle lente n'apporte pas de transfert mesurable au-delà de tempéraments fixes bien tirés. Plancher de saturation probable (TΩ à 9-13 époques, minimum 3). Strate 1 (simulation), non citable. **Voies de sortie** : tâche où TΩ ne sature pas (polyrythmie §12.3) ; série distincte avec plus de pas pour le 9 (non requise par §23.3). Analyse de la norme (§22.2) : descriptive seulement.
 
 **Statut :** résultat de simulation (Strate 1 au sens du projet), non cité dans `Simulations_API.md`
 (pas de test dédié dans `docs/test_plan.md` pour `triade`).
