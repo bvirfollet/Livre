@@ -196,7 +196,7 @@ def freqs_of(P, d, G):
         return sorted((torch.linalg.eigvals(LAM * (build_a(P, d) @ G.to(CD)))).imag.tolist())
 
 
-def run(variant, seed, G, n_epochs, n_per_class, lr_a, shuffled, log=False):
+def run(variant, seed, G, n_epochs, n_per_class, lr_a, shuffled, log=False, return_state=False):
     P0, d0, learn_d, d_lr = init_variant(variant, seed, G)
     init_freqs = freqs_of(P0, d0, G)
     init_norm = float((P0 - P0.T).norm())
@@ -244,7 +244,7 @@ def run(variant, seed, G, n_epochs, n_per_class, lr_a, shuffled, log=False):
         acc_te = balanced_acc(clf(((powers(build_a(P, d), G, fte) - mu) / sd).float()), yte)
         a = build_a(P, d)
         herm = float((a + a.conj().T).norm())
-    return {"variant": variant, "seed": seed, "epochs_to_085": first_hit if first_hit is not None else n_epochs,
+    res = {"variant": variant, "seed": seed, "epochs_to_085": first_hit if first_hit is not None else n_epochs,
             "censored": first_hit is None,
             "epochs_to_085_stable": stable_hit if stable_hit is not None else n_epochs,
             "censored_stable": stable_hit is None,
@@ -253,6 +253,7 @@ def run(variant, seed, G, n_epochs, n_per_class, lr_a, shuffled, log=False):
             "final_freqs": freqs_of(P.detach(), d.detach(), G),
             "norm_offdiag": float((P - P.T).norm()), "max_lam_d": float(LAM * d.abs().max()),
             "anti_herm_dev": herm, "init_freqs": init_freqs, "loss_final": float(loss.item()), "nan": bool(not math.isfinite(loss.item()))}
+    return (res, P.detach(), d.detach()) if return_state else res
 
 
 def selftest(G):
