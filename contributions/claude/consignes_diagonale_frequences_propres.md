@@ -387,3 +387,617 @@ L'hypothèse (3) n'est établie que si (1) et (2) sont écartées.
 
 - Archiver tous les résultats (commit `experiment(triade)`), puis mettre à jour TODO.md et DevPlan.md.
 - La polyrythmie (§12.3) est débloquée, mais elle passe après les contrôles du §16.3. Elle n'a de sens que si l'on sait d'où vient le gain.
+
+### 16.5 Validation du codage (avant lancement)
+
+- **V0La : validé.** Il a les mêmes fréquences initiales que V0L ; seule l'orientation change (O = identité).
+- **V2-2 : validé comme contrôle approché, et consigné avant les résultats.** À cause du recouvrement des motifs, ses fréquences effectives ne sont pas exactement deux (graine 2000 : 4,72 / 6,14 / 7,87 / 11,85). Elles forment deux groupes resserrés plutôt que deux valeurs. Une construction exacte demanderait une base orthonormalisée, ce qui casserait l'alignement avec la lecture et mélangerait les deux questions. On garde donc l'approximation.
+    - **Attribution des deux fréquences aux paires :** tirée au hasard par graine. C'est consigné.
+    - **Interprétation :** si V2 ≈ V2-2, la conclusion sera « un petit nombre de groupes de fréquences suffit », et non « deux fréquences exactement ».
+- **V0L inclus comme témoin** (30 exécutions de plus). Il réplique la confirmation sur des graines nouvelles et mesure directement l'effet de l'alignement.
+    - **Comparaison secondaire, descriptive :** V0La contre V0L, rapportée sans seuil.
+- **Série :** V2, V0L, V0La et V2-2, sur les graines 2000 à 2029, soit 120 exécutions.
+
+## 17. Avenant v12 (7 novembre) : rotation sur soi ou échange entre deux motifs
+
+### 17.1 Bilan des contrôles du §16
+
+- **V2 contre V0La :** 23/30, critère atteint. L'alignement avec la lecture n'explique pas le gain.
+- **V2 contre V2-2 :** 15/15. Le nombre de fréquences distinctes n'explique pas le gain ; deux groupes de fréquences suffisent pour 4 vitesses.
+- **Témoin V2 contre V0L :** 21/30 (p = 0,012). Sur les deux séries indépendantes, cela fait 48 victoires sur 59 (égalités exclues), soit un taux d'environ 0,81. Le 27/30 de la confirmation était dans le haut de la fourchette, ce qui est attendu (régression vers la moyenne). Rapporter les deux séries, et l'estimation commune comme **estimation** et non comme nouveau test.
+
+### 17.2 Ce qui reste à séparer
+
+V0L et V0La ont eux aussi leurs fréquences **dans la bande utile**, par construction. Ce n'est donc pas « avoir des fréquences dans la bande » qui sépare V2 de V0L. Deux différences restent :
+
+1. **La structure de la fréquence :**
+    - dans V2 et V2-2, chaque motif **tourne sur lui-même** (diagonale imaginaire) : l'énergie reste dans le motif et sa phase précesse ;
+    - dans V0L et V0La, la fréquence est un **échange entre deux motifs** (couplage antisymétrique réel) : l'énergie passe d'un motif à l'autre, et la lecture P_k voit ce va-et-vient.
+2. **Le placement des fréquences :** V2-2 en a une par moitié de bande (tirage stratifié). V0L en tire deux au hasard dans toute la bande, qui peuvent tomber dans la même moitié et couvrir moins bien les vitesses.
+
+Le point 1 est exactement la question de départ sur la diagonale : une précession sur soi apporte-t-elle quelque chose qu'un échange entre éléments n'apporte pas ?
+
+### 17.3 Contrôle (préenregistré ici)
+
+- **V0Ls :** comme V0La (O = identité, paires (0,1) et (2,3)), mais avec ses deux fréquences tirées comme V2-2, une par moitié logarithmique de la bande, attribution aux paires au hasard. **Même tirage que V2-2 pour une même graine.**
+- **Comparaison :** V2-2 contre V0Ls. Mêmes fréquences, même nombre, même placement ; seule la structure diffère (rotation sur soi contre échange).
+- **Condition :** r = 2, ×1, graines 3000 à 3029, soit 60 exécutions.
+- **Mesure principale :** passage stable à 0,85. **Critère :** au moins 22/30 (p < 0,01). auc60 en secondaire.
+
+| Résultat | Conclusion |
+| --- | --- |
+| V2-2 > V0Ls | la rotation sur soi (diagonale imaginaire) est un meilleur résonateur de rythme que l'échange entre deux motifs, à fréquences égales |
+| V2-2 ≈ V0Ls | le gain venait du placement des fréquences : la structure ne compte pas |
+| V0Ls > V2-2 | l'échange entre motifs est meilleur à placement égal ; le gain de V2 venait du placement |
+
+**Note :** les fréquences effectives diffèrent un peu entre les deux variantes (la matrice de Gram étale V2-2, pas V0Ls). Rapporter les fréquences initiales de λ·aG des deux, graine par graine.
+
+### 17.4 Archivage et suite
+
+- Fusionner les parts dans `B4_controles_v11_r2_lr1.json`, commiter (`experiment(triade)`), mettre à jour TODO et DevPlan.
+- La polyrythmie (§12.3) vient après le §17.3.
+
+## 18. Avenant v13 (7 novembre) : réplication à r = 1 du contrôle « rotation sur soi contre échange »
+
+Le contrôle du §17 (V2-2 bat V0Ls 23/30) ne porte que sur r = 2, ×1. On le réplique sur l'autre niveau de recouvrement, avant de s'appuyer dessus.
+
+- **Variantes :** V2-2 et V0Ls, définis comme au §17.3 (même tirage de fréquences par graine).
+- **Condition :** r = 1, ×1, graines 4000 à 4029 (données nouvelles), soit 60 exécutions.
+- **Mesure principale :** passage stable à 0,85. **Critère :** au moins 22/30 en faveur de V2-2 (p < 0,01). auc60 en secondaire.
+- **Analyse descriptive de la norme :** V0Ls part avec une mémoire environ 4 fois plus forte. Pour chaque graine, rapporter le rapport des normes initiales et l'écart d'époques. Tracer l'écart en fonction du log du rapport des normes, sur les graines 3000–3029 et 4000–4029. Si l'écart s'annule quand les normes se rapprochent, le gain viendrait de la norme et non de la structure. Cette analyse est descriptive, sans seuil.
+
+| Résultat | Conclusion |
+| --- | --- |
+| ≥ 22/30 | la propriété de la rotation sur soi tient aux deux niveaux de recouvrement |
+| 16–21/30 | même sens, plus faible à fort recouvrement ; à rapporter tel quel |
+| ≤ 15/30 | le résultat de r = 2 ne se généralise pas ; on revoit la conclusion du §17 |
+
+## 19. Avenant v14 : la boucle lente du 9, l'harmonie sans l'uniformité
+
+Statut : la construction du test est en strate 1. La lecture « la sagesse naît de l'harmonie » est en strate 3 : le test peut la rendre opératoire, pas la démontrer.
+
+### 19.1 Hypothèse
+
+- La mémoire rapide (a) apprend chaque tâche avec les étiquettes.
+- Le 9 ajuste lentement les tempéraments Ω, d'une tâche à l'autre, **sans voir les étiquettes**. Son seul guide est un critère d'harmonie calculé sur la dynamique.
+- Un bon critère doit récompenser l'accord **sans effacer la diversité**. Maximiser la seule cohérence devrait mener à l'unisson (des tempéraments tous égaux), et donc à un transfert faible.
+
+### 19.2 Dynamique et mesure de cohérence
+
+- Même dynamique que B4 : c' = (−γ + λ·aG) c + A·e_s, avec a = (P − Pᵀ) + i·diag(ω/λ) (Ω par motif, comme V2).
+- **Phases des motifs :** θ_k(t) = arg (Gc)_k(t).
+- **Paramètre d'ordre :** R(t) = |(1/4) Σ_k e^{iθ_k(t)}|, calculé sur la fenêtre de mesure (75 % finaux de l'essai).
+
+### 19.3 Les critères du 9
+
+| Code | Critère maximisé par le 9 | Prédiction |
+| --- | --- | --- |
+| C1, cohérence | moyenne de R sur des stimuli structurés | les ω se resserrent vers une seule valeur (unisson) ; transfert faible |
+| C2, contraste | moyenne de R sur stimuli structurés, moins moyenne de R sur stimuli à intervalles mélangés de même énergie | dispersion conservée ; transfert positif |
+| C3, bord | métastabilité : écart-type temporel de R(t), moyenné sur les essais structurés | dispersion conservée ; système près du point d'inflexion ; transfert positif |
+
+- **Témoins :**
+    - T0 : Ω = 0, c'est-à-dire V0 ;
+    - TΩ : Ω tiré au départ comme V2 (stratifié), puis jamais modifié. **C'est la comparaison principale,** car elle isole l'effet de la boucle lente à tirage initial égal.
+- Le 9 ne reçoit **que des stimuli**, structurés ou mélangés : jamais d'étiquettes ni de perte de tâche.
+
+### 19.4 Une « vie » : la suite de tâches
+
+- **Une tâche :** classer 4 vitesses (raison q = 1,2), avec une période de base T₀ tirée log-uniforme dans [0,7 ; 1,4]. Elle est différente à chaque tâche.
+- **Vie :** 10 tâches d'apprentissage successives.
+- **Pour chaque tâche :**
+    1. la mémoire a est réinitialisée (0,1 × N(0,1)), pour isoler l'effet de Ω ;
+    2. a et le classifieur apprennent pendant 30 époques, Ω gelée, avec les mêmes réglages que B4 ;
+    3. le 9 calcule son critère sur 40 stimuli non étiquetés de la tâche (20 structurés et 20 mélangés pour C2), avec la mémoire a apprise ;
+    4. il fait 5 pas d'Adam (taux 0,02) sur log ω.
+- **Borne :** ω dans [0,25 ; 4] × la bande des vitesses de l'ensemble des tâches.
+- Le gradient du critère par rapport à ω passe par la simulation (différentiable, comme `powers`).
+
+### 19.5 Évaluation du transfert
+
+- Après la vie, Ω est gelée sur 5 tâches **nouvelles**, avec des T₀ tirés dans la même plage, sur des graines de données nouvelles.
+- **Mesure :** pour chaque tâche, le nombre d'époques jusqu'au passage stable à 0,85, avec la mémoire repartant de zéro (même protocole que B4-eff, censure à 200). Le score d'une vie est la moyenne sur les 5 tâches.
+- **À rapporter aussi :**
+    - la dispersion finale des tempéraments, écart-type de log ω ;
+    - la trajectoire de chaque critère au fil de la vie ;
+    - R au repos et sous stimulus.
+
+### 19.6 Préenregistrement
+
+- **Graines :** 15 vies par condition (graines de vie 5000 à 5014), appariées entre conditions (même tirage initial de Ω, mêmes tâches, mêmes données).
+- **Comparaisons principales :** C2 contre TΩ, et C3 contre TΩ, sur le score de transfert.
+- **Critère :** au moins 13 vies sur 15 en faveur du critère (test des signes unilatéral, p ≈ 0,004 ; avec deux comparaisons, risque global < 0,01).
+- **Comparaison secondaire :** C1 contre TΩ, descriptive. La prédiction est C1 ≤ TΩ, avec une dispersion finale plus faible.
+- **Contrôle de l'unisson :** la dispersion finale de C1 doit être inférieure à celle de C2 et de C3 sur au moins 12 vies sur 15. Sinon, la distinction harmonie/uniformité n'est pas mise à l'épreuve par ce montage, et on le dit.
+
+### 19.7 Garde-fou avant la série
+
+Sans apprentissage, vérifier sur quelques configurations de Ω que les critères mesurent ce qu'on croit :
+- C1 est maximal pour des ω tous égaux ;
+- C2 est proche de zéro pour Ω = 0 ;
+- C3 présente un maximum intermédiaire quand on fait varier la dispersion de Ω.
+
+Si l'une de ces trois propriétés manque, corriger la définition du critère avant la série, et le consigner.
+
+### 19.8 Lecture des issues
+
+| Résultat | Conclusion |
+| --- | --- |
+| C2 ou C3 > TΩ, et C1 ≤ TΩ avec unisson | un critère d'harmonie qui préserve la diversité fait apprendre au 9 des tempéraments transférables ; la maximisation simple de la cohérence ne le fait pas |
+| C1 ≈ C2 ≈ C3 > TΩ | la boucle lente aide, quel que soit le critère : la distinction harmonie/uniformité n'est pas nécessaire ici |
+| tous ≈ TΩ | dans ce montage, le 9 n'apprend rien d'utile par la cohérence ; revoir la tâche ou la mesure |
+
+### 19.9 Coût estimé
+
+Environ 30 époques × 10 tâches + 5 tâches de test par vie, soit une dizaine de minutes par vie. Cela fait 5 conditions × 15 vies, environ 12 h de calcul, ou 3 à 4 h sur 4 cœurs. Lancer d'abord le garde-fou (§19.7), puis une vie par condition pour vérifier les durées.
+
+## 20. Avenant v15 (7 novembre) : redéfinir la cohérence, après l'échec du garde-fou §19.7
+
+### 20.1 Diagnostic
+
+Le garde-fou a joué son rôle : la définition du §19.2 était fausse, et le défaut vient de la consigne, pas du code. R(t) = |moyenne des e^{iθ_k}| mesure l'**alignement** des phases (des phases égales). Or, sous une séquence où les motifs sont frappés à tour de rôle, des fréquences égales donnent des phases qui tournent ensemble **avec des décalages fixes**, imposés par l'ordre des impulsions. R est alors faible, alors que les motifs sont parfaitement accordés. L'hypothèse 1 de l'instance CLI est la bonne.
+
+L'harmonie au sens du projet est une **relation de phase stable**, quel que soit le décalage, et non des phases identiques. C'est la définition du verrouillage de phase.
+
+### 20.2 Nouvelle mesure : la valeur de verrouillage de phase (PLV)
+
+- **Entre deux motifs k et l,** sur une fenêtre : PLV_kl = |⟨e^{i(θ_k(t) − θ_l(t))}⟩_t|. Elle vaut 1 si le décalage est constant, et 0 s'il dérive au hasard. C'est une mesure standard (Lachaux et coll., 1999).
+- **Cohérence interne :** PLV_int = moyenne des PLV_kl sur les 6 paires.
+- **Verrouillage au stimulus :** PLV_stim = moyenne sur k de |⟨e^{i(θ_k(t) − φ_s(t))}⟩_t|, où φ_s(t) est la phase de la séquence (2π × t / période de la séquence).
+
+### 20.3 Les trois critères redéfinis
+
+| Code | Critère | Fenêtre |
+| --- | --- | --- |
+| C1, cohérence interne | PLV_int | **dynamique libre** après l'arrêt du stimulus (le « monologue intérieur ») |
+| C2, contraste | PLV_stim (structuré) − PLV_stim (mélangé) | pendant le stimulus |
+| C3, bord | écart-type temporel de PLV_int, calculé sur des fenêtres glissantes d'une période de séquence | pendant le stimulus |
+
+- **Essai allongé :** la stimulation dure 8 T₀ comme avant ; elle est suivie de 2 T₀ sans forçage. La fenêtre libre commence 0,25 T₀ après l'arrêt.
+- **Mélangé à énergie égale :** chaque essai mélangé est remis à l'échelle pour que ∫f² soit égal à celui de l'essai structuré apparié. Cet ajustement est désormais exact.
+- **Repos :** il n'est plus utilisé. La comparaison de référence est l'essai mélangé.
+
+### 20.4 Garde-fou, version 2 (avant toute série)
+
+- **Sur une mémoire aléatoire fixe (0,1 × N(0,1)), sans apprentissage :**
+    1. C1 est maximal pour des ω tous égaux, ou à la plus petite dispersion testée. En dynamique libre, des fréquences égales sonnent ensemble et des fréquences dispersées se déphasent : c'est attendu par construction, et cela vérifie seulement l'outil.
+    2. |C2| pour Ω = 0 est inférieur à 10 % de l'étendue de C2 sur les dispersions testées.
+    3. C3 présente un maximum intermédiaire quand la dispersion varie.
+- **Contrôle descriptif, sans critère :** recalculer les trois courbes avec une mémoire apprise sur une tâche (30 époques). On saura si une mémoire apprise change le paysage.
+- **Si la propriété 3 échoue encore :** retirer C3 de la série, la mener avec C1 et C2 seulement, et le consigner. On ne cherchera pas une troisième définition après coup.
+
+### 20.5 Choix d'interprétation validés
+
+- **Bande des vitesses :** [4,5 ; 15,5] rad/u, ce qui borne ω dans [1,12 ; 62].
+- **C1 et C3** sont calculés sur les essais structurés (20 stimuli).
+- **Adam** est neuf à chaque tâche : le 9 n'a pas d'élan d'une tâche à l'autre. C'est consigné.
+
+### 20.6 Lecture
+
+Le §19.8 reste valable. La prédiction de C1 s'en trouve renforcée : maximiser la cohérence interne en dynamique libre pousse vers l'unisson, ce qui est précisément la pente naïve que C2 et C3 doivent éviter.
+
+## 21. Avenant v16 (7 novembre) : propriété 1 du garde-fou, amendement déclaré après coup
+
+### 21.1 Constat
+
+C1 (cohérence interne en dynamique libre) n'est pas maximal à ω strictement égaux. Il l'est à une dispersion faible et non nulle :
+- s = 0,25 avec la mémoire aléatoire ;
+- s = 0,5 avec la mémoire apprise.
+
+L'argmax est le même sur les 5 graines, avec 100 stimuli. Ce n'est pas du bruit. Au-delà, C1 chute fortement : pour s ≥ 1, il perd 62 % (mémoire aléatoire) et 67 % (mémoire apprise) par rapport à son maximum.
+
+### 21.2 Explication probable (à vérifier, strate 2)
+
+À fréquences strictement égales, les quatre rotations sont dégénérées. Le petit couplage de la mémoire les fait alors échanger de l'énergie : des battements apparaissent, et les phases glissent. Un léger désaccord, plus grand que le couplage, lève la dégénérescence et stabilise les relations de phase. C'est le comportement classique d'oscillateurs couplés quasi dégénérés.
+
+**Prédiction vérifiable :** la dispersion optimale de C1 croît avec la force de la mémoire. C'est déjà le cas ici, puisqu'on passe de 0,25 pour la mémoire aléatoire, faible, à 0,5 pour la mémoire apprise, plus forte. On peut le confirmer en traçant l'argmax de C1 en fonction de ‖a‖, sans seuil, en descriptif.
+
+### 21.3 Décision
+
+- **La définition de C1 ne change pas** (option 3 rejetée, par cohérence avec le §20.4).
+- **La propriété 1 est reformulée, et déclarée comme amendement après coup :** « C1 décroît d'au moins 50 % entre son maximum et s ≥ 1 ». Cette reformulation est acceptable parce que C1 est un **contrôle**, et non une comparaison principale. Son rôle est de comprimer la dispersion par rapport à C2 et C3, et ce garde-fou montre qu'il le fait.
+- **La prédiction de C1 est reformulée :** « C1 conduit à une dispersion faible, sans doute non nulle ». Le contrôle du §19.6 reste inchangé : la dispersion finale de C1 doit être plus faible que celles de C2 et de C3 sur au moins 12 vies sur 15.
+- **Les comparaisons principales (C2 et C3 contre TΩ) et leurs seuils ne changent pas.**
+- **Les propriétés 2 et 3 s'appliquent telles qu'écrites.** Si la propriété 3 échoue, C3 est retiré de la série (§20.4), sans nouvelle définition.
+
+### 21.4 Lecture possible, strate 3
+
+Même le critère naïf préfère un léger désaccord à l'unisson strict. Dans le langage du projet : des voix exactement à l'unisson se brouillent, des voix légèrement distinctes s'accordent. Cette lecture n'est pas une conclusion, et le test ne la démontre pas.
+
+## 22. Avenant v17 (7 novembre, soir) : bilan du garde-fou v2 et de la réplication à r = 1
+
+### 22.1 Garde-fou v2
+
+- **Propriétés 2 et 3 : validées.** C3 reste dans la série.
+- **Propriété 1 :** on applique la reformulation du §21.3, soit au moins 50 % de baisse entre le maximum de C1 et s ≥ 1. Elle est satisfaite (62 % et 67 %).
+- **Vérification sur graines neuves,** comme le propose l'instance CLI : refaire le balayage de C1 sur les graines de stimuli 201 à 205, avec la même règle (≥ 50 %), avant la série. Si la règle tient, la série part. Le seuil proposé par l'instance (C1(s=1) < 0,6 × max, soit 40 % de baisse) est moins strict ; on garde 50 %, déjà écrit.
+
+### 22.2 Réplication à r = 1 (§18)
+
+- V2-2 bat V0Ls sur 19/30. On est dans la bande 16–21 du §18 : **même sens, plus faible à fort recouvrement. On le rapporte tel quel.**
+- **Estimation commune sur r = 2 et r = 1 :** 42 victoires sur 60, soit un taux d'environ 0,70. Comme au §17.1, c'est une estimation, et non un nouveau test.
+- **Explication possible (strate 2) :** avec un recouvrement plus fort, la rotation d'un motif se transmet davantage aux autres par la matrice de Gram. La différence entre « tourner sur soi » et « échanger » s'estompe alors. Les fréquences effectives de V2-2 sont d'ailleurs plus étalées à r = 1. Il faut rapporter cet étalement, graine par graine.
+- **Analyse de la norme (§18), toujours demandée :** l'écart d'époques en fonction du log du rapport des normes initiales, sur les graines 3000–3029 et 4000–4029.
+
+### 22.3 Ordre des travaux
+
+1. Balayage de C1 sur les graines 201–205.
+2. Une vie par condition (durées).
+3. Série du §19 : 15 vies × 5 conditions.
+4. En parallèle si possible : l'analyse de la norme.
+
+### 22.4 Vérification sur graines neuves (201–205) : feu vert
+
+- **Mémoire aléatoire (règle du garde-fou) :** baisse de 60,6 à 62,4 % à s = 1, avec un maximum à s = 0,25 sur 5 graines sur 5. **La règle est tenue ; la série part.**
+- **Précision du §21.3 :** la règle porte sur la mémoire aléatoire, et s'applique **à s = 1**. Pour la mémoire apprise, le relevé reste descriptif : maximum à s = 0,5 et baisse de 48 % à s = 1, de 65 % à s = 2.
+- **Conséquence pour la série :** pendant une vie, la mémoire est apprise. C1 devrait donc conduire vers une dispersion d'environ 0,3 en écart-type de log ω (s ≈ 0,5), contre environ 0,6 pour un tirage V2. Le contrôle de l'unisson du §19.6 reste valable, avec une marge plus étroite. Si la dispersion finale de C1 n'est pas plus faible que celles de C2 et C3 sur 12 vies sur 15, on le rapporte comme le prévoit le §19.6. On ne relâche pas le contrôle.
+- Ce décalage du maximum (0,25 → 0,5 quand la mémoire se renforce) va dans le sens de l'explication du §21.2.
+
+## 23. Avenant v18 (7 novembre) : avant la série, deux risques de non-information
+
+### 23.1 L'écart (viii) est accepté
+
+La durée de stimulation est de 8 unités fixes, et non 8 T₀ par tâche. C'est consigné dans l'en-tête du script commité. Le choix est le même pour toutes les conditions (vie et transfert), et ne favorise donc aucune d'elles. La série en hérite, et le compte rendu le mentionne.
+
+### 23.2 Risque 1 : un plancher sur le transfert
+
+TΩ atteint déjà le passage stable en environ 11 époques. Le minimum possible est de 3 relevés, et le bruit d'une tâche à l'autre est de quelques époques. La marge pour qu'une boucle lente fasse mieux que TΩ est étroite. C'est le même risque de saturation qu'avec B4.
+
+**Deux mesures secondaires de transfert, préenregistrées ici**, calculées sur les mêmes vies et le même Ω final :
+
+| Mesure | Définition | Rôle |
+| --- | --- | --- |
+| Transfert à peu de données | 5 tâches nouvelles, 25 exemples par classe au lieu de 50 | éloigner le plancher |
+| Transfert hors plage | 5 tâches dont T₀ est tiré log-uniforme dans [1,4 ; 2,0], donc hors de la plage des vies | voir si le tempérament se généralise au-delà de ce qu'il a vécu |
+
+- Elles sont comparées à TΩ au même seuil (13 vies sur 15), mais **elles restent secondaires** : elles ne remplacent pas la comparaison principale.
+- **Borne :** pour le hors plage, la borne de log ω est inchangée. Si les fréquences utiles sortent de la borne, on le rapporte.
+- **Coût supplémentaire :** environ + 50 %.
+
+### 23.3 Risque 2 : un 9 qui ne bouge presque pas
+
+Sur la vie 5000, la dispersion de C1 passe de 0,55 à 0,22, alors que celles de C2 et de C3 restent proches de 0,50. Si Ω bouge peu sous C2 et C3, un résultat « C2 ≈ TΩ » ne dirait rien des critères : il dirait seulement que le 9 a peu appris.
+
+- **À rapporter pour chaque vie et chaque condition :**
+    - le déplacement total ‖log ω_final − log ω_init‖ ;
+    - l'évolution du critère avant et après chaque pas du 9 (déjà dans la trajectoire).
+- **Règle d'interprétation, fixée ici :** si la médiane du déplacement sous C2 (ou C3) est inférieure à 0,2, un résultat d'égalité avec TΩ est déclaré **« non concluant (9 trop lent) »**, et non « le critère n'apporte rien ». On pourra alors augmenter le nombre de pas du 9, dans une série distincte et déclarée comme telle.
+
+### 23.4 Feu vert
+
+Série : 15 vies (graines 5000 à 5014) × 5 conditions, avec les mesures principales et secondaires.
+
+## 24. Avenant v19 (8 novembre) : « sentir avant de voir », la justesse en fonction de la durée d'écoute
+
+Statut : le test est en strate 1. Le rapprochement avec la perception du grossier au fin (Bar, 2006) est en strate 2. L'image du médium qui « sent la présence avant le contour » est en strate 3.
+
+### 24.1 Hypothèse
+
+Un tempérament (Ω) agit comme un filtre accordé dès le départ. Il devrait permettre une décision correcte **plus tôt** dans l'essai qu'une mémoire de même échelle sans tempérament, même quand les deux finissent au même niveau.
+
+### 24.2 Protocole
+
+- **Variantes :** V2 (comparaison principale), V0L (témoin à même échelle), V0 (référence). Mêmes définitions que les §13 et §16.
+- **Condition :** r = 2, ×1, graines 6000 à 6029 (données nouvelles).
+- **Étape 1 :** apprentissage complet comme dans B4-eff (200 époques, fenêtre habituelle). La mémoire a est ensuite gelée.
+- **Étape 2, écoute tronquée :** pour chaque durée τ ∈ {0,5 ; 1 ; 2 ; 3 ; 4 ; 6 ; 8} cycles de séquence, mesurés depuis le début du stimulus :
+    - calculer P_k sur la fenêtre [0 ; τ], sans transitoire rejeté ;
+    - réapprendre **seulement** le classifieur linéaire sur les essais d'apprentissage tronqués de la même façon (300 pas d'Adam, taux 0,05) ;
+    - mesurer l'exactitude équilibrée sur les essais de test tronqués.
+
+  On mesure ainsi l'information disponible tôt dans la dynamique, sans pénaliser un classifieur réglé pour la fenêtre complète.
+- **Contrôle :** stimuli à intervalles mélangés, aux mêmes durées. Aucune variante ne doit y montrer d'avance précoce.
+
+### 24.3 Mesures
+
+- **Mesure principale :** τ₅₀, la plus petite durée où l'exactitude atteint 0,50 (le hasard est à 0,25). Une graine qui n'atteint jamais 0,50 reçoit τ₅₀ = 8, censure à rapporter.
+- **Mesure secondaire :** l'aire sous la courbe d'exactitude en fonction de τ, normalisée.
+- **Descriptif :** les courbes complètes, et l'exactitude à τ = 8 pour vérifier que V2 et V0L finissent au même niveau.
+
+### 24.4 Critère (préenregistré)
+
+- V2 a un τ₅₀ plus petit que V0L sur **au moins 22 graines sur 30**, égalités exclues et rapportées. C'est un test des signes unilatéral, p < 0,01.
+- Si les deux finissent à des niveaux différents à τ = 8 (écart de plus de 0,05), l'avance précoce ne peut pas être séparée d'une avance globale. On le rapporte comme tel.
+
+### 24.5 Limite théorique à garder en tête
+
+Distinguer deux fréquences voisines de raison q demande une durée d'environ 1/(q − 1) cycles, soit environ 5 cycles pour q = 1,2. C'est la relation temps-fréquence, qui s'applique à toute variante. Une avance de V2 ne peut donc venir que d'un **filtre déjà accordé**, et pas d'une résolution plus fine que cette limite. Si aucune variante ne dépasse 0,50 avant 4 cycles, c'est la physique qui borne le test, et non l'absence d'effet. On le dit ainsi.
+
+### 24.6 Coût
+
+Environ 90 apprentissages (3 variantes × 30 graines), comme les séries précédentes, plus 7 réapprentissages de classifieur par graine (négligeables). À lancer après l'archivage des séries en cours.
+
+## 25. Avenant v20 (8 novembre) : boucle lente, version 2. Le 9 qui restaure l'harmonie
+
+Statut : le montage est en strate 1. La lecture (« la sagesse restaure l'accord là où il semble absent ») est en strate 3.
+
+### 25.1 Pourquoi une seconde version
+
+La série du §19 (15 vies, « tous ≈ TΩ ») a testé une version appauvrie de l'hypothèse. Les critères C1 à C3 récompensaient la cohérence **présente**, sur des stimuli souvent déjà bien accordés. L'hypothèse de Bertrand est différente : chercher l'harmonie, c'est **la rétablir là où elle semble absente**. Le 9 doit être jugé sur ce qu'il répare.
+
+Deux exigences en découlent :
+1. **Partir d'une dissonance apparente qui cache une structure,** et récompenser le retour de l'accord.
+2. **Ne rien récompenser quand il n'y a rien à restaurer.** Un 9 qui « trouve » de l'harmonie dans du pur hasard fabrique un attracteur parasite.
+
+### 25.2 Situations dissonantes
+
+| Type | Construction | Ce qu'elle contient |
+| --- | --- | --- |
+| Dissonance à structure cachée (DS) | séquence de la tâche, gigue des instants de ± J (J calibré au §25.5), et **état initial aléatoire** des motifs (amplitude comparable au régime établi, phases tirées au hasard) | un rythme réel, brouillé au départ |
+| Hasard pur (HP) | intervalles mélangés comme au §20.3, à énergie égale, même état initial aléatoire | rien à restaurer |
+
+### 25.3 Le critère de restauration C4
+
+- **Fenêtres :** précoce, les 2 premiers cycles de séquence après le début ; tardive, les 3 derniers cycles de la stimulation.
+- **Restauration d'un essai :** R = PLV_stim(tardive) − PLV_stim(précoce). C'est le retour de l'accord avec le rythme du monde.
+- **Critère :** C4 = moyenne de R sur DS − moyenne de R sur HP.
+
+Le 9 maximise C4 avec les mêmes modalités qu'au §19.4 : 5 pas d'Adam sur log ω après chaque tâche, sans étiquettes, avec la mémoire a apprise gelée. Il est récompensé quand l'accord revient là où il y a une structure, et pénalisé quand il en invente là où il n'y en a pas.
+
+**Variante exploratoire C4e, descriptive et sans seuil :** l'intensité vécue règle la consolidation. Le pas du 9 sur une tâche est multiplié par l'erreur de la mémoire rapide sur cette tâche (1 − exactitude finale, normalisée sur la vie). Une tâche ratée marque davantage qu'une tâche réussie.
+
+### 25.4 Conditions
+
+| Code | Description |
+| --- | --- |
+| TΩ | tempéraments tirés comme V2, jamais modifiés (comparaison principale) |
+| C2 | contraste du §20 (cohérence sur structuré moins mélangé, stimuli propres), pour savoir si la restauration ajoute quelque chose |
+| C4 | restauration |
+| C4e | restauration pondérée par l'erreur (exploratoire) |
+
+### 25.5 Garde-fous (avant la série)
+
+1. **Calibrage de la gigue J,** sur des vies réservées (7900 à 7902), jamais réutilisées. On choisit J dans {0,15 ; 0,25 ; 0,35}, le plus petit pour lequel TΩ, en transfert dissonant, met entre 30 et 120 époques au passage stable : loin du plancher et loin de la censure. Si aucune valeur ne convient, on le dit et on s'arrête.
+2. **Pas d'harmonie inventée :** sans apprentissage, sur 5 configurations aléatoires de Ω, la restauration moyenne sur HP doit rester inférieure à 20 % de celle sur DS.
+3. **Non-redondance avec C2 :** sur 20 configurations aléatoires de Ω, la corrélation entre C4 et C2 doit être inférieure à 0,8. Sinon, C4 mesure la même chose que C2 ; on le rapporte, et la comparaison C4 contre C2 devient descriptive.
+
+### 25.6 Évaluation du transfert
+
+Après la vie (10 tâches, comme au §19.4), Ω est gelée :
+- **Transfert dissonant (mesure principale) :** 5 tâches nouvelles avec gigue J et état initial aléatoire. On mesure les époques jusqu'au passage stable, la mémoire repartant de zéro, avec censure à 200.
+- **Transfert propre (secondaire) :** comme au §19.5.
+- **Contrôle d'hallucination (secondaire) :** sur HP, l'exactitude reste au hasard (≤ 0,35) pour toutes les conditions.
+
+### 25.7 Préenregistrement
+
+- **Vies :** 7000 à 7014 (15), appariées entre conditions.
+- **Comparaison principale :** C4 contre TΩ sur le transfert dissonant. Il faut au moins 13 vies sur 15 en faveur de C4 (p ≈ 0,004).
+- **Comparaison secondaire :** C4 contre C2 sur le transfert dissonant, au même seuil. Elle reste descriptive si le garde-fou 3 échoue.
+- **À rapporter :**
+    - le déplacement de log ω (même règle qu'au §23.3 : médiane < 0,2 → « non concluant, 9 trop lent ») ;
+    - la trajectoire de C4 avant et après chaque pas ;
+    - la dispersion finale.
+
+### 25.8 Lecture des issues
+
+| Résultat | Conclusion |
+| --- | --- |
+| C4 > TΩ et C4 > C2 | un 9 entraîné à restaurer l'accord fait apprendre plus vite dans la dissonance, au-delà du contraste simple |
+| C4 > TΩ, C4 ≈ C2 | la boucle lente aide dans la dissonance, mais la restauration n'ajoute rien au contraste |
+| C4 ≈ TΩ | dans ce montage, restaurer l'accord n'apprend rien de transférable ; à rapporter tel quel |
+| HP > 0,35 pour C4 | le 9 invente de l'harmonie : attracteur parasite, résultat principal invalidé |
+
+### 25.9 Coût
+
+4 conditions × 15 vies, avec une vie plus longue (stimuli DS et HP), soit environ 1 h à 1 h 30 en parallèle. Le calibrage de J ajoute environ 30 min.
+
+## 26. Avenant v21 (8 novembre) : trois tests issus du dialogue avec Gemini
+
+Ces tests sont des **propositions**, à lancer après la boucle lente v2 (§25). Ils ne sont pas encore préenregistrés : les seuils seront fixés dans un avenant au moment du lancement, avant toute donnée.
+
+### 26.1 La dissonance utile (« le taon »)
+
+- **Hypothèse :** un 9 sage peut **baisser** la cohérence interne (casser l'unisson, le consensus mou) pour **augmenter** l'accord avec la structure du monde.
+- **Montage :** une vie où les premières tâches installent un unisson trompeur. Les tâches 1 à 5 sont résolubles avec des tempéraments resserrés ; les tâches 6 à 10 exigent une dispersion.
+- **Mesure :** les trajectoires de PLV_int (cohérence interne) et de PLV_stim (accord au monde) au moment du changement.
+- **Prédiction :** sous C4 (restauration), la cohérence interne baisse d'abord, puis l'accord au monde remonte au-dessus de son niveau de départ. Sous C1 (cohérence seule), la cohérence interne reste haute et l'accord au monde reste bas.
+
+### 26.2 Le désapprentissage du 9
+
+- **Hypothèse :** mûrir, c'est aussi défaire des interdits devenus anachroniques. Un 9 qui ne fait qu'accumuler se rigidifie, comme un trauma enkysté.
+- **Montage :**
+    - le 9 garde une liste de « clauses » apprises de ses conflits : des configurations de Ω pénalisées après une erreur ;
+    - à mi-vie, la structure du monde change, et certaines de ces clauses deviennent fausses ;
+    - deux variantes sont comparées : avec oubli (une clause qui n'a pas servi depuis k tâches perd son poids, comme dans les solveurs qui réduisent leur base de clauses) et sans oubli.
+- **Prédiction :** après le changement, la variante avec oubli se réadapte plus vite. Celle sans oubli reste piégée par ses anciennes interdictions.
+
+### 26.3 Trois individus et le recollement (laplacien de faisceau)
+
+- **Hypothèse :** des accords deux à deux peuvent ne pas se recoller en une langue commune, et cet obstacle se mesure.
+- **Montage :**
+    - trois individus apprennent deux à deux des traductions σ_AB, σ_BC et σ_CA, normalisées pour être unitaires ;
+    - on calcule l'écart de fermeture ‖σ_CA σ_BC σ_AB − I‖ ;
+    - on calcule aussi le laplacien de faisceau correspondant (Hansen et Ghrist, 2019), qui localise la torsion.
+- **Contrôles :**
+    - le bruit de fermeture, estimé en réapprenant plusieurs fois la même traduction ;
+    - un témoin où les mémoires commutent, et où l'holonomie doit disparaître.
+- **Prédiction :** on ne parle d'obstacle au recollement que si l'écart dépasse nettement le bruit, et disparaît chez le témoin.
+
+### 26.4 Critère de lecture pour un programme évolutif
+
+À la suite de la remarque de Bertrand (« la rigidité prédictive ne s'applique pas à un processus évolutif »), le critère de Gemini est remplacé par celui de Lakatos.
+- **Progressif :** chaque révision du cadre (par exemple C1 → C2/C3 → C4) prédit quelque chose de nouveau, qui est ensuite vérifié.
+- **Dégénérescent :** les révisions ne font qu'absorber l'échec précédent, sans prédiction nouvelle.
+
+Chaque avenant de ce fichier doit dire, pour la révision qu'il introduit, quelle prédiction nouvelle elle fait.
+
+## 27. Avenant v22 (8 novembre) : refonte du §24, après l'essai sur les graines 6000–6001
+
+### 27.1 Constat (instance CLI)
+
+- **Le test est au plafond dès τ = 0,5 T₀ :** V2 et V0L y sont à 1,00. On aurait 30 égalités sur 30 : le test ne mesure rien, ce qui n'est pas une absence d'effet.
+- **Cause, propre à la consigne :** avec un train d'impulsions, l'intervalle entre deux impulsions (0,25/1,2ᵏ T₀) donne directement la classe dès qu'on en a vu deux. C'est une information de **durée**, que la limite temps-fréquence du §24.5 ne borne pas. Le §24 l'avait oubliée.
+- **Retirer le repère d'ouverture ne suffit pas :** même avec une phase de départ aléatoire, deux impulsions suffisent à mesurer l'intervalle. Tant que le stimulus est fait d'impulsions, la cadence répond avant toute résonance.
+
+### 27.2 Nouveau stimulus : une porteuse continue dans le bruit
+
+- **Forçage du motif k :** A · cos(ω_s t + 2πk/4 + ψ) + bruit blanc d'écart-type σ, avec ω_s la fréquence de la classe et ψ tirée au hasard par essai. Il n'y a plus d'impulsions : aucune durée à mesurer, seule la fréquence porte la classe. L'ordre des motifs est conservé par le décalage de phase 2πk/4.
+- **Énergie :** égale entre les classes, A fixe.
+- **Hypothèse testée :** à faible rapport signal/bruit, un filtre déjà accordé (le tempérament) accumule l'énergie de la bonne fréquence plus tôt qu'une mémoire de même échelle sans tempérament.
+
+### 27.3 Calibrage du bruit (avant la série)
+
+Sur des graines réservées (6900 à 6902), jamais réutilisées, choisir σ parmi {0,5 ; 1 ; 2 ; 4} × A tel que :
+- V2 soit entre 0,85 et 0,95 à τ = 8 T₀ (ni plafond, ni échec) ;
+- V2 et V0L soient tous deux sous 0,50 à τ = 0,3 T₀ (le test démarre loin du plafond).
+
+Si aucune valeur ne convient, on le dit et on s'arrête.
+
+### 27.4 Grille, mesures et précisions
+
+- **Grille :** τ ∈ {0,1 ; 0,2 ; 0,3 ; 0,5 ; 1 ; 2 ; 4 ; 8} **en unités de T₀** (8 = essai complet).
+- **Mesure principale :** l'aire sous la courbe d'exactitude en fonction de log τ, normalisée. Elle est continue, donc donne peu d'égalités.
+- **Mesure secondaire :** τ₅₀, première durée où l'exactitude atteint 0,50 **et y reste** à la durée suivante, la courbe pouvant ne pas être monotone (erreur-type d'environ 0,035).
+- **Classifieur :** 50 exemples par classe pour l'apprentissage (graine 100 + s) et 50 pour le test (graine 300 + s). Normalisation recalculée à chaque τ sur l'apprentissage tronqué. Le choix de l'instance CLI est validé.
+- **Étape 1 :** apprentissage complet de la mémoire sur le **nouveau** stimulus (porteuse dans le bruit), à la même valeur de σ.
+
+### 27.5 Contrôle
+
+- **Bruit seul,** sans porteuse : l'exactitude de chaque variante doit rester ≤ 0,35 à toutes les durées.
+- **Différence :** l'ancien contrôle « aucune avance précoce en mélangé » est retiré. Le comptage d'impulsions n'existe plus dans ce stimulus.
+
+### 27.6 Critère (préenregistré ici, avant toute donnée sur le nouveau stimulus)
+
+- V2 a une aire supérieure à celle de V0L sur **au moins 22 graines sur 30** (graines 6000 à 6029), soit un test des signes unilatéral, p ≈ 0,008.
+- **Puissance :** la confirmation V2 contre V0L avait donné 27/30 puis 21/30 sur le passage stable. Le seuil est donc exigeant. Un résultat entre 18 et 21 sera rapporté comme « même sens, non établi ».
+- Si V2 et V0L finissent à des niveaux différents à τ = 8 (écart > 0,05), l'avance précoce ne peut pas être séparée d'une avance globale ; on le rapporte comme tel.
+
+### 27.7 Critère de Lakatos (§26.4)
+
+**La prédiction nouvelle de cette révision :** l'écart V2 − V0L doit être **maximal aux durées intermédiaires** (1 à 2 T₀) et **se réduire** à τ = 8. Si l'écart est constant sur toutes les durées, le tempérament donne une avance globale, et non un « sentir avant de voir ».
+
+### 27.8 Référence
+
+Bar et coll. (2006), « Top-down facilitation of visual recognition », *PNAS* 103(2), 449–454. Strate 2, sans conséquence sur le test.
+
+## 28. Avenant v23 (8 novembre) : corrections du §25 avant le calibrage de J, et définitions du §26
+
+### 28.1 Le contrôle d'« harmonie inventée » (remplace les §25.6, dernière puce, et §25.8, dernière ligne)
+
+L'exactitude de classification était le mauvais instrument. HP conservait la cadence moyenne de chaque classe, donc l'exactitude restait haute pour une raison sans rapport avec le 9.
+
+- **Nouveau HP :** les intervalles sont tirés selon une loi **commune à toutes les classes**, L ~ U(0,2 ; 1,8) × pas de référence, où le pas de référence est la moyenne géométrique des pas des 4 classes. L'énergie est égale, l'état initial aléatoire. HP ne porte plus aucune information de classe.
+- **Rythme de référence pour PLV_stim sur HP :** chaque essai HP est apparié à un essai DS d'une classe donnée, et on prend la période nominale de cette classe.
+- **Ce qu'est une harmonie inventée :** un 9 qui fait **remonter l'accord sur HP** davantage que des tempéraments fixes.
+- **Contrôle :** R(HP) sous C4 n'est pas supérieur à R(HP) sous TΩ. Écart moyen < 0,05, et pas plus de 10 vies sur 15 en faveur de C4. Sinon, le résultat principal est invalidé.
+
+### 28.2 Témoin apparié C2d
+
+- **C2d :** même critère de contraste que C2, mais calculé sur les stimuli **dissonants** (PLV_stim sur DS moins PLV_stim sur HP), comme C4.
+- La comparaison secondaire du §25.7 devient **C4 contre C2d**. C4 contre C2 reste descriptive : son écart pourrait venir de l'appariement des distributions, et non du critère.
+
+### 28.3 Le raccourci de C4 est fermé
+
+- **Nouvelle définition :** C4 = R(DS) − |R(HP)|. Toute dérive sur HP, montante ou descendante, est pénalisée. Le 9 ne peut plus gagner en rendant le hasard « moins cohérent avec le temps ».
+- **À rapporter séparément,** par vie et par tâche : R(DS) et R(HP).
+
+### 28.4 Garde-fou 3 (non-redondance)
+
+Il reste le test sur 20 configurations aléatoires de Ω. On ajoute, en descriptif, la corrélation des **variations** de C4 et de C2d le long des trajectoires d'apprentissage. On reconnaît que c'est un test d'indépendance faible.
+
+### 28.5 Précisions
+
+- **Fenêtres, en unités de T₀ de la tâche :** précoce [0 ; 1 T₀] ; tardive, les 3 derniers T₀ de la stimulation. L'état initial aléatoire se dissipe en environ 1/γ ≈ 1,6 unité, à l'intérieur de la fenêtre précoce.
+- **Table d'issues complétée :**
+
+| Résultat | Conclusion |
+| --- | --- |
+| C4 < TΩ (au moins 13 vies sur 15 contre C4) | la restauration nuit : le 9 dérègle les tempéraments ; à rapporter |
+| C4 ≈ TΩ et C4 > C2d | effet relatif sans gain absolu ; non concluant |
+
+### 28.6 Prédiction nouvelle du §25 (critère de Lakatos, §26.4)
+
+Sous C4, l'avantage sur TΩ doit apparaître **dans le transfert dissonant, et pas, ou peu, dans le transfert propre**. Les versions précédentes du 9 (C1 à C3) ne prédisaient pas cette dissociation. Si C4 gagne autant en transfert propre, la révision n'apporte rien de spécifique.
+
+### 28.7 Définitions pour le §26 (toujours non préenregistré)
+
+**26.1, le taon.**
+- **Tâches 1 à 5 :** 2 classes (raison 1,2), résolubles avec des tempéraments resserrés.
+- **Tâches 6 à 10 :** 4 classes de raison 1,5, sur une bande large, qui exigent une dispersion.
+- **Garde-fou de falsifiabilité :** TΩ resserré (écart-type de log ω = 0,1) atteint le passage stable en 30 époques au plus sur les tâches 1 à 5. Sur les tâches 6 à 10, il met au moins deux fois plus d'époques que TΩ dispersé. Sinon, le montage ne pose pas la question, et on le redéfinit.
+
+**26.2, les clauses et l'oubli.**
+- **Une clause :** une pénalité gaussienne dans l'espace de log ω, centrée sur la configuration de Ω au moment d'une tâche ratée (erreur finale > 0,3), de largeur w = 0,2. Le critère du 9 devient C − Σ_c α_c exp(−‖log ω − μ_c‖² / 2w²).
+- **Oubli :** α_c est multiplié par ρ à chaque tâche, avec ρ = 0,7 (avec oubli) ou ρ = 1 (sans oubli).
+- **Témoin contre la confusion avec un apprentissage plus rapide :** une variante sans clauses, avec un pas du 9 doublé.
+- **Prédiction :** après le changement de monde à mi-vie, la variante avec oubli se réadapte plus vite que la variante sans oubli **et** que le témoin à pas doublé.
+
+**26.3, le faisceau.**
+- **Plancher de bruit :** apprendre chaque traduction deux fois (graines différentes). Le bruit de fermeture est la fermeture obtenue en composant ces doublons, à laquelle on ajoute le témoin commutatif.
+- **Règle :** on parle d'obstacle au recollement seulement si l'écart dépasse le 95ᵉ centile du plancher, sur au moins 22 graines sur 30.
+- **Référence :** Hansen et Ghrist (2019), « Toward a spectral theory of cellular sheaves », *Journal of Applied and Computational Topology*.
+
+**26.4 :** chaque test du §26, une fois préenregistré, devra énoncer sa prédiction nouvelle, comme le §27.7 et le §28.6.
+
+## 29. Avenant v24 (8 novembre) : derniers arbitrages avant lancement des §27 et §25
+
+### 29.1 Le §27 (« sentir avant de voir »)
+
+**Critère principal (remplace le §27.6, préenregistré ici, avant toute donnée sur le nouveau stimulus).**
+- D_tôt = moyenne de (exactitude V2 − exactitude V0L) sur τ ∈ {1 ; 2} T₀.
+- D_fin = (exactitude V2 − exactitude V0L) à τ = 8 T₀.
+- **Mesure principale : Δ = D_tôt − D_fin.** Il faut Δ > 0 sur au moins 22 graines sur 30.
+
+C'est la traduction directe de « sentir avant de voir » : une avance qui se concentre tôt et se résorbe ensuite.
+
+**Critère secondaire :** l'aire sous la courbe sur τ ≤ 2 T₀ seulement, V2 contre V0L, avec le même seuil. L'aire sur toute la plage devient descriptive : un avantage global la ferait passer à elle seule.
+
+**Calibrage du bruit (remplace le §27.3) :**
+- σ est choisi pour que la **moyenne de V2 et V0L** soit entre 0,85 et 0,95 à τ = 8, et pour que les deux soient sous 0,50 à τ = 0,3.
+- On rapporte l'écart V2 − V0L à τ = 8 dès le calibrage.
+- Le calibrage se fait sur 3 graines réservées ; son bruit (environ 0,035 par graine) est rapporté.
+
+**Convention du bruit :**
+- C'est un bruit blanc gaussien de densité spectrale σ²A².
+- **Mise en œuvre :** à chaque pas, la valeur du forçage reçoit σ·A·N(0, 1)/√DT, tirée indépendamment par pas et par motif. Le rapport signal/bruit ne dépend donc pas du pas DT.
+
+**Contrôle bruit seul (remplace le §27.5) :** la moyenne sur les graines est ≤ 0,30 à chaque durée (le hasard est à 0,25). On rapporte aussi le maximum individuel, sans en faire un critère.
+
+**Lecture :** « filtre accordé » veut dire ici **bande couverte**. Les fréquences de V2 sont tirées par strates sur la bande, et ne sont pas posées sur celles des classes. Une avance éventuelle viendrait d'une couverture de bande, et non d'un accord à la classe.
+
+**Graines :** 6000 et 6001 ont servi à l'essai sur l'ancien stimulus à impulsions. Le stimulus étant neuf, on les garde, et c'est consigné.
+
+### 29.2 Le §25 (boucle lente v2)
+
+- **Contrôle d'exactitude rétabli sur le nouveau HP,** en complément de R(HP) : la moyenne sur les graines est ≤ 0,30 (attendu 0,25).
+- **C4 = R(DS) − |R(HP)| :** la valeur absolue n'est pas dérivable en 0, ce qu'Adam supporte. On rapporte le **signe de R(HP) au départ** de chaque vie.
+- **Résidu de l'état initial dans la fenêtre tardive :** environ 4 % à t = 5. À confirmer au calibrage de J. Au-delà de 10 %, la fenêtre tardive est décalée d'un T₀ vers la fin, et c'est consigné.
+
+### 29.3 Le §26.3 (faisceau) : définition du plancher de bruit
+
+Chaque traduction est apprise deux fois, σ et σ′, avec des graines différentes.
+- **Fermeture mesurée :** X = σ_CA σ_BC σ_AB ; l'écart est ‖X − I‖.
+- **Plancher de bruit :** N = (σ′_AB† σ_AB)(σ′_BC† σ_BC)(σ′_CA† σ_CA), soit un aller-retour par lien. Il contient autant de traductions apprises, mais aucune courbure ne peut y apparaître. L'écart est ‖N − I‖, et sa distribution sur les graines donne le plancher.
+- **Témoin commutatif :** la même procédure, avec des mémoires qui commutent.
+- **Règle :** on parle d'obstacle seulement si ‖X − I‖ dépasse le 95ᵉ centile de ‖N − I‖ sur au moins 22 graines sur 30, et pas chez le témoin.
+- **Référence vérifiée :** Hansen et Ghrist, « Toward a spectral theory of cellular sheaves », *Journal of Applied and Computational Topology* (2019), arXiv:1808.01513.
+
+## 30. Avenant v25 (9 novembre) : après le calibrage du §27
+
+### 30.1 Extension de la grille de σ : validée
+
+Aucune valeur de {0,5 ; 1 ; 2 ; 4} ne satisfait le §29.1 : la plage utile est entre 0,5 et 1. L'extension {0,6 ; 0,7 ; 0,8 ; 0,9} est **validée et déclarée comme déviation** du §27.3. Elle ne change ni le critère ni les graines de confirmation. On garde les mêmes graines réservées, 6900 à 6902. Si plusieurs valeurs conviennent, on prend la plus grande, la plus bruitée, qui éloigne le plus le plafond.
+
+### 30.2 La zone « tôt » doit suivre la physique, pas une durée fixée d'avance
+
+À σ = 0,5, les deux variantes sont encore au hasard à τ = 1 T₀. Elles montent entre 2 et 8 T₀. C'est la limite temps-fréquence annoncée au §24.5 : environ 5 cycles pour séparer des fréquences de raison 1,2. La fenêtre D_tôt du §29.1 (τ ∈ {1 ; 2} T₀) tomberait donc dans la zone de hasard, où aucune avance ne peut se voir.
+
+**Redéfinition par une règle, sans regarder les écarts entre variantes :**
+- **Grille de durées :** {0,1 ; 0,2 ; 0,3 ; 0,5 ; 1 ; 2 ; 3 ; 4 ; 6 ; 8} T₀. On ajoute 3 et 6.
+- **Zone de montée :** au σ retenu, sur les graines réservées, ce sont les durées où la **moyenne de V2 et V0L** est comprise entre 0,40 et 0,75. Elle est fixée et consignée avant la série, à partir de la seule courbe moyenne.
+- **D_tôt :** moyenne de (V2 − V0L) sur la zone de montée. **D_fin :** (V2 − V0L) à τ = 8. **Critère principal inchangé :** Δ = D_tôt − D_fin > 0 sur au moins 22 graines sur 30 (6000 à 6029).
+- **Si la zone de montée contient moins de deux durées,** on prend les deux durées de la grille les plus proches d'une moyenne de 0,55, et c'est consigné.
+
+### 30.3 Lecture honnête, écrite avant la série
+
+- Sur les 3 graines de calibrage, à σ = 0,5, V2 n'est pas en avance (0,83 contre 0,84 à τ = 8). Ce n'est pas un test, mais l'attente doit être modeste.
+- La physique borne l'hypothèse. Au mieux, le tempérament fait « sentir un peu avant », **dans la zone de montée**. Il ne peut pas faire décider en dessous de la limite temps-fréquence. Une issue nulle sera lue comme : « une bande couverte d'avance ne raccourcit pas le temps nécessaire pour distinguer des rythmes proches ».
+- **Prédiction nouvelle (Lakatos) :** l'avance de V2, si elle existe, est maximale au milieu de la zone de montée, et nulle à ses deux extrémités, au hasard comme au plateau.
+
+### 30.4 Ordre des travaux
+
+1. Commiter `exp_B4_porteuse.py` et ce fichier **avant** la série.
+2. Calibrage étendu de σ (§30.1), puis fixation de la zone de montée (§30.2).
+3. Série du §27 (90 apprentissages).
+4. En parallèle : calibrage de J pour le §25.
+5. Mettre à jour TODO.md et DevPlan.md : l'essai du §24 au plafond, la refonte du §27, le calibrage.
