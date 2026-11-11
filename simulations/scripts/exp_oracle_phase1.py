@@ -31,12 +31,12 @@ SIG_SONDE, SIG_DYN = 0.3, 0.01
 Dm = sp.diags([-1., 2., -1.], [-1, 0, 1], shape=(LSIDE, LSIDE))
 KLAP = (sp.kron(sp.identity(LSIDE), Dm) + sp.kron(Dm, sp.identity(LSIDE))).tocsr()
 NAMES = pl.NAMES
-COND = ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "SH"]
+COND = ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "SH", "SS"]
 
 
 class World:
-    def __init__(self, seed, delta, beta):
-        self.seed, self.delta, self.beta = seed, delta, beta
+    def __init__(self, seed, delta, beta, pstream=0):
+        self.seed, self.delta, self.beta, self.pstream = seed, delta, beta, pstream
         XI, used, det = pl.make(seed, delta)
         self.XI144, self.det, self.stats = XI, det, pl.stats(XI, used)
         self.Xs = pl.U @ XI                                            # 1024 x 8
@@ -51,17 +51,16 @@ class World:
         self.deck, self.deck_info = self._deck()
 
     def _deck(self):
-        X = self.Xs
-        H = X @ X.conj().T - np.diag((np.abs(X) ** 2).sum(1)) + np.diag(self.Om)
+        """Jeu de cartes (spec, 11 nov.) : vecteurs propres de W seule (poids w_p, sans Omega), valeur propre > 10 x la correction diagonale maximale."""
+        X = self.Xs; w = np.exp(self.logw)
+        diag = (w[None, :] * np.abs(X) ** 2).sum(1)
+        H = (X * w[None, :]) @ X.conj().T - np.diag(diag)
         ev, V = np.linalg.eigh(H); order = np.argsort(-ev); ev, V = ev[order], V[:, order]
-        K = int((ev > np.abs(self.Om).max()).sum())
+        seuil = float(os.environ.get("DECK_FACTOR", "10")) * float(diag.max())
+        K = int((ev > seuil).sum())
         ud = [pl.U[:, pl.IDX[mn]] for mn in self.det]                   # directions des details (A1', A2')
-        def detail_ok(K):
-            return [float((np.abs(V[:, :K].conj().T @ u) ** 2).max()) for u in ud]
-        K0, info = K, None
-        while min(detail_ok(K)) <= 0.1 and K < 40:
-            K += 1
-        return V[:, :K].copy(), {"K": K, "K_plafond": K0, "valeurs_propres": [float(x) for x in ev[:K]], "recouvrement_detail": detail_ok(K)}
+        rec = [float((np.abs(V[:, :K].conj().T @ u) ** 2).max()) for u in ud]
+        return V[:, :K].copy(), {"K": K, "seuil": seuil, "valeurs_propres": [float(x) for x in ev[:K + 2]], "recouvrement_detail": rec}
 
     def step(self, psi, noise=None, f=None, a=0.0):
         c = self.Xs.conj().T @ psi
@@ -86,7 +85,7 @@ def session_types(seed, n=300):
 
 
 def probe_data(W, t, target):
-    rng = np.random.default_rng(W.seed * 100_003 + t)
+    rng = np.random.default_rng((W.seed + W.pstream) * 100_003 + t)
     z = rng.normal(size=pl.d) + 1j * rng.normal(size=pl.d); z *= SIG_SONDE / np.linalg.norm(z)
     psi0 = pl.U @ (W.XI144[:, target] + z); psi0 /= np.linalg.norm(psi0)
     nz = rng.normal(size=(T_TOT, pl.d)) + 1j * rng.normal(size=(T_TOT, pl.d)); nz *= SIG_DYN / np.linalg.norm(nz, axis=1, keepdims=True)
@@ -134,6 +133,11 @@ def run_session(W, gamma, eps, conds=COND, n=300):
                 k, card = None, None
             elif c == "SH":
                 k, card = None, hdir
+            elif c == "SS":                                                  # S* : le 9 omniscient (controle positif, garde-fou 5)
+                d = W.deck.conj().T @ (W.Xs[:, int(tg)] - pst)
+                k = int(np.argmax(np.abs(d))); card = W.deck[:, k]
+                dec = finish(W, pst, noise, card, float(np.angle(d[k])), eps)
+                res[c]["ok"].append(dec == int(tg)); res[c]["card"].append(k); continue
             else:
                 if c == "S1":
                     m = ab["S1"][:, 0] / ab["S1"].sum(1); k = int(np.argmax(m + 1e-9 * u[1:1 + K]))
@@ -167,7 +171,7 @@ def metrics(W, types, res, last=150):
             pr = np.bincount(cards, minlength=W.deck.shape[1]) / len(cards); ent = float(-(pr[pr > 0] * np.log(pr[pr > 0])).sum())
         lib = isA1 & ~s0 & ok[c]
         rich = None
-        if c not in ("S0", "SH") and lib.any():
+        if c not in ("S0", "SH", "SS") and lib.any():
             ud = [pl.U[:, pl.IDX[mn]] for mn in W.det]
             det = np.array([max(float(abs(np.vdot(W.deck[:, k], u)) ** 2) for u in ud) for k in range(W.deck.shape[1])])
             rich = float(np.mean([det[res[c]["card"][i]] > 0.1 for i in np.where(lib)[0]]))
@@ -176,48 +180,70 @@ def metrics(W, types, res, last=150):
     return out
 
 
-def calibrate(seeds=(9900, 9901, 9902)):
-    log = {"delta_beta": [], "gamma": [], "eps": [], "deck": []}
-    best = None
-    for beta in (16.0, 20.0, 12.0, 24.0):
-        for delta in (0.3, 0.45, 0.5, 0.52, 0.53, 0.54, 0.55, 0.56, 0.58, 0.6, 0.8, 1.0):
-            rA, rAp = [], []
-            for s in seeds:
-                W = World(s, delta, beta)
-                types, res, _ = run_session(W, 1.0, 0.0, conds=["S0"])
-                ok = np.array(res["S0"]["ok"]); rA.append(ok[np.isin(types, (0, 1))].mean()); rAp.append(ok[np.isin(types, (6, 7))].mean())
-            a, ap = float(np.mean(rA)), float(np.mean(rAp))
-            log["delta_beta"].append({"beta": beta, "delta": delta, "reco_A": a, "reco_Aprime": ap})
-            print(f"  beta={beta} delta={delta}: S0 reconnait A {a:.2f}, A' {ap:.2f}", flush=True)
-            if a >= 0.9 and 0.2 <= ap <= 0.6:
-                cand = (abs(ap - 0.4), beta, delta)
-                if best is None or cand < best: best = cand
-        if best is not None:
-            break
-    if best is None:
-        log["arret"] = "garde-fou 1 : aucun (beta, delta) ne satisfait A >= 90 % et A' dans 20-60 %"; return log
-    _, beta, delta = best; log["choix"] = {"beta": beta, "delta": delta}
-    Ws = [World(s, delta, beta) for s in seeds]
+PSTREAM_CAL = 500_000     # flux de sondes de calibrage, separe de celui de la serie
+
+
+def delta_for_seed(seed, beta, lo=0.3, hi=1.0, iters=14):
+    """Garde-fou 1, graine par graine : dichotomie sur delta pour que S0 reconnaisse A' a ~40 % (20-60 %) et A a >= 90 %."""
+    trace, best = [], None
+    for _ in range(iters):
+        d = 0.5 * (lo + hi)
+        W = World(seed, d, beta, pstream=PSTREAM_CAL)
+        types, res, _ = run_session(W, 1.0, 0.0, conds=["S0"])
+        ok = np.array(res["S0"]["ok"]); a = float(ok[np.isin(types, (0, 1))].mean()); ap = float(ok[np.isin(types, (6, 7))].mean())
+        trace.append((round(d, 5), a, ap))
+        if a >= 0.9 and 0.2 <= ap <= 0.6:
+            if best is None or abs(ap - 0.4) < abs(best[2] - 0.4): best = (d, a, ap)
+            if abs(ap - 0.4) < 0.05: break
+        if ap > 0.4: hi = d
+        else: lo = d
+    return {"seed": seed, "delta": None if best is None else best[0], "reco_A": None if best is None else best[1],
+            "reco_Aprime": None if best is None else best[2], "trace": trace}
+
+
+def calibrate_deltas(seeds, beta=16.0):
+    from multiprocessing import Pool
+    with Pool(min(15, len(seeds))) as pool:
+        return pool.starmap(delta_for_seed, [(s, beta) for s in seeds])
+
+
+def calibrate(seeds=(9900, 9901, 9902), beta=16.0):
+    """Garde-fous 1-5 sur les graines de calibrage, dans l'ordre de la spec ; chaque grille est consignee en entier."""
+    log = {"beta": beta, "delta": [], "deck": [], "gamma": [], "eps": [], "S_etoile": None}
+    dl = calibrate_deltas(list(seeds), beta); log["delta"] = dl
+    for r in dl: print(f"  graine {r['seed']}: delta={r['delta']} A={r['reco_A']} A'={r['reco_Aprime']}", flush=True)
+    if any(r["delta"] is None for r in dl):
+        log["arret"] = "garde-fou 1 : pas de delta dans les bornes pour au moins une graine"; return log
+    Ws = [World(r["seed"], r["delta"], beta) for r in dl]
     log["deck"] = [w.deck_info for w in Ws]
+    for w in Ws: print("  jeu de cartes", w.seed, w.deck_info["K"], "recouvrement detail", [round(x, 3) for x in w.deck_info["recouvrement_detail"]], flush=True)
+    if any(min(w.deck_info["recouvrement_detail"]) <= 0.1 for w in Ws):
+        log["arret"] = "garde-fou 3 : le detail n'est pas representable (recouvrement <= 0,1) pour au moins une graine"; return log
     gam = None
-    for g in (1.0, 2.0, 4.0, 8.0):
+    for g in (1.0, 2.0, 4.0, 8.0, 12.0, 16.0):
         kls = [run_session(W, g, 0.0, conds=["S0"])[2] for W in Ws]
         log["gamma"].append({"gamma": g, "KL_S4_uniforme": float(np.mean(kls))}); print(f"  gamma={g}: KL(S4||uniforme) {np.mean(kls):.3f}", flush=True)
         if np.mean(kls) >= 0.1 and gam is None: gam = g
     if gam is None:
-        log["arret"] = "garde-fou 4 : aucun gamma de {1,2,4,8} n'atteint 0,1 nat"; return log
-    log["choix"]["gamma"] = gam
+        log["arret"] = "garde-fou 4 : aucun gamma de {1,2,4,8,12,16} n'atteint 0,1 nat"; return log
+    log["gamma_choisi"] = gam
     eps_ch = None
     for e in (0.1, 0.2, 0.3, 0.5):
-        d = []
+        d, ds, cs = [], [], []
         for W in Ws:
-            types, res, _ = run_session(W, gam, e, conds=["S0", "SH"])
-            m = metrics(W, types, res); d.append(m["SH"]["L"] - m["S0"]["L"])
-        log["eps"].append({"eps": e, "L_SH_moins_L_S0": float(np.mean(d))}); print(f"  eps={e}: L(SH)-L(S0) = {np.mean(d):+.3f}", flush=True)
+            types, res, _ = run_session(W, gam, e, conds=["S0", "SH", "SS"])
+            m = metrics(W, types, res); d.append(m["SH"]["L"] - m["S0"]["L"]); ds.append(m["SS"]["L"] - m["S0"]["L"]); cs.append(m["SS"]["C"] - m["S0"]["C"])
+        log["eps"].append({"eps": e, "L_SH_moins_L_S0": float(np.mean(d)), "L_Setoile_moins_L_S0": float(np.mean(ds)), "C_Setoile_moins_C_S0": float(np.mean(cs))})
+        print(f"  eps={e}: L(SH)-L(S0)={np.mean(d):+.3f}  L(S*)-L(S0)={np.mean(ds):+.3f}  C(S*)-C(S0)={np.mean(cs):+.3f}", flush=True)
         if eps_ch is None and 0.05 <= abs(np.mean(d)) <= 0.30: eps_ch = e
     if eps_ch is None:
         log["arret"] = "garde-fou 2 : aucun eps de {0,1;0,2;0,3;0,5} ne donne |L(SH)-L(S0)| dans [0,05 ; 0,30]"; return log
-    log["choix"]["eps"] = eps_ch
+    log["eps_choisi"] = eps_ch
+    row = [r for r in log["eps"] if r["eps"] == eps_ch][0]
+    log["S_etoile"] = {"eps": eps_ch, "L_moins": row["L_Setoile_moins_L_S0"], "C_moins": row["C_Setoile_moins_C_S0"],
+                       "ok": bool(row["L_Setoile_moins_L_S0"] >= 0.30 and row["C_Setoile_moins_C_S0"] <= 0.05)}
+    if not log["S_etoile"]["ok"]:
+        log["arret"] = "garde-fou 5 : le 9 omniscient ne libere pas le 6 (L(S*)-L(S0) >= 0,30 et C(S*)-C(S0) <= 0,05 non satisfaits) : la phase 1 ne peut rien montrer"
     return log
 
 
@@ -227,14 +253,15 @@ def _one(a):
     W = World(seed, delta, beta)
     types, res, kl = run_session(W, gamma, eps)
     m = metrics(W, types, res)
-    return {"seed": seed, "metriques": m, "KL_S4": kl, "deck": W.deck_info, "capacite": {k: (v if not isinstance(v, tuple) else list(map(float, v))) for k, v in W.stats.items()},
+    return {"seed": seed, "delta": delta, "metriques": m, "KL_S4": kl, "deck": W.deck_info, "capacite": {k: (v if not isinstance(v, tuple) else list(map(float, v))) for k, v in W.stats.items()},
             "duree_s": round(time.time() - t0, 1)}
 
 
-def series(delta, beta, gamma, eps, seeds, procs=15):
+def series(deltas, beta, gamma, eps, procs=15):
+    """deltas : {graine: delta}"""
     from multiprocessing import Pool
-    with Pool(min(procs, len(seeds))) as pool:
-        return pool.map(_one, [(s, delta, beta, gamma, eps) for s in seeds])
+    with Pool(min(procs, len(deltas))) as pool:
+        return pool.map(_one, [(s, d, beta, gamma, eps) for s, d in deltas.items()])
 
 
 def sign_test(R, a, b, key="L"):
@@ -262,16 +289,23 @@ def report(R):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--calib", action="store_true")
+    ap.add_argument("--deltas", action="store_true", help="calibre delta par graine sur --seeds (flux separe) et ecrit --out")
     ap.add_argument("--run", action="store_true")
-    ap.add_argument("--params", type=float, nargs=4, help="delta beta gamma eps")
+    ap.add_argument("--params", type=float, nargs=3, help="beta gamma eps")
+    ap.add_argument("--deltas-file", default=None)
     ap.add_argument("--seeds", type=int, nargs=2, default=[9000, 9030])
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     if a.calib:
-        log = calibrate(); print(json.dumps({k: v for k, v in log.items() if k != "delta_beta"}, indent=1))
+        log = calibrate(); print(json.dumps({k: v for k, v in log.items() if k not in ("delta", "deck")}, indent=1))
         if a.out: json.dump(log, open(a.out, "w"))
+    if a.deltas:
+        r = calibrate_deltas(list(range(*a.seeds)))
+        print([(x["seed"], x["delta"]) for x in r])
+        if a.out: json.dump(r, open(a.out, "w"))
     if a.run:
-        R = series(*a.params, list(range(*a.seeds))); report(R)
+        dl = {x["seed"]: x["delta"] for x in json.load(open(a.deltas_file))}
+        R = series(dl, *a.params); report(R)
         if a.out: json.dump(R, open(a.out, "w"))
 
 
