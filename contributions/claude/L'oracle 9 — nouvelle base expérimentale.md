@@ -4,7 +4,13 @@ Nov 10, 2026 · @Bertrand
 
 ## Objet et statut
 
-**Ce document remplace la lignée de tests B4 et de la boucle lente par une seule expérience : un 9 qui ne modifie pas la mémoire du 6, mais lit ses figures et lui injecte des perspectives tirées « sans savoir ».** Il part de l'échange entre Bertrand et Gemini du 10 novembre 2026, et de ce que les tests précédents ont établi.
+**L'expérience étudie comment un esprit se libère d'une illusion.** Un premier système, le 6, mémorise des formes et reconnaît ce qu'on lui présente. Comme nous, il lui arrive de prendre une chose pour une autre qui lui ressemble : « ça ressemble, donc c'est ça ». Un second système, le 9, est branché sur lui. Il ne voit pas la bonne réponse et ne peut pas modifier la mémoire du 6 : il peut seulement l'écouter et lui proposer une perspective, selon une règle de tirage fixée d'avance. La question est simple : un 9 qui propose ainsi « sans savoir » libère-t-il le 6 de ses illusions mieux qu'un 9 qui choisit ce qu'il croit le meilleur ?
+
+L'image physique : la mémoire du 6 est une plaque vibrante. Ses souvenirs sont des figures de vibration, comme les figures de Chladni que dessine le sable sur une plaque frottée par un archet. Reconnaître une forme, c'est retomber au fond d'une vallée d'énergie de cette plaque. Le 9 entend comment elle vibre.
+
+Les noms 6 et 9 viennent de la triade (6 | C | 9) du manuscrit RadioHumaine : deux pôles qui se répondent, couplés par une cavité C. La section Genèse retrace le chemin de cette triade jusqu'à l'oracle.
+
+**Pour qui a suivi les travaux précédents :** ce document remplace deux lignées de tests. La lignée B4 portait sur le tempérament et la diagonale de la mémoire. Dans la boucle lente, le 9 réglait le tempérament du 6 selon un critère d'harmonie. Le document part de l'échange entre Bertrand et Gemini du 10 novembre 2026, et de ce que ces tests ont établi.
 
 Pourquoi repartir : la lignée précédente a accumulé 31 avenants. Depuis l'échec de la boucle lente, chaque révision ajoutait un critère sans prédiction vraiment nouvelle, ce que Lakatos appelle un programme qui dégénère. Le banc à 4 motifs était aussi trop petit pour porter des figures de Chladni. Enfin, les tests faisaient modifier par le 9 le milieu même du 6, ce que l'architecture ci-dessous exclut.
 
@@ -36,8 +42,8 @@ L'expérience naît d'un déplacement progressif : on est parti d'un émetteur e
 **Acquis conservés (strate 1, simulation) :**
 
 - une mémoire de Hebb sans auto-entretien (diagonale nulle par structure, I antisymétrique réelle) ;
-- un tempérament donné d'emblée, qui ne s'apprend pas dans une seule tâche ;
-- un 9 qui retouche ce tempérament n'apporte rien de mesurable.
+- un tempérament donné d'emblée, qui ne s'apprend pas dans une seule tâche ; la rotation sur soi bat l'échange à r = 2 (23/30), mais n'est pas répliquée à r = 1 (19/30) ;
+- un 9 qui retouche ce tempérament n'a rien apporté de mesurable dans un seul montage (r = 2) ; c'est un résultat nul, et un effet plancher n'y est pas exclu.
 
 Ce dernier point a motivé le changement d'architecture.
 
@@ -101,11 +107,11 @@ Ce sont des suppositions, à vérifier. Chacune porte sa strate, et la plupart d
 
 **D9 — L'accroche et la percolation (strate 2, réservée).** Injecter non pas une figure tirée, mais l'état visé (le futur attendu), comme une condition aux limites douce. La décision « percole » quand la phase du présent s'aligne sur celle du futur. C'est le cycle 69 et l'éclair bicausal, mis de côté pour une phase ultérieure.
 
-**D10 — Le timbre des vallées (strate 1 sur une graine).** Chaque vallée a ses fréquences de petite oscillation, qui dépendent de sa courbure. Une illusion possède une note grave isolée, qui a la forme du détail : c'est la paroi molle par où elle peut céder. Le 9 peut donc reconnaître une illusion à l'oreille, sans en voir la forme : c'est le « sentir avant de voir ».
+**D10 — Le timbre des vallées (strate 1 sur une graine).** Chaque vallée a ses fréquences de petite oscillation, qui dépendent de sa courbure. Une illusion possède une note grave isolée, qui a la forme du détail : c'est la paroi molle par où elle peut céder. Le 9 peut donc reconnaître une illusion à l'oreille, sans en voir la forme : c'est le « sentir avant de voir ». Cette écoute respecte la limite temps-fréquence mesurée dans l'arc B4 : distinguer deux notes d'écart Δf demande une écoute d'au moins 1/Δf à 2/Δf.
 
 **D11 — La bascule sous stress (strate 1 ; correspondance : changer intérieurement de point de vue pour « survivre »).** Une excitation forte de l'environnement incline le paysage. À un seuil a\_c, la vallée de l'illusion disparaît et l'état bascule, de façon irréversible. Avant la bascule, la note grave s'affaisse et la relaxation ralentit fortement (ralentissement critique, signal précurseur connu en écologie : Scheffer et al. 2009). Prédiction (strate 2, Bertrand) : avec la vraie dynamique (rotation et dissipation), R mesuré dans le temps entre régions de la plaque chute et des grappes de phase apparaissent pendant la bascule, au rythme des battements entre les fréquences propres des deux vallées (environ 0,014 sur la graine 9000).
 
-**D12 — Deux mémoires qui coexistent (strate 1 → 2).** Une sigmoïde locale (chaque point sature) fond les souvenirs voisins en prototypes, proches des archétypes. Une sigmoïde globale (le softmax, où chaque souvenir sature) garde chaque épisode distinct, illusions comprises. Hypothèse de Bertrand : les deux mécanismes coexistent, et le mode de bascule dépend du régime de l'esprit au moment du stress.
+**D12 — Deux mémoires qui coexistent (strate 1 → 2).** Une sigmoïde locale (chaque point sature) ne retient que les souvenirs les plus forts quand la phase est continue : la saturation n'agit pas sur la phase, si bien que le réseau reste linéaire dans cette direction. Avec une phase quantifiée (neurones « horloge »), chaque souvenir de base redevient stable, mais une illusion retombe dans sa vraie forme. Distinguer A' de A est donc le propre du softmax. Une sigmoïde globale (le softmax, où chaque souvenir sature) garde chaque épisode distinct, illusions comprises. Hypothèse de Bertrand : les deux mécanismes coexistent, et le mode de bascule dépend du régime de l'esprit au moment du stress.
 
 **D13 — La pression analytique K\_ana (strate 1 pour la courbe, strate 2 pour la lecture).** K\_ana est le sens du détail qui fait perdre la vision d'ensemble. Trop basse, les notions se dissolvent et deviennent incompréhensibles ; trop haute, le détail piège. Entre les deux se trouve une zone d'ouverture pragmatique, où l'on perçoit les ressemblances avant les différences sans perdre les différences. C'est la corde du luth de Sona : trop tendue elle casse, trop lâche elle ne sonne pas. Le stress resserre l'attention (Easterbrook 1959), donc il fait monter K\_ana.
 
@@ -145,7 +151,7 @@ L'image : sur une plaque de Chladni, le sable dessine la rencontre de la plaque 
 E(\psi) = \kappa\,\langle\psi|-\Delta|\psi\rangle \;-\; \frac{1}{\beta}\log\sum_p w_p\, e^{\beta|\langle\xi_p|\psi\rangle|^2} \;-\; 2a\,\mathrm{Re}\langle f|\psi\rangle
 ```
 
-Réglages : κ = 0,05, β = 16. Les motifs vivent dans les modes (m, n) ≤ 9 et le laplacien y est diagonal : le calcul est exact dans cette base de 81 modes.
+Réglages : κ = 0,05, β = 16. Avec les figures v2, les motifs vivent dans les modes (m, n) ≤ 12 et le laplacien y est diagonal : le calcul est exact dans cette base de 144 modes, tant que Ω = 0. Ω est diagonal dans l'espace, et mélange donc les modes : la phase 1, qui garde Ω, se calcule en 1024 dimensions.
 
 | Calcul | Résultat (graine 9000) | Conséquence |
 | --- | --- | --- |
@@ -157,6 +163,12 @@ Réglages : κ = 0,05, β = 16. Les motifs vivent dans les modes (m, n) ≤ 9 et
 | R de Kuramoto et grappes de phase pendant la bascule | R ≈ 0,09 constant, 2 grappes | non concluant : la relaxation calculée n'a pas la rotation propre de chaque vallée ; à refaire avec la vraie dynamique (phase 4) |
 | Sigmoïde locale (phaseurs, W de Hebb reliant tous les points) | 2 vallées seulement, les familles de A1 et de A2 ; stress global : bascule d'un bloc (étalement 1 %) ; stress local : seuil 40 fois plus haut, incubation sur environ la moitié de la bascule, puis avalanche | la sigmoïde locale forme des prototypes, le softmax distingue ; pas de grappes durables tant que W relie tous les points ; avec une portée de 4 cases, la mémoire ne survit pas |
 | Pression analytique β (balayage de 1 à 48, indices bruités) | β ≤ 2 : 2 vallées, petites notions reconnues à 0–9 % ; β de 4 à 10 : 6 vallées, illusions absorbées ; β de 12 à 16 : 8 vallées, illusion discernée à 100 %, piège 0 % ; β ≥ 24 : piège de 2 à 7 %, grandes notions de 98 à 92 % | courbe en cloche ; les illusions deviennent des vallées entre β = 10 et 12 |
+
+**Figures v2 (11 novembre) :** les résultats du tableau ont été obtenus avec les premières figures, de 3 modes bas chacune, trop corrélées (recouvrements jusqu'à 0,45) et au-dessus de 0,14 N\_eff. Avec les figures v2 (supports disjoints, charge 0,129) :
+
+- **Vallées et timbre (graines 9000 à 9005) :** 8 vallées dans les 6 graines. La note grave des illusions va de 0,82 à 0,87, contre 0,96 à 0,99 pour les autres vallées. Leurs bassins depuis des états au hasard sont très petits (au plus 1 %).
+- **Pression analytique (graines 9000 à 9002) :** le côté « flou » disparaît presque. Les petites notions sont reconnues à 84 % dès β = 2 et à 98 % à β = 4. L'illusion n'est discernée qu'à partir de β = 16 (contre 12 avant), et le piège ne dépasse pas 1 % à β = 48. Le flou observé avant venait surtout de la ressemblance entre notions : avec des souvenirs bien distincts, une pression analytique basse ne coûte que la nuance.
+- **Sigmoïde locale :** même avec des motifs presque orthogonaux (recouvrements ≤ 0,006), une phase continue ne garde que A1 et A2 ; un état placé exactement sur m3 le quitte. Ce n'est pas un effet de capacité : la saturation n'agit pas sur la phase, et les directions les plus fortes l'emportent. Avec une phase quantifiée (q = 4 ou 8), les 6 motifs de base sont stables, mais A' retombe dans A. La lecture « prototypes et archétypes » du tableau est donc à retirer.
 
 Scripts de référence : figures\_chladni.py, paysage2.py, paysage3.py, local.py, bascule2.py, balayage\_beta.py.
 
@@ -173,11 +185,11 @@ En phase 1, la mémoire du 6 est fixée : seul le 9 apprend (ses croyances), pou
 | Paramètre | Valeur |
 | --- | --- |
 | Plaque | grille 32 × 32, modes de plaque u\_mn |
-| Motifs | 6 motifs de base par graine, chacun combinaison de 3 modes bas (m, n ≤ 4) à phases aléatoires, normalisés |
-| Illusions | 2 motifs A reçoivent un partenaire A' = A + δ · u\_mn d'ordre élevé (6 ≤ m, n ≤ 9), renormalisé ; δ calibré |
+| Motifs | figures v2 : 6 motifs de base par graine, chacun combinaison de 10 modes de plaque tirés sans remise dans le réservoir (m, n) ≤ 8, à coefficients gaussiens complexes, normalisés. Les supports sont disjoints, donc les motifs de base sont exactement orthogonaux |
+| Illusions | 2 motifs A reçoivent un partenaire A' = A + δ · u\_mn d'ordre élevé (10 ≤ m, n ≤ 12, hors du réservoir des motifs de base, un détail distinct par illusion), renormalisé ; δ calibré. Charge : 8 motifs pour N\_eff = 62 modes portés, soit 0,129 < 0,14 |
 | Habitude | poids de mémorisation 1,5 pour A, 1 pour les autres |
 | Tempérament Ω | champ lisse fixe, somme de 3 modes bas, amplitude ω₀ = 0,2 rad par pas |
-| Dynamique | η = 0,2 ; β calibré ; bruit de dynamique d'écart-type 0,01 par pas |
+| Dynamique | η = 0,2 ; β calibré ; bruit de dynamique d'écart-type 0,01 par pas ; équation unique, en 1024 dimensions (Ω mélange les modes de plaque) |
 | Sonde | ψ₀ = motif cible + bruit (σ\_sonde = 0,3), normalisé ; 60 pas de relaxation |
 | Injection | au pas 10, pendant 5 pas, amplitude ε calibrée, phase φ tirée au hasard |
 | Décision du 6 | le motif de plus fort recouvrement à la fin de la relaxation |
@@ -194,11 +206,14 @@ Toutes les conditions partagent, pour une même graine, les motifs, les sondes e
 | S0 | absent | — | — |
 | S1 | contrôleur : joue la carte de plus forte croyance moyenne | non | oui |
 | S2 | tirage uniforme | non | non |
-| S3 | tirage de Born : p\_k ∝ o\_k | oui (résonance) | non |
-| S4 | tirage complémentaire : p\_k ∝ 1 − o\_k | oui (dimensions absentes) | non |
-| S5 | complémentaire et Thompson : on tire θ̃\_k selon Beta(a\_k, b\_k), puis p\_k ∝ (1 − o\_k) · θ̃\_k | oui | oui |
+| S3 | tirage de Born : p\_k ∝ exp(+γ·K·o\_k) | oui (résonance) | non |
+| S4 | tirage complémentaire : p\_k ∝ exp(−γ·K·o\_k) | oui (dimensions absentes) | non |
+| S5 | complémentaire et Thompson : on tire θ̃\_k selon Beta(a\_k, b\_k), puis p\_k ∝ exp(−γ·K·o\_k) · θ̃\_k | oui | oui |
+| S6 | Thompson seul : p\_k ∝ θ̃\_k | non | oui |
 
 Croyances : loi Beta(1, 1) au départ. Après chaque sonde, a\_k + 1 si réussi, b\_k + 1 si raté, pour la carte jouée.
+
+S2, S4, S5 et S6 forment un plan 2 × 2 : contrat (aucun ou complément) × apprentissage (aucun ou Thompson). Avec p\_k ∝ 1 − o\_k, le tirage complémentaire était presque uniforme, car les o\_k somment à 1 sur environ 7 cartes. La famille exponentielle, avec un seul γ pour S3, S4 et S5, rend les contrats distinguables ; γ est calibré par le garde-fou 4.
 
 ### 3. Mesures
 
@@ -212,11 +227,12 @@ Croyances : loi Beta(1, 1) au départ. Après chaque sonde, a\_k + 1 si réussi,
 
 ### 4. Garde-fous (graines réservées 9900 à 9902, avant la série)
 
-Le calibrage n'utilise que S0 et S2. Il ne regarde jamais les écarts entre S3, S4 et S5.
+Le calibrage n'utilise que S0 et S\_hasard, une injection d'une direction tirée au hasard (pas une carte), qui n'entre dans aucune comparaison. Il ne regarde jamais les écarts entre S3, S4 et S5.
 
 1. **Attracteur parasite réel :** β et δ sont choisis pour que S0 reconnaisse les sondes A' dans 20 à 60 % des cas, et les sondes A dans au moins 90 % des cas.
-2. **Injection qui compte sans dicter :** ε est choisi dans {0,1 ; 0,2 ; 0,3 ; 0,5}, la plus petite valeur pour laquelle |L(S2) − L(S0)| est entre 0,05 et 0,30.
+2. **Injection qui compte sans dicter :** ε est choisi dans {0,1 ; 0,2 ; 0,3 ; 0,5}, la plus petite valeur pour laquelle |L(S\_hasard) − L(S0)| est entre 0,05 et 0,30.
 3. **Le détail est représentable :** au moins une carte du jeu a |⟨v\_k|u\_détail⟩|² > 0,1. Sinon, on augmente K, et c'est consigné.
+4. **Contrats distinguables :** γ est la plus petite valeur de {1 ; 2 ; 4 ; 8} pour laquelle l'écart moyen des tirages S4 à l'uniforme (divergence de Kullback-Leibler) atteint au moins 0,1 nat. Ce calibrage ne regarde que les tirages, jamais L.
 
 Si l'un des garde-fous ne peut pas être satisfait, on le dit et on s'arrête.
 
@@ -225,7 +241,7 @@ Si l'un des garde-fous ne peut pas être satisfait, on le dit et on s'arrête.
 - **Graines :** 9000 à 9029 (30).
 - **Comparaison principale P1 :** S5 contre S1 sur L. Il faut au moins 22 graines sur 30 en faveur de S5 (test des signes unilatéral, p ≈ 0,008). C'est le chercheur de sens contre le contrôleur.
 - **Comparaison principale P2 :** S4 contre S3 sur L, au même seuil. C'est le complément contre la résonance. Avec deux comparaisons, le risque global reste sous 0,02.
-- **Secondaires, au même seuil :** S4 contre S2 ; S5 contre S4.
+- **Secondaires, au même seuil :** S4 contre S2 ; S5 contre S4 ; S5 contre S6 (le complément ajoute-t-il à l'exploration ?) ; S6 contre S1 (l'exploration seule bat-elle le contrôleur ?).
 - **Coût :** C(S4) − C(S0) ≤ 0,05 en moyenne. Au-delà, le tirage complémentaire libère au prix d'erreurs sur ce qui était juste, et on le rapporte.
 - **Veto du taon :** P1 et P2 ne comptent comme réussis que si, en plus, la condition gagnante respecte C − C(S0) ≤ 0,05 en moyenne. Sinon, la lecture est « libère, mais bruite » : c'est un échec du 9 comme régulateur.
 
@@ -241,7 +257,7 @@ Ce que les versions précédentes ne prédisaient pas :
 | Résultat | Lecture |
 | --- | --- |
 | P1 et P2 atteints | tirer sans savoir, vers ce qui manque, libère mieux que choisir, et mieux que résonner avec ce qui est déjà là |
-| P1 atteint, P2 non | l'avantage vient de l'exploration, non du contrat complémentaire |
+| P1 atteint, P2 non | l'avantage vient de l'exploration, non du contrat complémentaire (confirmé si S6 fait aussi bien que S5) |
 | P2 atteint, P1 non | le complément aide, mais un contrôleur fait aussi bien ici |
 | ni l'un ni l'autre | dans ce montage, la manière de tirer ne change pas la libération ; à rapporter tel quel |
 | C(S4) − C(S0) > 0,05 | le « taon » a un prix ; la libération se paie d'erreurs sur ce qui était juste |
@@ -263,13 +279,14 @@ Ce que les versions précédentes ne prédisaient pas :
 **But :** vérifier sur la série ce qui a été vu sur la graine 9000, avant de construire dessus.
 
 - **Graines :** 9000 à 9029, avec les mêmes motifs que la phase 1.
-- **Montage :** l'énergie E(ψ) de la section « Le paysage de la plaque-mémoire », sans excitation (a = 0), avec κ = 0,05 et β = 16. Calcul dans la base des 81 modes (m, n) ≤ 9. Relaxation : descente sur la sphère ‖ψ‖ = 1, pas 0,2, arrêt quand le gradient tangent est sous 10⁻⁹.
+- **Montage :** l'énergie E(ψ) de la section « Le paysage de la plaque-mémoire », sans excitation (a = 0), avec κ = 0,05, β = 16 et Ω = 0. Calcul dans la base des 144 modes (m, n) ≤ 12. Relaxation : descente sur la sphère ‖ψ‖ = 1, pas 0,2, arrêt quand le gradient tangent est sous 10⁻⁹.
 - **Catalogue :** 400 relaxations depuis des états au hasard. Deux états finaux sont la même vallée si |⟨a|b⟩| > 0,995. Pour chaque vallée : bassin, énergie, recouvrements avec les 8 motifs.
 - **Timbre :** pour chaque vallée, les 10 fréquences de Bogoliubov les plus basses. On écarte la paire nulle, qui correspond à la phase globale.
 - **Critères descriptifs (fixés d'avance, rapportés sans test) :**
   - (a) A1' et A2' sont des vallées dans au moins 20 graines sur 30 ;
   - (b) dans ces graines, la note la plus grave de chaque illusion est inférieure d'au moins 0,05 à celle de sa vraie forme.
 - **Si (a) échoue :** β est relevé par paliers de 4, jusqu'à 24 au plus, et c'est consigné.
+- **Capacité :** par graine, on rapporte N\_eff (nombre de modes portant au moins un motif), la charge 8/N\_eff et le recouvrement maximal hors paires d'illusion. Il faut une charge d'au plus 0,14 et un recouvrement hors paires d'au plus 0,01 ; sinon, la graine est régénérée et c'est consigné. La même règle vaut en phase 2, qui ajoute des motifs.
 
 ### 11. Phase 3 : le stress et la voix calme (préenregistrée)
 
@@ -279,12 +296,12 @@ Ce que les versions précédentes ne prédisaient pas :
 
 **Montage**
 
-- **Dynamique :** l'équation unique des Éléments constitutifs, avec κ = 0,05 et β = 16.
+- **Dynamique :** l'équation unique des Éléments constitutifs, avec κ = 0,05, β = 16 et Ω = 0. La question porte sur le paysage ; avec Ω, une vallée n'a plus d'état fixe. Calcul exact dans la base des 144 modes.
 - **Départ :** la vallée A1', puis séparément A2'.
 - **Stress de l'environnement :** l'excitation −2a·Re⟨f|ψ⟩. La direction f est tirée au hasard par graine, orthogonale à l'état de départ et de norme 1 : l'environnement ne connaît pas la vérité. Le stress a monte par pas de 0,002, avec 2 000 itérations à chaque palier.
 - **Bascule :** il y a bascule quand |⟨ψ\_avant|ψ\_après⟩| < 0,95 entre deux paliers. On affine a\_c par dichotomie, en 8 pas.
 - **Destination :** une fois la bascule faite, on remet a = 0, on laisse relaxer et l'on note la vallée d'arrivée : la vraie forme, une autre vallée, ou l'illusion.
-- **Bruit de rappel du 9 :** à chaque itération, une petite rotation unitaire de l'état dans le plan (ψ, s), d'angle θ tiré selon N(0, ν²). Elle est de moyenne nulle, conserve la norme et n'injecte aucune énergie en moyenne. s est la direction que le 9 entend : le mode le plus mou de l'état courant, rendu orthogonal à ψ et iψ, recalculé toutes les 50 itérations.
+- **Bruit de rappel du 9 :** à chaque itération, une petite rotation unitaire de l'état dans le plan (ψ, s), d'angle θ tiré selon N(0, ν²). Elle est de moyenne nulle et conserve la norme. Elle chauffe légèrement la direction s, à l'ordre ν² × courbure : c'est ce que mesure C\_repos. **Écoute (V2) :** le 9 n'a pas accès à la hessienne. Sous son propre bruit, le 6 fluctue surtout le long de ses directions molles (fluctuation-dissipation). Le 9 garde donc ses lectures o\_k sur une fenêtre glissante. s est la combinaison de cartes qui fluctue le plus : on prend le premier vecteur propre de la covariance des o\_k, puis on le rend orthogonal à ψ et iψ. Elle est recalculée toutes les 50 itérations. La fenêtre dure au moins 2/Δf, soit environ 20 unités de temps, où Δf (de 0,09 à 0,15 selon la graine et les figures) est l'écart entre la note grave de l'illusion et le reste du timbre. C'est la limite temps-fréquence mesurée dans l'arc B4.
 
 **Conditions** (mêmes graines, mêmes f, nombres aléatoires communs ; le 9 agit en permanence, sans seuil)
 
@@ -292,7 +309,8 @@ Ce que les versions précédentes ne prédisaient pas :
 | --- | --- | --- |
 | V0 | absent | — |
 | V1 | allège sa mesure | β\_eff = 12 au lieu de 16, en permanence |
-| V2 | bruit de rappel écouté | rotation aléatoire d'amplitude ν dans le plan (ψ, mode le plus mou entendu) |
+| V2 | bruit de rappel écouté | rotation aléatoire d'amplitude ν dans le plan (ψ, s), avec s estimée par l'écoute des fluctuations des lectures o\_k, par l'interface seule |
+| V2\* | bruit guidé par la hessienne (plafond de référence, hors règle) | même rotation, avec s = le mode le plus mou calculé exactement |
 | V3 | bruit de rappel sourd (contrôle de V2) | même rotation, dans un plan (ψ, r) avec r tiré au hasard |
 
 **V1** réunit les options b et c d'hier, qui ne se dissocient pas. Le 9 lit l'état du 6 ; s'il lit moins fort, la pression analytique ressentie par le 6 baisse sans que le 9 touche à ses réglages. Aujourd'hui, V1 est un repère ; elle devient une condition du 9 à part entière si la phase 13 montre que β est l'effet de l'intensité de mesure.
@@ -310,7 +328,7 @@ Ce que les versions précédentes ne prédisaient pas :
 **Préenregistrement** (graines 9100 à 9129, test des signes unilatéral, seuil de 22 sur 30)
 
 - **P3 :** a\_c(V2) < a\_c(V0). La voix calme libère à moindre stress.
-- **P4 :** a\_c(V2) < a\_c(V3). C'est l'écoute qui compte, pas le bruit seul.
+- **P4 :** a\_c(V2) < a\_c(V3). Écouter les fluctuations, par l'interface seule, suffit à trouver le col. On rapporte aussi l'écart entre V2\* et V2 : c'est le prix de ne pas savoir.
 - **Veto du taon :** P3 et P4 ne comptent comme réussis que si C\_repos(V2) = 0 et C\_stress(V2) − C\_stress(V0) ≤ 0,05 en moyenne. Sinon, la lecture est « libère, mais bruite » : c'est un échec du 9 comme régulateur.
 - **Secondaires :** durée de crise V2 < V0 ; part d'arrivée dans la vraie forme V2 ≥ V0.
 - **V1 est rapportée de façon descriptive,** avec ses deux coûts, jusqu'à la phase 13.
@@ -330,7 +348,7 @@ Ce que les versions précédentes ne prédisaient pas :
    - Prédiction (D13) : une courbe en cloche, avec une zone pragmatique où la reconnaissance est d'au moins 95 %, le discernement d'au moins 90 % et le piège d'au plus 1 %. On rapporte sa largeur en β.
 2. **Mélange des deux sigmoïdes.**
    - Énergie E\_α = (1 − α)·E\_softmax + α·E\_locale, avec α ∈ {0 ; 0,25 ; 0,5 ; 0,75 ; 1}.
-   - E\_locale est le Hopfield complexe gradué : motifs « phaseurs » e^(i·arg ξ), activation tanh(G|u|)·e^(i·arg u), G = 3, W de Hebb sans diagonale. Les deux énergies sont ramenées à la même échelle par l'écart d'énergie entre la vallée A1 et l'état moyen.
+   - E\_locale est le Hopfield complexe à neurones « horloge » (Noest 1988) : motifs et activations à phase quantifiée en q = 8 états, activation tanh(G|u|)·Q(arg u), G = 3, W de Hebb sans diagonale. Avec une phase continue, seuls les souvenirs les plus forts restent stables (figures v2). Les deux énergies sont ramenées à la même échelle par l'écart d'énergie entre la vallée A1 et l'état moyen.
    - Mesures : nombre de vallées, sort des illusions, forme de la bascule de A1 vers A2 sous stress global et sous stress local (coin de 12 × 12 cases). La forme de la bascule se lit par l'étalement des instants de conversion des 16 pavés de 8 × 8 et par la durée de l'incubation.
    - Hypothèse de Bertrand (D12) : la forme de la bascule passe de « d'un bloc » à « incubation puis avalanche » quand α croît.
 3. **Portée des couplages.**
@@ -341,13 +359,16 @@ Ce que les versions précédentes ne prédisaient pas :
    - On intègre i·dψ/dt = ∂E/∂ψ\* − i·γ\_d·(∂E/∂ψ\* − μψ), c'est-à-dire une rotation conservative plus une dissipation (γ\_d ∈ {0,05 ; 0,2}), pendant la bascule de la phase 3.
    - Mesures : R(t), le paramètre de Kuramoto calculé entre les 16 pavés (phase de chaque pavé relative au motif de départ), et le nombre de grappes de phase.
    - Prédiction (D11) : R chute et des grappes apparaissent pendant la bascule, avec une fréquence de battement proche de |μ\_vraie forme − μ\_illusion|.
+5. **Effet de Ω sur les vallées.**
+   - Avec Ω ≠ 0, une vallée devient un cycle : chaque point tourne à sa propre fréquence et la descente le ramène. Le timbre devient une analyse de Floquet.
+   - On mesure, pour ω₀ ∈ {0 ; 0,05 ; 0,1 ; 0,2}, le catalogue des vallées (en 1024 dimensions) et leur stabilité. Cela dit si les résultats des phases 0 et 3 valent encore avec le tempérament de la phase 1.
 
 ### 13. Question ouverte K\_ana ↔ β : la mesure continue (exploratoire)
 
 **Question :** K\_ana est-il la cause et β l'effet ? Pour Bertrand, K\_ana est une mesure qui rompt la superposition, donc le terme dissipatif de Lindblad. Mesurer sans cesse fige l'état (effet Zénon : Misra et Sudarshan 1977, Itano et al. 1990). Ne jamais mesurer laisse tout mêlé. Hypothèse (strate 3) : β\_eff ∝ λ·K\_ana / ‖H‖.
 
 - **Précision de formalisme :** le terme −iλK\_ana de H\_eff n'est que la partie « sans saut » de Lindblad : il atténue sans faire choisir. La rupture de la superposition vient des sauts. Il faut donc simuler l'équation complète, en trajectoires stochastiques (mesure continue, Diósi et Gisin).
-- **Montage :** pas de softmax. On garde la mémoire linéaire W, la plaque et une mesure continue d'intensité λ, dont les opérateurs sont les projecteurs sur les 8 motifs. Base des 81 modes ; 200 trajectoires par point.
+- **Montage :** pas de softmax. On garde la mémoire linéaire W, la plaque et une mesure continue d'intensité λ, dont les opérateurs sont les projecteurs sur les 8 motifs. Base des 144 modes ; 200 trajectoires par point.
 - **Balayage :** λ sur une grille logarithmique de 0,01 à 10, soit 13 valeurs ; graines 9000 à 9009.
 - **Mesures :** les mêmes que la phase 4 (vallées atteintes, reconnaissance, piège, discernement), plus a\_c sous stress au hasard.
 - **Lecture :**
