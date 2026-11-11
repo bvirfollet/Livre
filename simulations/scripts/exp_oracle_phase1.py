@@ -51,12 +51,13 @@ class World:
         self.deck, self.deck_info = self._deck()
 
     def _deck(self):
-        """Jeu de cartes (spec, 11 nov.) : vecteurs propres de W seule (poids w_p, sans Omega), valeur propre > 10 x la correction diagonale maximale."""
+        """Jeu de cartes (spec, 11 nov.) : vecteurs propres de W seule (poids w_p, sans Omega), valeur propre > FACTEUR x la correction diagonale maximale.
+        Erratum K = 8 (decision de Bertrand, 11 nov.) : facteur 4 au lieu de 10 (la correction mesuree vaut 0,0255, non 0,01 ; la carte du detail a 0,13 = 5 x)."""
         X = self.Xs; w = np.exp(self.logw)
         diag = (w[None, :] * np.abs(X) ** 2).sum(1)
         H = (X * w[None, :]) @ X.conj().T - np.diag(diag)
         ev, V = np.linalg.eigh(H); order = np.argsort(-ev); ev, V = ev[order], V[:, order]
-        seuil = float(os.environ.get("DECK_FACTOR", "10")) * float(diag.max())
+        seuil = float(os.environ.get("DECK_FACTOR", "4")) * float(diag.max())
         K = int((ev > seuil).sum())
         ud = [pl.U[:, pl.IDX[mn]] for mn in self.det]                   # directions des details (A1', A2')
         rec = [float((np.abs(V[:, :K].conj().T @ u) ** 2).max()) for u in ud]
