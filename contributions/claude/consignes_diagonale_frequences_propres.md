@@ -1001,3 +1001,30 @@ Aucune valeur de {0,5 ; 1 ; 2 ; 4} ne satisfait le §29.1 : la plage utile est e
 3. Série du §27 (90 apprentissages).
 4. En parallèle : calibrage de J pour le §25.
 5. Mettre à jour TODO.md et DevPlan.md : l'essai du §24 au plafond, la refonte du §27, le calibrage.
+
+## 31. Avenant v26 (10 novembre) : correction du §30.1, et un biais du stimulus en faveur de l'échange
+
+### 31.1 Erreur de sens au §30.1
+
+À σ = 0,5, la moyenne était de 0,836, donc **sous** la cible de 0,85. Il fallait réduire σ, pas l'augmenter. La phrase « la plage utile est entre 0,5 et 1 » du §30.1 est fausse. L'erreur est dans l'avenant : l'instance CLI l'a reprise sans la recouper, et elle l'a signalée. L'extension {0,6 ; … ; 0,9} est donc sans objet.
+
+### 31.2 Un biais du stimulus du §27.2
+
+Le forçage donne au motif k la phase 2πk/4. Deux motifs voisins sont donc toujours en **quadrature**. C'est exactement la forme des modes propres de V0L. Un couplage antisymétrique réel entre deux motifs a pour modes propres e_a ± i·e_b, soit deux motifs décalés d'un quart de tour. La porteuse se projette donc presque entièrement sur un mode d'échange de V0L, alors que les rotations sur soi de V2 ne relient pas les motifs entre eux. Le stimulus favorise l'échange par construction.
+
+C'est cohérent avec ce que montre le calibrage : V0L est devant V2 à toutes les valeurs de σ, de 0,05 à 0,11 à τ = 8. Ce n'est pas un test, mais le biais suffit à l'expliquer.
+
+**Correction :** la phase de chaque motif est tirée **indépendamment**, au hasard, à chaque essai : ψ_k ~ U(0, 2π). Plus aucune relation de phase fixe entre motifs, donc aucune structure n'est favorisée. La fréquence reste la seule porteuse de la classe.
+
+### 31.3 Recalibrage de σ, vers le bas
+
+- Le stimulus change, il faut recalibrer.
+- **Grille descendante :** σ ∈ {0,3 ; 0,35 ; 0,4 ; 0,45 ; 0,5}, sur les mêmes graines réservées (6900 à 6902). Elle est validée et déclarée comme deuxième déviation du §27.3.
+- **Règle inchangée :** on retient la moyenne de V2 et V0L entre 0,85 et 0,95 à τ = 8, la plus grande valeur de σ qui convient, et la zone de montée fixée par la règle du §30.2.
+- **Si rien ne convient :** on s'arrête, et on passe à la recherche automatique par dichotomie, mise de côté pour l'instant. Celle-ci ne regarde que la moyenne des deux variantes, jamais leur écart.
+
+### 31.4 Ce qu'on retient déjà
+
+Avec une structure de phase en quadrature entre motifs, l'échange (V0L) suit mieux le stimulus que la rotation sur soi (V2). C'est l'image inverse du résultat B4, où les impulsions frappaient un motif à la fois. Strate 1, sur 3 graines, à confirmer.
+
+En lecture (strate 2) : la rotation sur soi convient aux rythmes portés par chaque élément ; l'échange convient aux ondes qui voyagent d'un élément à l'autre. On rejoint la quadrature comme angle du transfert maximal.
