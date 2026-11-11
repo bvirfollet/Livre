@@ -1,6 +1,6 @@
 """Sentir avant de voir, version porteuse continue dans le bruit (consignes 27 et 29.1, avenants v22 et v24).
-Stimulus : canal k = A cos(w_c t + 2 pi k/4 + psi) + sigma*A*N(0,1)/sqrt(DT)  (bruit blanc de densite spectrale sigma^2 A^2,
-independant par pas et par canal) ; w_c = frequence de la classe (OMEGAS[c]) ; psi ~ U(0, 2pi) par essai ; A = 1.
+Stimulus : canal k = A cos(w_c t + psi_k) + sigma*A*N(0,1)/sqrt(DT)  (bruit blanc de densite spectrale sigma^2 A^2,
+independant par pas et par canal) ; w_c = frequence de la classe (OMEGAS[c]) ; psi_k ~ U(0, 2pi) independant par canal et par essai (consigne 31.2 ; la version 27.2 avec 2 pi k/4 mettait les motifs voisins en quadrature, biais en faveur de l'echange) ; A = 1.
 --noise-only : sans porteuse (controle, etiquettes arbitraires).  Grille tau (en T0) : 0,1 0,2 0,3 0,5 1 2 3 4 6 8 (consigne 30.2).
 Etape 1 : apprentissage B4-eff (200 epoques) sur ce stimulus, meme sigma ; etape 2 : classifieur reappris a chaque tau
 (exp_B4_ecoute_tronquee.curve_for : P_k sur [0,tau] sans transitoire rejete, 300 pas d'Adam, taux 0,05).
@@ -9,6 +9,13 @@ Critere principal (consigne 30.2) : Delta = D_tot - D_fin (D_tot = moyenne de ac
 moyenne de V2 et V0L est dans [0,40 ; 0,75] sur les graines reservees, fixee avant la serie ; --zone ; sinon les 2 durees les plus proches de 0,55 ; D_fin = meme ecart a tau=8),
 Delta > 0 sur >= 22/30. Secondaire : aire (en log tau, tau <= 2, trapezes normalises) V2 contre V0L, meme seuil.
 Descriptifs : aire totale, tau_50 (premiere duree a >= 0,5 qui y reste a la suivante).
+JOURNAL DU CALIBRAGE DE SIGMA (graines 6900-6902, cible : moyenne V2/V0L a tau=8 dans [0,85 ; 0,95]) :
+ - grille {0,5 ; 1 ; 2 ; 4} : aucune valeur conforme (0,5 -> 0,836 ; 1 -> 0,468).
+ - ECHEC 1 (erreur d'interpretation de la plage utile) : l'extension {0,6 ; 0,7 ; 0,8 ; 0,9} (consigne 30.1) a ete choisie en lisant
+   la plage utile "entre 0,5 et 1". A sigma=0,5 la moyenne etait deja SOUS la cible : il fallait descendre, pas monter.
+   Resultat : 0,747 ; 0,673 ; 0,634 ; 0,557, aucune conforme. V0L devant V2 a tau=8 de 0,05 a 0,11 (3 graines, descriptif).
+ - ECHEC 2 : stimulus a phases 2 pi k/4 (quadrature) biaise en faveur de V0L (consigne 31.2) ; scan descendant lance avec ce stimulus INTERROMPU et ANNULE.
+ - stimulus a phases independantes ; grille descendante {0,3 ; 0,35 ; 0,4 ; 0,45 ; 0,5} (consigne 31.3, deuxieme deviation du 27.3).
 """
 import argparse, json, math, os, sys, time
 import numpy as np, torch
@@ -26,10 +33,10 @@ def carrier_dataset(n_per_class, seed, sigma, noise_only=False):
     t = (np.arange(B.NSTEPS) + 0.5) * B.DT
     f = np.zeros((len(cls), B.NSTEPS, 4), np.float32)
     for b, c in enumerate(cls):
-        psi = rng.uniform(0, 2 * math.pi)
+        psi = rng.uniform(0, 2 * math.pi, 4)   # consigne 31.2 : phase tiree independamment par motif et par essai
         if not noise_only:
             for k in range(4):
-                f[b, :, k] = B.A_STIM * np.cos(B.OMEGAS[c] * t + 2 * math.pi * k / 4 + psi)
+                f[b, :, k] = B.A_STIM * np.cos(B.OMEGAS[c] * t + psi[k])
     f += (sigma * B.A_STIM * rng.standard_normal(f.shape) / math.sqrt(B.DT)).astype(np.float32)
     return torch.tensor(f), torch.tensor(cls)
 
