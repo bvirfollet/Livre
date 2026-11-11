@@ -1176,6 +1176,13 @@ série.
 **Statut :** résultat de simulation (Strate 1 au sens du projet), non cité dans `Simulations_API.md`
 (pas de test dédié dans `docs/test_plan.md` pour `triade`).
 
+### Recherche — L'oracle 9 (2026-11-11)
+
+Branche `dev/oracle-9`. Document de base : `contributions/claude/L'oracle 9 — nouvelle base expérimentale.md` (Bertrand, Gemini, instances de Claude).
+Question principale : un 9 qui tire sans savoir, sous contrat, libère-t-il le 6 de ses attracteurs parasites mieux qu'un 9 qui choisit ? Reprise de la
+méthode de l'arc B4 (CRN, graines réservées, 22/30, calibrage neutre, Lakatos), cf. `docs/Passage_B4_vers_Oracle9.md`. Statut : spécification lue, aucun
+code ; première étape prévue = phase 0 (cartographie, descriptive), puis garde-fous de la phase 1.
+
 ### Recherche — Compression hermitienne pour portage mobile
 
 **Statut :** non planifié, non chiffré en phase numérotée. Indépendant du
