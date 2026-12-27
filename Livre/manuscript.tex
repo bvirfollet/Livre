@@ -147,7 +147,7 @@ Afin de préserver une clarté épistémologique stricte et d'éviter toute conf
 \begin{description}
     \item[\textbf{Strate 1 --- Faits scientifiques établis :}] Résultats expérimentaux répliqués, théorèmes mathématiques et modèles physiques issus de la littérature évaluée par les pairs (ex. probabilités quantiques cognitives, modèle de Hopfield, synchronisation de Kuramoto, phase géométrique de Berry).
     \item[\textbf{Strate 2 --- Analogies structurelles et cadres d'analyse :}] Isomorphismes géométriques et équivalences formelles employés comme grilles d'interprétation de l'expérience vécue (ex. la phase mémorielle complexe comme filtre d'interprétation, le Garant de la Cohérence comme verrouillage de phase, la dynamique du couple comme système à deux corps).
-    \item[\textbf{Strate 3 --- Pistes spéculatives et modèles d'extrapolation :}] Hypothèses de recherche ouvertes, extensions spéculatives et propositions exigeant des protocoles expérimentaux futurs pour être tranchées (ex. la brisure de symétrie du second effondrement, la courbe en S du paramètre $K_{\text{ana}}$, l'interprétation des 72 modes comme discrétisation pédagogique).
+    \item[\textbf{Strate 3 --- Pistes spéculatives et modèles d'extrapolation :}] Hypothèses de recherche ouvertes, extensions spéculatives et propositions exigeant des protocoles expérimentaux futurs pour être tranchées (ex. la brisure de symétrie du second effondrement, la courbe en cloche du paramètre $K_{\text{ana}}$, l'interprétation des 72 modes comme discrétisation pédagogique).
 \end{description}
 
 \respiration
@@ -747,11 +747,13 @@ promesse faite au §2. Deux oscillateurs intriqués $i$ et $j$ ont chacun leur
 phase, $\theta_i$ et $\theta_j$ ; ce qui importe pour la relation entre les deux, plutôt
 que pour chacun séparément, est leur déphasage relatif $\Delta\theta = \theta_i - \theta_j$.
 Quand l'intrication commence, on pose $\theta_{\text{Berry}} = 0$ : la référence à
-partir de laquelle tout déphasage ultérieur se compte. Si $\Delta\theta$ évolue puis
-referme un cycle --- s'il revient à une valeur comparable à celle d'où
-il était parti ---, le chemin suivi par $\Delta\theta$ pendant tout ce cycle laisse
-une trace géométrique, la phase de Berry $\gamma_{\text{Berry}} = \oint A(\theta) d\theta$, distincte
-de la simple comparaison entre le début et la fin du cycle.\footnote{Sur la phase géométrique acquise lors d'une évolution cyclique adiabatique : Berry, M.V. (1984). Quantal phase factors accompanying adiabatic changes. \emph{Proceedings of the Royal Society A}, 392(1802), 45--57.}
+partir de laquelle tout déphasage ultérieur se compte. Si la relation
+parcourt un cycle où varient à la fois le déphasage $\Delta\theta$ et la force
+du lien $J$, puis revient à son point de départ, le chemin peut laisser
+une trace géométrique, la phase de Berry
+$\gamma_{\text{Berry}} = \oint \left( A_\theta \, d\theta + A_J \, dJ \right)$,
+qui dépend de la surface entourée par le cycle et du sens dans lequel il
+est parcouru, et non de la simple comparaison entre son début et sa fin.\footnote{Sur la phase géométrique acquise lors d'une évolution cyclique adiabatique : Berry, M.V. (1984). Quantal phase factors accompanying adiabatic changes. \emph{Proceedings of the Royal Society A}, 392(1802), 45--57.}
 \emph{(Strate 2)} Cette construction ne dépend que de la géométrie du
 couplage entre i et j --- elle ne sait rien, en elle-même, de ce que i
 et j représentent. Nous verrons au §6 ce qu'elle devient lorsque i et j
@@ -986,7 +988,7 @@ rigides et précises, mais coupées de ce qu'elles prétendaient nommer ---
 chaque mot devient une case trop étroite pour l'expérience qu'il
 désigne. \emph{(Strate 2)} Entre les deux existe une zone où la
 contrainte analytique suffit à ce que le second effondrement se produise
-sans que la richesse de la distribution initiale soit sacrifiée.
+sans que la richesse de la distribution initiale soit sacrifiée.\footnote{En physique, un optimum de ce type est établi pour le transport d'énergie dans des réseaux quantiques : un taux de déphasage intermédiaire y favorise le transport mieux qu'un taux nul ou très élevé. Plenio, M.B. \& Huelga, S.F. (2008). Dephasing-assisted transport: quantum networks and biomolecules. \emph{New Journal of Physics}, 10, 113019 ; Rebentrost, P., Mohseni, M., Kassal, I., Lloyd, S. \& Aspuru-Guzik, A. (2009). Environment-assisted quantum transport. \emph{New Journal of Physics}, 11, 033003. Son rapprochement avec $K_{\text{ana}}$ est une analogie (Strate 2), non un résultat sur la cognition.}
 
 C'est dans cette zone intermédiaire, et nulle part ailleurs, que le
 Garant de la Cohérence opère --- non par tiédeur ou indécision, mais
@@ -996,21 +998,15 @@ ni l'illusion du bâtisseur de nuages, pour qui l'harmonie ressentie
 suffit à construire. Le Garant accepte que le décalage entre l'idée et
 le mot ne se comble jamais totalement, et maintient le système dans
 cette tension plutôt que de la fuir vers l'un des deux extrêmes.
-\emph{(Strate 3, piste de recherche)} Rien n'exclut que la sensibilité
-d'un système à cette contrainte varie en cloche plutôt qu'en ligne
-droite. On peut écrire cette hypothèse comme une courbe en S, E\_K($\lambda$) =
-1/(1 + e\^{}(-$\beta$($\lambda$-$\lambda_0$))) : loin de $\lambda_0$ dans un sens comme dans l'autre,
-une petite variation de la contrainte ne change presque rien à l'état du
-système --- il est déjà noyé dans le flot, ou déjà figé dans le dogme.
-Mais au voisinage de $\lambda_0$, la pente de cette courbe est la plus raide :
-c'est là qu'un ajustement infime produit l'effet le plus grand. Si cette
-hypothèse tient, la zone intermédiaire ne serait donc pas un compromis
-affaibli, mais le point où le système réagit le plus fortement à un
-ajustement fin, comme certains systèmes attentionnels biologiques
-semblent le faire à l'endroit précis où ils basculent entre exploration
-et exploitation.\footnote{Sur la bascule exploration/exploitation gouvernée par un système attentionnel biologique (théorie du gain adaptatif du locus coeruleus-noradrénaline) : Aston-Jones, G. \& Cohen, J.D. (2005). An integrative theory of locus coeruleus-norepinephrine function: adaptive gain and optimal performance. \emph{Annual Review of Neuroscience}, 28, 403--450. Le rapprochement avec $K_{\text{ana}}$ reste, à ce stade, une analogie structurelle non vérifiée.} Ce n'est, à ce stade, qu'une piste : reste à savoir
-comment mesurer $K_{\text{ana}}$ indépendamment de ses effets, sans quoi l'idée
-demeure suggestive plutôt que démontrée.
+La justesse de ce qui se cristallise suivrait une courbe en cloche. Trop
+faible, la pression laisse la superposition se prolonger sans qu'un choix
+tombe à temps. Trop forte, elle tranche avant que les possibles aient
+interagi, et ne retient que ce qui était déjà là. Entre les deux, le choix
+tombe quand l'exploration a porté son fruit : c'est là que se tient le
+Garant. \emph{(Strate 3 --- prédiction non encore vérifiée en
+simulation)}\footnote{Sur la bascule exploration/exploitation gouvernée par un système attentionnel biologique (théorie du gain adaptatif du locus coeruleus-noradrénaline) : Aston-Jones, G. \& Cohen, J.D. (2005). An integrative theory of locus coeruleus-norepinephrine function: adaptive gain and optimal performance. \emph{Annual Review of Neuroscience}, 28, 403--450. Le rapprochement avec $K_{\text{ana}}$ reste, à ce stade, une analogie structurelle non vérifiée.} Ce n'est, à ce stade, qu'une piste : reste à
+savoir comment mesurer $K_{\text{ana}}$ indépendamment de ses effets, sans
+quoi l'idée demeure suggestive plutôt que démontrée.
 
 Le rôle du Garant ne s'arrête pas à cet instant de bascule. Une fois
 l'acte posé --- le second effondrement accompli, la parole dite, la
@@ -1273,18 +1269,22 @@ référence, $\theta_{\text{Berry}} = 0$, et que le trajet parcouru avant de ref
 cycle laisse une trace géométrique indépendante du seul point de départ
 et d'arrivée : c'est cette trace, appliquée ici au déphasage $\Delta\theta$ du
 couple plutôt qu'à une paire de particules, qui porte le nom de phase de
-Berry, $\gamma_{\text{Berry}} = \oint A(\theta) d\theta$, une intégrale calculée sur tout le tour
-accompli. Si cette phase accumulée est nulle, le couple revient à la
-conjonction sans avoir rien appris : le carré ou l'opposition ont été
-subis dans la réactivité et la souffrance, puis oubliés --- c'est le
-cycle névrotique, la même scène rejouée à l'identique jusqu'à l'usure du
-lien $J_{12}$. Si cette phase est positive, le couple revient à la
-conjonction \emph{transformé} : la tension du carré a été traversée
-consciemment, une compréhension nouvelle en a émergé, et le retour au
-point de départ n'est plus un retour au même endroit, mais une remontée
-en spirale. \emph{(Strate 3, piste de recherche --- reste à formaliser
-ce qui, concrètement, distingue une phase de Berry positive d'une phase
-nulle dans un cycle relationnel réel)}
+Berry,
+$\gamma_{\text{Berry}} = \oint \left( A_\theta \, d\theta + A_J \, dJ \right)$,
+une intégrale calculée sur tout le tour accompli, où varient à la fois le
+déphasage et la force $J_{12}$ du lien. Si l'aller et le retour empruntent
+le même chemin, rien ne s'accumule : le couple revient à la conjonction
+sans avoir rien appris, le carré ou l'opposition ont été subis dans la
+réactivité et la souffrance, puis oubliés --- c'est le cycle névrotique, la
+même scène rejouée à l'identique jusqu'à l'usure du lien. Si le retour
+emprunte un autre chemin que l'aller --- parce qu'on revient, par exemple,
+avec un lien plus fort ---, une trace peut subsister : le couple retrouve
+la conjonction \emph{transformé}, et le retour au point de départ n'est
+plus un retour au même endroit, mais une remontée en spirale. Le signe de
+cette trace distingue les deux sens de parcours possibles. \emph{(Strate 3,
+piste de recherche --- qu'un sens de parcours corresponde à la croissance
+reste une hypothèse, et ce qui distingue concrètement ces chemins dans un
+cycle relationnel réel reste à formaliser)}
 
 
 
@@ -1623,6 +1623,12 @@ ou suivie dans le temps, portée tout entière par la perception et la
 mémoire --- sans qu'aucun canal physique planète-cerveau n'ait jamais eu
 besoin d'exister.
 
+Nommons ce mécanisme la \emph{syntonisation} : l'accord par lequel un esprit
+règle son rythme sur la représentation d'un cycle extérieur, portée par un
+archétype qu'il contribue en retour à creuser ou à déformer. La boucle est
+mutuelle entre la psyché et l'archétype ; elle est à sens unique entre le
+ciel et la psyché. \emph{(Strate 2)}
+
 \soussection{Trois retours, trois oppositions}
 
 L'opposition ($\cos\theta$=-1), nous l'avons vu, est l'aspect le plus simple
@@ -1908,9 +1914,9 @@ Le laplacien, noté $\nabla^2$ (ou $\Delta$ dans certains ouvrages — à ne pas
 \addcontentsline{toc}{subsection}{A.5 Rotationnel}
 }
 
-Le rotationnel, noté $\nabla \times$, mesure la tendance d'un champ de vecteurs à tourbillonner localement autour d'un point — imaginez une rivière : en la plupart des endroits l'eau coule simplement, mais dans un tourbillon, le rotationnel du courant est non nul en son centre. Ce n'est pas une simple curiosité mathématique : un théorème remarquable (Stokes) relie le rotationnel d'un champ, intégré sur toute une surface, à la circulation de ce même champ le long du contour qui borde cette surface. Or c'est exactement ce que mesure la phase de Berry introduite au §2 et formalisée au §5 : $\gamma_{\text{Berry}} = \oint A(\theta) d\theta$ est une circulation — une intégrale le long d'un cycle fermé — et le théorème de Stokes dit que cette circulation n'est non nulle que si le rotationnel de A est non nul *à l'intérieur* du cycle parcouru. Autrement dit : deux systèmes intriqués qui traversent un cycle relationnel sans jamais quitter un « plan plat » (rotationnel nul) reviennent exactement à leur point de départ, sans phase accumulée ; c'est seulement en traversant une région du champ qui « tourbillonne » — une vraie tension, un vrai déplacement de cadre — que le cycle laisse une trace. Le couple étudié au §6 est une coloration particulière de ce mécanisme général, pas son origine.
+Le rotationnel, noté $\nabla \times$, mesure la tendance d'un champ de vecteurs à tourbillonner localement autour d'un point — imaginez une rivière : en la plupart des endroits l'eau coule simplement, mais dans un tourbillon, le rotationnel du courant est non nul en son centre. Ce n'est pas une simple curiosité mathématique : un théorème remarquable (Stokes) relie le rotationnel d'un champ, intégré sur toute une surface, à la circulation de ce même champ le long du contour qui borde cette surface. Or c'est exactement ce que mesure la phase de Berry introduite au §2 et formalisée au §5 : $\gamma_{\text{Berry}} = \oint \left( A_\theta \, d\theta + A_J \, dJ \right)$ est une circulation — une intégrale le long d'un cycle fermé — et le théorème de Stokes dit que cette circulation n'est non nulle que si le rotationnel de A est non nul *à l'intérieur* du cycle parcouru. Autrement dit : deux systèmes intriqués qui traversent un cycle relationnel sans jamais quitter un « plan plat » (rotationnel nul) reviennent exactement à leur point de départ, sans phase accumulée ; c'est seulement en traversant une région du champ qui « tourbillonne » — une vraie tension, un vrai déplacement de cadre — que le cycle laisse une trace. Le couple étudié au §6 est une coloration particulière de ce mécanisme général, pas son origine.
 
-\textit{Utilisé dans : §2 (introduction du concept, $\theta_{\text{Berry}} = 0$ à chaque intrication), §5 (formalisation $\gamma_{\text{Berry}} = \oint A(\theta) d\theta$ pour deux oscillateurs couplés), §6 (coloration : application au déphasage $\Delta\theta$ du couple).}
+\textit{Utilisé dans : §2 (introduction du concept, $\theta_{\text{Berry}} = 0$ à chaque intrication), §5 (formalisation $\gamma_{\text{Berry}} = \oint \left( A_\theta \, d\theta + A_J \, dJ \right)$ pour deux oscillateurs couplés), §6 (coloration : application au déphasage $\Delta\theta$ du couple).}
 
 \textbf{
 \subsection*{A.6 Nombre complexe}
@@ -2028,7 +2034,7 @@ C'est cette propriété précise — évolution réversible, qui préserve toute
 
 Aucun système réel n'est parfaitement isolé. Un spin dans un cristal interagit, même faiblement, avec les vibrations thermiques du réseau qui l'entoure ; un qubit supraconducteur interagit, même dans les meilleures conditions expérimentales, avec les circuits électroniques qui servent à le mesurer. Cette interaction avec un environnement — qui peut lui-même contenir un nombre gigantesque de degrés de liberté, impossibles à suivre un par un — a un effet observable et irréversible sur le système lui-même : elle le fait progressivement *sortir* de la surface de la sphère de Bloch, vers son intérieur.
 
-Un point à l'intérieur de la sphère (et non plus sur sa surface) représente un état qui n'est plus une superposition pure, mais un *mélange statistique* — le système s'est partiellement « décidé », sans pour autant s'être totalement fixé. Le centre exact de la sphère représente l'état de mélange maximal : plus aucune superposition cohérente, seulement une incertitude classique ordinaire entre les deux configurations de base. C'est ce processus, la *décohérence*, qui use progressivement la richesse d'une superposition sous l'effet du couplage à un environnement — et c'est précisément ce que ce livre appelle, au §5, le premier effondrement : la chute progressive de $S_{\text{eff}}$ (voir A.8), la perte de nuance qui précède tout acte visible.
+Un point à l'intérieur de la sphère (et non plus sur sa surface) représente un état qui n'est plus une superposition pure, mais un *mélange statistique* — le système s'est partiellement « décidé », sans pour autant s'être totalement fixé. Le centre exact de la sphère représente l'état de mélange maximal : plus aucune superposition cohérente, seulement une incertitude classique ordinaire entre les deux configurations de base. C'est ce processus, la \emph{décohérence}, qui use progressivement la richesse d'une superposition sous l'effet du couplage à un environnement. Il fait à la fois monter une grandeur et en baisser d'autres : l'état devient un mélange, et son entropie (au sens de von Neumann) augmente ; mais ses termes de cohérence s'effacent, et les liens qui permettaient d'atteindre des configurations éloignées cessent d'agir. Ce livre fait l'hypothèse que cette amputation des couplages effectifs fait chuter $S_{\text{eff}}$ (voir A.8) : le premier effondrement du §5, cette perte de nuance qui précède tout acte visible, serait ainsi une conséquence de la décohérence, et non la décohérence elle-même. \emph{(Strate 2)}
 
 
 \textbf{

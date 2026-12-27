@@ -24,6 +24,70 @@ divergence à trancher.
 
 ---
 
+## PRIORITÉ ABSOLUE (2026-12-27) — démontrer un K_ana optimal
+
+- **[ ] Simulation (à faire depuis une session `simulations/`)** — aucune
+  trouvée qui confirme un optimum (recherche du 2026-12-27 sur les branches
+  locales et distantes). Prédiction à préenregistrer : la **qualité** de la
+  solution retenue passe par un maximum quand K_ana varie, et ce maximum se
+  déplace comme 1/τ (τ : temps d'exploration sous H₀).
+  Voisins déjà faits, qui ne la remplacent pas : balayage de β (oracle 9,
+  cloche sur les premières figures, largement aplatie avec les figures v2,
+  scripts non versionnés) ; `run_order_effect_kana_sweep.py` (cloche prédite,
+  non observée : ΔP monte puis plafonne jusqu'à K_ana = 10, 3 phrases,
+  exploratoire) ; réglage (K0 = 1, γ = 4) dit « K_ana optimal », choisi sur
+  2 phrases. Le §13 de l'oracle 9 prévoit un balayage adapté, à compléter par
+  la variation de τ.
+- **[R] §5 — comportement en cloche explicité** (2026-12-27) : la sigmoïde
+  est remplacée par une cloche sur la justesse du choix, balisée Strate 3 et
+  « non encore vérifiée en simulation » ; note méthodologique alignée ;
+  citations Plenio–Huelga et Rebentrost ajoutées. La mention sera à revoir
+  selon le résultat de la simulation ci-dessus.
+
+## Mise en cohérence manuscrit ↔ simulations (demandé par Bertrand, 2026-12-27)
+
+- **[ ] §4 — réintégrer les travaux des simulations**, dont le statut de la
+  mémoire complexe : la boussole annonce des « matrices d'interaction non
+  hermitiennes », alors que M = R + iI (R symétrique, I antisymétrique) est
+  hermitienne. Piste à vérifier (tests Chladni–Hopfield, août 2026) : la
+  mémoire hermitienne déforme ses figures sans saut ; les sauts topologiques
+  n'apparaissent qu'avec une partie non hermitienne (la mesure).
+- **[ ] §4 — relire avec la définition précisée par Bertrand** : R et I sont
+  **toutes deux des matrices complexes** ; R vient des faits réellement
+  observés, I de l'interprétation du réel. Le texte les nomme « matrice
+  réelle » et « matrice imaginaire » (à reprendre aussi au §8, en A.6 et B.7).
+  Arbitré : la séparation se fait **par provenance** (I = modèle du monde :
+  règles de physique et de science, croyances). Le traitement par symétrie
+  reste une simplification pour l'étude théorique et la simulation. Piste :
+  I ouvre la voie à une décohérence de type Lindblad, et K_ana pondère son
+  influence.
+- **[ ] Annexe B.7 — reprendre avec les travaux des simulations** : le script
+  imprimé ne trace aucune surface nodale et ne valide pas, en l'état, les
+  isomorphismes du livre.
+- **[ ] K_ana — raccorder les formules des §5 et §6 à l'équation de l'annexe
+  B.5** (équation de Lindblad complète, déjà écrite ; K_ana y est un taux γ,
+  paramètre du mode de fonctionnement) :
+  - §5 : H_eff n'est que la partie « sans saut » ; le texte dit que ce terme,
+    seul, rend le second effondrement possible, alors qu'il faut les sauts.
+    λ y sert aussi de variable à la sigmoïde (deux rôles).
+  - §6 : L_Lindblad est appliqué à Ψ au lieu d'une matrice densité, avec un
+    signe moins à vérifier.
+  - B.5 : « trajectoire la plus probable » est à remplacer par « trajectoire
+    conditionnée à l'absence de saut ».
+  - Non testés : H_eff contre équation complète, équation de champ du §6,
+    sigmoïde.
+- **[ ] Rapatrier les résultats K_ana des branches non fusionnées**
+  (`dev/k-ana-faible-transfert-unitaire`, `dev/bert-h-quaternion-foundation`) :
+  - protocole confirmatoire préenregistré du 2026-09-20, réussi sur 3
+    paysages (graines 301-303, K_ana = 0 contre 10, z de 19,7 à 35,9),
+    `docs/results/n_basin_confirmatory_2026-09-20.json` sous `simulations/` ;
+  - à faire depuis une session `simulations/` : inscription dans
+    `Simulations_API.md` après validation par Bertrand de la formulation ;
+  - ces branches portent le contrat `2026-09-26-v3`, absent de la branche
+    courante (l'alerte d'acquittement ne le voit pas).
+- Rappel : une citation en Strate 1 exige que le résultat figure dans
+  `simulations/docs/Simulations_API.md` avec un test vert.
+
 ## Pistes de Recherche & Expérimentations Ulérieures (Strate 3)
 - **[ ] Expérimentation Décodeur Cosmique & Données Complexes ($R+iI$)** :
   1. Extraire les matrices complexes brutes $R+iI$ des bases d'astrophysique ouvertes (visibilités d'interférométrie radio ALMA/EHT, champ de cisaillement du lentillage Euclid $\gamma_1 + i\gamma_2$, signaux analytiques LIGO/Virgo, chronométrie des pulsars NANOGrav).
