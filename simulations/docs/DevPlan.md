@@ -1187,7 +1187,8 @@ code ; première étape prévue = phase 0 (cartographie, descriptive), puis gard
 
 Branche `dev/kana-optimal`, partie de `dev/oracle-9`. Question : une intensité de mesure intermédiaire fait-elle
 mieux que la décision immédiate et qu'une mémoire classique ? Protocole, critères et règle d'arrêt :
-`docs/Protocole_K_ana_optimal.md` (validé, préenregistré). Statut : aucun code.
+`docs/Protocole_K_ana_optimal_v2.md` (validé, préenregistré ; remplace la v1, dont le critère C1 était
+inatteignable sans biais : borne de Helstrom). Statut : étape 1 à adapter à la v2 ; aucune série lancée.
 
 ### Recherche — Compression hermitienne pour portage mobile
 

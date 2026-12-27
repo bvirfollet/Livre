@@ -422,8 +422,8 @@
   **Clôture de l'arc (2026-11-11).** Écoute tronquée à impulsions (§24) : essai sur 2 graines, plafond dès τ = 0,5 (exactitude 1,00 pour V2 et V0L), série non lancée ; refonte en porteuse continue dans le bruit (§27, §29-§31). Calibrage de σ (graines 6900-6902, `docs/results/porteuse_calibrage_sigma_graines6900-6902_2026-11-10.json`) : aucune valeur conforme (cible 0,85-0,95 de moyenne à τ = 8) ; première extension vers le haut = erreur de lecture du sens (consigné) ; stimulus en quadrature 2πk/4 biaisé en faveur de l'échange (V0L devant V2 de 0,05-0,11) ; avec phases indépendantes, V2 devant V0L (+0,15 à +0,26 à τ = 8, 3 graines, descriptif), σ = 0,3 donne 0,655 : plage utile plus bas. Série du §27 non lancée, calibrage de J du §25 non fait. **Arc clos par décision de Bertrand** ; bilan, leçons et code repris dans `docs/Passage_B4_vers_Oracle9.md` ; suite sur la branche `dev/oracle-9` (base `contributions/claude/L'oracle 9 — nouvelle base expérimentale.md`).
 
 - [ ] **K_ana optimal (2026-12-27, priorité absolue côté manuscrit)**, branche `dev/kana-optimal`, scope `triade`.
-  Protocole préenregistré : `docs/Protocole_K_ana_optimal.md`. Reste : code et tests (graine 9910), calibrage
-  (9910-9912), série (9200-9229). L'oracle 9 est mis en attente.
+  Protocole préenregistré : `docs/Protocole_K_ana_optimal_v2.md` (remplace la v1, option B). Reste : étape 1
+  (code et tests adaptés), calibrage (9910-9912), série (9200-9229). L'oracle 9 est mis en attente.
 
 - [ ] **Recherche — L'oracle 9 (2026-11-11)**, branche `dev/oracle-9`, scope `triade`. Base : `contributions/claude/L'oracle 9 — nouvelle base expérimentale.md`
   (remplace la lignée B4 et la boucle lente, cf. `docs/Passage_B4_vers_Oracle9.md`). Deux systèmes : le 6 (plaque 32×32, mémoire de Hopfield moderne
