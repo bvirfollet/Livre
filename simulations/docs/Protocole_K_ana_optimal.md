@@ -55,7 +55,19 @@ Le calcul est exact (aucun tirage de trajectoires). C'est l'équation de l'annex
 τ se calcule sans connaître la bonne réponse. Échéance : T = 10·τ. Variable balayée : c = K·τ, 25 valeurs
 logarithmiques de 0,01 à 100.
 
+### Indicateurs de paysage (descriptifs, ajout du 2026-12-27 avant tout code)
+
+Écrits par graine dans le JSON de sortie, sans calcul de spectre, hors critères :
+R_F = ‖W‖_F / ‖κ(−Δ)‖_F ; ΔE(A, A′) = ⟨A|H₀|A⟩ − ⟨A′|H₀|A′⟩ pour les deux paires ; **fuite**
+‖(1 − Π) H₀ Π‖ (norme spectrale), Π projecteur sur l'espace des 8 motifs.
+
+Valeurs structurelles sur les graines 9910-9912 (δ = 0,6 avant calibrage, aucune dynamique simulée) :
+R_F = 6,08 ; ΔE de −0,16 à −0,15 ; fuite ≈ 0,016.
+
 ## 4. Comparateurs classiques
+
+Reconnaissance par la descente : le motif p est reconnu si |⟨ξ_p|ψ_final⟩|² > 0,9 (convention de l'oracle 9) ;
+sinon la sonde est non résolue.
 
 1. **Descente de Hopfield** : l'énergie de l'oracle 9 (softmax, β = 16), relaxation depuis le même indice.
 2. **Marche aléatoire classique** : populations sur une base orthonormée (les e_p complétés), taux de passage
@@ -133,7 +145,19 @@ La courbe P(c) complète est tracée et rapportée, à titre descriptif, quel qu
   plus fort.
 - Portée : un modèle de 144 modes, une mémoire linéaire, des sauts projectifs. Aucun énoncé sur la cognition
   humaine n'en découle directement.
-- K_ana est ici **constant et imposé**. L'asservissement à l'état (γ) et le lien K_ana ↔ β ne sont pas testés.
+- *K_ana est ici constant et imposé. L'asservissement à l'état (γ) — c'est-à-dire la synchronisation dynamique
+  de l'intensité de mesure sur les périodes de Rabi propres au paysage — et le lien K_ana ↔ β ne sont pas testés
+  dans ce protocole.*
+
+**Perspectives si C1 échoue** (ajout descriptif, hors préenregistrement du présent run). L'hypothèse à examiner
+serait un paysage trop peu structuré, où l'évolution disperse l'indice au lieu de le conduire vers A′. Les
+valeurs du §3 (R_F = 6, fuite faible) ne l'indiquent pas à δ = 0,6.
+1. Approfondir la mémoire face au terme cinétique : augmenter uniformément les w_p, ou réduire κ.
+2. Rééquilibrer le contraste (A, A′) : réduire l'écart des poids 1,5 / 1, ou choisir un mode de détail moins
+   coûteux en énergie cinétique.
+
+Un échec de C1 reste un échec de ce préenregistrement, quels que soient les indicateurs. Toute remédiation ferait
+l'objet d'un nouveau préenregistrement, sur des graines neuves.
 
 ## 9. Sur quoi projettent les sauts ?
 
@@ -155,6 +179,17 @@ A et A′ se recouvrent fortement (|⟨A|A′⟩|² ≈ 0,74).
 Les valeurs 0,63 et 0,37 sont celles de deux motifs isolés avec |⟨A|A′⟩|² = 0,74 (δ = 0,6 ; elles varient avec le
 δ calibré). Ce n'est pas un plafond à K fini, la dynamique pouvant déplacer l'état. Une version antérieure de ce
 document annonçait un plafond de 0,58, qui n'est que le rapport des taux à t = 0.
+
+## Constats antérieurs à la série (2026-12-27)
+
+Issus de `scripts/diag_paysage_oracle9.py` (graines 9910-9912, sans dynamique avec sauts). Ils ne modifient
+aucun critère ; ils sont consignés parce qu'ils étaient connus avant la série.
+
+- Sous H₀, aucune barrière entre les motifs ; chaque paire (A, A′) est un système à deux niveaux isolé.
+- La descente réussit 0 % ou 100 % des sondes d'une illusion donnée : à σ = 0,3, le bruit ne les différencie
+  presque pas. La cible de 40 % du §5 n'est atteinte que comme moyenne de deux paires en tout ou rien.
+- Depuis A1′ exact (graine 9910), la probabilité de e_A1′ vaut 0,73 à l'instant initial et 0,45 en moyenne sous
+  H₀ sans mesure. Un échec de C1 est attendu.
 
 ## 10. Livrables
 
