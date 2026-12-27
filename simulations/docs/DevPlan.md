@@ -1189,7 +1189,8 @@ Branche `dev/kana-optimal`, partie de `dev/oracle-9`. Question : une intensité 
 mieux que la décision immédiate et qu'une mémoire classique ? Protocole, critères et règle d'arrêt :
 `docs/Protocole_K_ana_optimal_v2.md` (validé, préenregistré ; remplace la v1, dont le critère C1 était
 inatteignable sans biais : borne de Helstrom). Statut : étape 1 faite (23 tests
-verts sur la graine 9910) ; contrôle de marge, c* et série non lancés.
+verts sur la graine 9910) ; Série v2 faite (9200-9229) : C1 0/30 et C3 0/30 (échec), C4 et veto 30/30 ; c* = 100, P(c) monotone.
+Grande dimension : protocole en brouillon, aucun code.
 
 ### Recherche — Compression hermitienne pour portage mobile
 

@@ -423,7 +423,8 @@
 
 - [ ] **K_ana optimal (2026-12-27, priorité absolue côté manuscrit)**, branche `dev/kana-optimal`, scope `triade`.
   Protocole préenregistré : `docs/Protocole_K_ana_optimal_v2.md` (remplace la v1, option B). Étape 1 faite
-  (`scripts/exp_kana_optimal.py`, 23 tests verts). Reste : contrôle de marge et c* (9910-9912), série (9200-9229). L'oracle 9 est mis en attente.
+  (`scripts/exp_kana_optimal.py`, 23 tests verts). Série v2 faite (9200-9229) : C1 0/30 et C3 0/30 (échec), C4 et veto 30/30 ; c* = 100, P(c) monotone.
+  P(c*) 0,589, H 0,740, marche classique 0,570, descente 0,999. Grande dimension : brouillon `docs/Protocole_K_ana_grande_dimension.md`. L'oracle 9 est mis en attente.
 
 - [ ] **Recherche — L'oracle 9 (2026-11-11)**, branche `dev/oracle-9`, scope `triade`. Base : `contributions/claude/L'oracle 9 — nouvelle base expérimentale.md`
   (remplace la lignée B4 et la boucle lente, cf. `docs/Passage_B4_vers_Oracle9.md`). Deux systèmes : le 6 (plaque 32×32, mémoire de Hopfield moderne
