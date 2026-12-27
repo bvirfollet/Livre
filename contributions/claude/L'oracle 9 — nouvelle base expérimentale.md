@@ -62,7 +62,7 @@ Le 9 lit l'état du 6 et lui injecte une carte ; seul le retour du monde lui dit
 | Le tempérament Ω | un champ lisse de fréquences propres, une par point, donné d'emblée et fixe | phase locale qui tourne : ψ ← e^{iΩ dt} ⊙ ψ |
 | Les tokens | les figures de Chladni de la plaque : chaque motif mémorisé est une combinaison de quelques modes propres de plaque | u\_mn(x, y) = sin(mπx/L) · sin(nπy/L), avec des phases propres |
 | L'illusion | deux motifs de même allure, différents par un détail | ξ\_A' = ξ\_A + δ · (un mode de plaque d'ordre élevé), renormalisé |
-| Le jeu de cartes du 9 | les figures propres de la mémoire du 6 dont la valeur propre dépasse le plafond de Ω (max\|Ω\|), recalculées quand elle change ; les suivantes sont des artefacts de Ω | vecteurs propres v\_k de H\_mém |
+| Le jeu de cartes du 9 | les figures propres de la mémoire du 6 (W seule, sans Ω), au-dessus du plancher de la correction diagonale, recalculées quand elle change | vecteurs propres v\_k de H\_mém |
 | La lecture du 9 | une mesure : combien chaque carte est présente dans l'état du 6 | o\_k = \|⟨v\_k\|ψ⟩\|², normalisés pour sommer à 1 |
 | L'injection du 9 | un forçage bref de la cavité par la carte tirée, avec une phase tirée au hasard | terme −2ε·Re⟨e^(iφ)·v\_k\|ψ⟩ ajouté à E pendant T\_inj pas (même forme que le stress) |
 | La croyance du 9 | pour chaque carte, une loi Beta de sa probabilité d'aider | mise à jour par le retour du monde (réussite ou échec du 6) |
@@ -78,10 +78,10 @@ Le 9 lit l'état du 6 et lui injecte une carte ; seul le retour du monde lui dit
 **Figures propres de la mémoire** (le jeu de cartes) : les vecteurs propres de l'opérateur hermitien
 
 ```latex
-H_{\text{mém}} = \sum_p \xi_p\,\xi_p^{\dagger} \;-\; \operatorname{diag}\Big(\sum_p |\xi_p|^2\Big) \;+\; \operatorname{diag}(\Omega)
+W = \sum_p w_p\,\xi_p\,\xi_p^{\dagger} \;-\; \operatorname{diag}\Big(\sum_p w_p\,|\xi_p|^2\Big)
 ```
 
-Le terme soustrait retire l'auto-couplage de chaque point (la règle de Hebb). Ω donne aux figures leur légère torsion propre.
+Le terme soustrait retire l'auto-couplage de chaque point (la règle de Hebb). Les cartes sont les vecteurs propres de W seule, de valeur propre supérieure à 10 fois la correction diagonale maximale (max\_i Σ\_p w\_p·|ξ\_p(i)|², environ 0,01 avec les figures v2), soit K = 8 en pratique. Ω reste dans la dynamique, mais n'entre pas dans le jeu : c'est le tempérament, une rotation, pas le contenu de la mémoire. L'inclure créait un plafond qui excluait justement la carte porteuse du détail (valeur propre ≈ 0,12 < max|Ω| = 0,2).
 
 **Ce que le 9 ne fait jamais :** modifier les ξ\_p, Ω ou β. Il ne choisit pas non plus la réponse du 6. Il lit, il tire, il injecte, puis il observe le résultat.
 
@@ -193,7 +193,7 @@ En phase 1, la mémoire du 6 est fixée : seul le 9 apprend (ses croyances), pou
 | Sonde | ψ₀ = motif cible + bruit (σ\_sonde = 0,3), normalisé ; 60 pas de relaxation |
 | Injection | au pas 10, pendant 5 pas, amplitude ε calibrée, phase φ tirée au hasard |
 | Décision du 6 | le motif de plus fort recouvrement à la fin de la relaxation |
-| Jeu de cartes | les figures propres de H\_mém de valeur propre supérieure à max\|Ω\| (7 sur la graine 9000, dont 2 portent le détail des illusions) |
+| Jeu de cartes | les vecteurs propres de W seule au-dessus du plancher de la correction diagonale (K = 8 avec les figures v2, dont 2 portent le détail des illusions) |
 | Session | 300 sondes par graine : 50 % de sondes A' (illusions), 25 % de sondes A (le 6 a raison d'avance), 25 % d'autres motifs |
 | Retour du monde | après chaque sonde, « réussi » ou « raté », transmis au 9 |
 
@@ -229,12 +229,15 @@ S2, S4, S5 et S6 forment un plan 2 × 2 : contrat (aucun ou complément) × appr
 
 Le calibrage n'utilise que S0 et S\_hasard, une injection d'une direction tirée au hasard (pas une carte), qui n'entre dans aucune comparaison. Il ne regarde jamais les écarts entre S3, S4 et S5.
 
-1. **Attracteur parasite réel :** β et δ sont choisis pour que S0 reconnaisse les sondes A' dans 20 à 60 % des cas, et les sondes A dans au moins 90 % des cas.
-2. **Injection qui compte sans dicter :** ε est choisi dans {0,1 ; 0,2 ; 0,3 ; 0,5}, la plus petite valeur pour laquelle |L(S\_hasard) − L(S0)| est entre 0,05 et 0,30.
-3. **Le détail est représentable :** au moins une carte du jeu a |⟨v\_k|u\_détail⟩|² > 0,1. Sinon, on augmente K, et c'est consigné.
-4. **Contrats distinguables :** γ est la plus petite valeur de {1 ; 2 ; 4 ; 8} pour laquelle l'écart moyen des tirages S4 à l'uniforme (divergence de Kullback-Leibler) atteint au moins 0,1 nat. Ce calibrage ne regarde que les tirages, jamais L.
+1. **Attracteur parasite réel, calibré graine par graine :** β est fixé (16). Pour chaque graine, on cherche δ par dichotomie pour que S0 reconnaisse les sondes A' dans 20 à 60 % des cas (cible 40 %) et les sondes A dans au moins 90 % des cas. Les sondes de calibrage viennent d'un flux de bruit séparé de celui de la série. Les δ obtenus sont consignés par graine avant le lancement. Raison : avec un δ commun, la transition est brutale (0 % jusqu'à δ = 0,52, 100 % à 0,58), et L(S0) vaudrait 0 ou 1 selon la graine.
+2. **Injection qui compte sans dicter :** ε est choisi dans {0,1 ; 0,2 ; 0,3 ; 0,5}, la plus petite valeur pour laquelle |L(S\_hasard) − L(S0)| est entre 0,05 et 0,30. Il est recalibré après les garde-fous 1 et 3. On rapporte le signe de l'écart : une injection au hasard fait baisser la reconnaissance, et les cartes devront faire mieux que ce coût de base.
+3. **Le détail est représentable :** au moins une carte du jeu a |⟨v\_k|u\_détail⟩|² > 0,1, pour chaque graine. Le jeu de cartes ne dépend plus de Ω (voir Éléments constitutifs).
+4. **Contrats distinguables :** γ est la plus petite valeur de {1 ; 2 ; 4 ; 8 ; 12 ; 16} pour laquelle l'écart moyen des tirages S4 à l'uniforme (divergence de Kullback-Leibler) atteint au moins 0,1 nat. Il est recalibré après les garde-fous 1 et 3. Ce calibrage ne regarde que les tirages, jamais L.
+5. **Contrôle positif (le 9 omniscient, S★) :** à chaque sonde, ce 9 connaît le motif cible ξ\_c. Il injecte la carte k qui maximise |⟨v\_k|ξ\_c − ψ⟩|, avec la phase φ = arg⟨v\_k|ξ\_c − ψ⟩ plutôt qu'une phase au hasard. Il faut L(S★) − L(S0) ≥ 0,30 et C(S★) − C(S0) ≤ 0,05 en moyenne sur les graines de calibrage. Si même un 9 qui sait ne libère pas le 6 à un coût acceptable, aucun 9 « sans savoir » ne le pourra : la phase 1 ne peut rien montrer dans ce montage. Dans la série, S★ est rapporté comme plafond, hors des comparaisons.
 
 Si l'un des garde-fous ne peut pas être satisfait, on le dit et on s'arrête.
+
+**Règle d'arrêt (11 novembre) :** le contrôle positif (garde-fou 5) décide si la phase 1 continue. Les correctifs du jeu de cartes et du calibrage de δ par graine sont les derniers admis : tout nouvel amendement de la phase 1 vaut suspension. L'effort se porte alors sur les phases 0 et 3 (l'écoute, la bascule sous stress, la voix calme), qui progressent. Le but est d'éviter la dérive qu'a connue la lignée B4.
 
 ### 5. Préenregistrement
 
@@ -303,6 +306,13 @@ Ce que les versions précédentes ne prédisaient pas :
 - **Destination :** une fois la bascule faite, on remet a = 0, on laisse relaxer et l'on note la vallée d'arrivée : la vraie forme, une autre vallée, ou l'illusion.
 - **Bruit de rappel du 9 :** à chaque itération, une petite rotation unitaire de l'état dans le plan (ψ, s), d'angle θ tiré selon N(0, ν²). Elle est de moyenne nulle et conserve la norme. Elle chauffe légèrement la direction s, à l'ordre ν² × courbure : c'est ce que mesure C\_repos. **Écoute (V2) :** le 9 n'a pas accès à la hessienne. Sous son propre bruit, le 6 fluctue surtout le long de ses directions molles (fluctuation-dissipation). Le 9 garde donc ses lectures o\_k sur une fenêtre glissante. s est la combinaison de cartes qui fluctue le plus : on prend le premier vecteur propre de la covariance des o\_k, puis on le rend orthogonal à ψ et iψ. Elle est recalculée toutes les 50 itérations. La fenêtre dure au moins 2/Δf, soit environ 20 unités de temps, où Δf (de 0,09 à 0,15 selon la graine et les figures) est l'écart entre la note grave de l'illusion et le reste du timbre. C'est la limite temps-fréquence mesurée dans l'arc B4.
 
+**Précisions du 11 novembre (après le premier garde-fou de ν) :**
+
+- **Le 6 a son propre bruit :** isotrope, complexe gaussien dans les 144 modes, d'écart-type 0,01 par itération, comme en phase 1. Il est le même dans toutes les conditions (nombres aléatoires communs). Sans lui, l'écoute de V2 serait circulaire : le 9 n'entendrait que les fluctuations de son propre bruit, et resterait fixé sur sa première estimation de s.
+- **Unité de temps :** t = η × itérations. Les fréquences de Bogoliubov y valent approximativement les taux de relaxation le long de chaque mode, puisque la dynamique de la phase 3 est une descente (Ω = 0). La fenêtre d'écoute de 20 unités vaut donc 100 itérations. Vérification demandée avant la série : sur une graine, le taux de relaxation mesuré le long du mode mou doit valoir η·f₀ par itération, à 20 % près.
+- **« Quitter une vallée » :** à la fin de la période testée, on coupe tous les bruits et on laisse relaxer. La vallée est quittée si l'état relaxé n'y est plus. Une excursion passagère sous le bruit ne compte pas.
+- **Grille de ν étendue :** le premier garde-fou n'a jamais limité ν (0,02 était le bord de la grille). Un ν choisi au bord d'une grille non limitante risque d'être trop faible pour agir : la phase 3 serait nulle par construction. La grille va donc jusqu'à 0,2, avec la même règle, et le garde-fou est refait avec le bruit du 6.
+
 **Conditions** (mêmes graines, mêmes f, nombres aléatoires communs ; le 9 agit en permanence, sans seuil)
 
 | Code | Le 9 | Action |
@@ -315,7 +325,7 @@ Ce que les versions précédentes ne prédisaient pas :
 
 **V1** réunit les options b et c d'hier, qui ne se dissocient pas. Le 9 lit l'état du 6 ; s'il lit moins fort, la pression analytique ressentie par le 6 baisse sans que le 9 touche à ses réglages. Aujourd'hui, V1 est un repère ; elle devient une condition du 9 à part entière si la phase 13 montre que β est l'effet de l'intensité de mesure.
 
-**Garde-fou** (graines 9900 à 9902) : ν est la plus grande valeur de {0,002 ; 0,005 ; 0,01 ; 0,02} telle que, sans stress, aucune vallée juste (A1, A2, m3 à m6) ne soit quittée en 20 000 itérations, et que le recouvrement moyen avec la vallée reste d'au moins 0,99. Si le bruit seul, sans stress, libère déjà des illusions, on le consigne : c'est un résultat en soi.
+**Garde-fou** (graines 9900 à 9902) : ν est la plus grande valeur de {0,002 ; 0,005 ; 0,01 ; 0,02 ; 0,05 ; 0,1 ; 0,2} telle que, sans stress, aucune vallée juste (A1, A2, m3 à m6) ne soit quittée en 20 000 itérations, et que le recouvrement moyen avec la vallée reste d'au moins 0,99. Si le bruit seul, sans stress, libère déjà des illusions, on le consigne : c'est un résultat en soi.
 
 **Mesures**
 
