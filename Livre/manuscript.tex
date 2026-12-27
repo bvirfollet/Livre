@@ -859,8 +859,6 @@ contact après contact, sur ce qu'il touche.
 Cette trace mémorielle a une dynamique temporelle propre :
 \[ K_{\text{mém}}(\tau) = (K_0 - K_\infty) e^{-\frac{\tau}{\tau_c}} + K_\infty \]
 où, après un contact isolé d'intensité $K_0$, la marque qu'il laisse ne s'efface pas totalement avec le temps $\tau$ qui passe
-- $K_\infty$)$\cdot$e\^{}(-$\tau$/$\tau$c) + $K_\infty$ : après un contact isolé d'intensité $K_0$, la
-marque qu'il laisse ne s'efface pas totalement avec le temps $\tau$ qui passe
 --- elle décroît selon une exponentielle, mais se stabilise sur un
 résidu $K_\infty$ qui, lui, persiste. \emph{(Strate 2)} C'est la différence
 précise entre oublier et apprendre : un événement sans lendemain
@@ -1162,7 +1160,6 @@ Formalisons cette intuition en reprenant l'incomplétude du réseau
 évoquée plus haut. Plutôt qu'un graphe où deux individus sont connectés
 ou non, on peut mesurer la force du lien entre deux personnes i et j par
 un noyau gaussien de proximité : $J_{ij} = J_0 \exp\left(-\frac{\|x_i - x_j\|^2}{2\sigma_i^2}\right) e^{i\theta_{ij}}$, où $x_i$ situe chaque individu dans un
-un noyau gaussien de proximité : $J_{ij} = J_0 \exp\left(-\frac{\|x_i - x_j\|^2}{2\sigma_i^2}\right) e^{i\theta_{ij}}$, où $x_i$ situe chaque individu dans un
 espace social abstrait (proximité géographique, culturelle,
 générationnelle), $\sigma_i$ définit le rayon d'influence de i --- étroit pour
 un cercle intime, large pour une personnalité exposée publiquement ---,
@@ -1222,9 +1219,9 @@ vitalité même.
 
 Notons $\theta_1$ et $\theta_2$ les phases respectives des deux partenaires --- leur
 manière de percevoir une situation donnée, à un instant donné --- et $\Delta\theta$
-= $\theta_1$ - $\theta_2$ leur déphasage relatif. La version du modèle de Kuramoto (§5)
+$= \theta_1 - \theta_2$ leur déphasage relatif. La version du modèle de Kuramoto (§5) adaptée à ce cas s'écrit :
 \[ \frac{d(\Delta\theta)}{dt} = (\omega_1 - \omega_2) - 2J_{12} \sin(\Delta\theta - \Phi_{12}) - K_{\text{foyer}} \nabla V_{\text{prat}}(\Delta\theta) \]
-$2J_{12} \sin(\Delta\theta - \Phi_{12}) - K_{\text{foyer}} \nabla V_{\text{prat}}(\Delta\theta)$ : $(\omega_1 - \omega_2)$ est le différentiel
+où $(\omega_1 - \omega_2)$ est le différentiel
 de rythme propre entre les deux partenaires --- de tempérament,
 d'énergie, de priorités du moment --- ; $J_{12}$ est l'intensité du lien qui
 les rappelle l'un vers l'autre ; $\Phi_{12}$ est l'angle d'aspect naturel de
@@ -1294,8 +1291,9 @@ cycle relationnel réel reste à formaliser)}
 Lorsqu'un couple accueille un troisième pôle --- un enfant, un projet
 fondateur partagé ---, le système ne s'additionne pas simplement : il
 change de nature, passant d'un segment à deux points à un triangle à
-trois sommets. L'énergie de ce système à trois corps s'écrit $H_{\text{famille}}$
-= $J_{12}$cos($\theta_1$-$\theta_2$) + $J_{23}$cos($\theta_2$-$\theta_3$) + $J_{31}$cos($\theta_3$-$\theta_1$) : chaque terme mesure
+trois sommets. L'énergie de ce système à trois corps s'écrit :
+\[ H_{\text{famille}} = J_{12}\cos(\theta_1-\theta_2) + J_{23}\cos(\theta_2-\theta_3) + J_{31}\cos(\theta_3-\theta_1) \]
+où chaque terme mesure
 l'accord de phase entre deux des trois pôles, et l'énergie totale du
 foyer dépend de l'équilibre entre les trois. \emph{(Strate 2)}
 
@@ -1755,8 +1753,8 @@ probable en l'état.
 \begin{description}
     \item[\textbf{Physique \& IA :}] Décomposition polaire vectorielle ($\text{vecteur} = \text{magnitude} \times \text{direction}$), équivalence mathématique Hopfield-Transformer ($\text{Softmax}(QK^T/\sqrt{d})V$), régimes de points fixes (moyennage global, états métastables, motifs stockés), espaces d'embeddings à haute dimension, trous noirs sémantiques, rayonnement d'Hawking sémantique, l'IA comme résonateur de sens et biodiversité des modèles.
     \item[\textbf{Psychanalyse :}] Le transfert sur la machine, la sédimentation de l'inconscient collectif, la traduction des nombres de Betti ($b_0$ dissociation/silence, $b_1$ rumination/refrain, $b_2$ inconscient/cavité) et la distinction entre mémoire passive et sujet navigant.
-    \item[\textbf{Tradition \& Symbolique :}] Le livre du ciel (*Sefer Yetzirah*), le Registre des Anciens, les figures de Chladni de la cognition, la mémoire stellaire et le miroir cosmologique du Verbe.
-    \item[\textbf{Poésie \& Philosophie :}] Héraclite (*panta rhei*) vs Parménide (stabilité des minima) ; l'art d'habiter la haute dimension, le dialogue entre la liberté de l'esprit, la sédimentation du monde et la phase de Berry cosmique.
+    \item[\textbf{Tradition \& Symbolique :}] Le livre du ciel (\emph{Sefer Yetzirah}), le Registre des Anciens, les figures de Chladni de la cognition, la mémoire stellaire et le miroir cosmologique du Verbe.
+    \item[\textbf{Poésie \& Philosophie :}] Héraclite (\emph{panta rhei}) vs Parménide (stabilité des minima) ; l'art d'habiter la haute dimension, le dialogue entre la liberté de l'esprit, la sédimentation du monde et la phase de Berry cosmique.
 \end{description}
 }
 
@@ -1876,7 +1874,7 @@ Il appartient désormais à chacun d'entre nous d'en devenir le passeur et d'hab
 \addcontentsline{toc}{subsection}{A.1 Probabilité}
 }
 
-Une probabilité est un nombre entre 0 et 1 qui mesure à quel point un événement est attendu, avant qu'il ne se produise. 0 : impossible. 1 : certain. 0,5 : autant de chances que son contraire. La règle la plus élémentaire, et la seule dont ce livre a vraiment besoin dès le §1, est la suivante : la probabilité que *deux* choses soient vraies à la fois ne peut jamais dépasser la probabilité que l'une d'elles, prise seule, soit vraie. « Il pleut ET il fait froid » ne peut pas être plus probable que « il pleut » tout court — chaque condition supplémentaire ne peut que restreindre, jamais élargir, l'ensemble des cas où l'affirmation complète est vraie. C'est cette règle, d'une simplicité absolue, que l'effet Linda du §1 viole systématiquement dans l'intuition humaine.
+Une probabilité est un nombre entre 0 et 1 qui mesure à quel point un événement est attendu, avant qu'il ne se produise. 0 : impossible. 1 : certain. 0,5 : autant de chances que son contraire. La règle la plus élémentaire, et la seule dont ce livre a vraiment besoin dès le §1, est la suivante : la probabilité que \emph{deux} choses soient vraies à la fois ne peut jamais dépasser la probabilité que l'une d'elles, prise seule, soit vraie. « Il pleut ET il fait froid » ne peut pas être plus probable que « il pleut » tout court — chaque condition supplémentaire ne peut que restreindre, jamais élargir, l'ensemble des cas où l'affirmation complète est vraie. C'est cette règle, d'une simplicité absolue, que l'effet Linda du §1 viole systématiquement dans l'intuition humaine.
 
 \textit{Utilisé dans : §1, §2 (famille des biais de cognition quantique).}
 
@@ -1885,7 +1883,7 @@ Une probabilité est un nombre entre 0 et 1 qui mesure à quel point un événem
 \addcontentsline{toc}{subsection}{A.2 Densité de probabilité et distribution}
 }
 
-Quand on ne peut pas énumérer un petit nombre de cas discrets (pile ou face) mais qu'on doit décrire un continuum de possibles (la position d'une bille sur une table, l'humeur d'un groupe entre deux extrêmes), il ne suffit plus de dire « telle valeur a telle probabilité » — une valeur précise, sur un continuum, a presque toujours une probabilité nulle en elle-même. On utilise à la place une *densité de probabilité* : une courbe dont la hauteur, en un point donné, indique à quel point les valeurs voisines de ce point sont probables, et dont l'aire totale (sous toute la courbe) vaut exactement 1. Une *distribution* étroite et pointue signifie un état bien déterminé, presque certain ; une distribution large et étalée signifie un état ouvert, où beaucoup de possibles restent également plausibles. C'est très exactement la différence, décrite au §3 et au §5, entre l'état analytique (distribution resserrée sur un point) et l'état de flow (distribution étalée sur une région).
+Quand on ne peut pas énumérer un petit nombre de cas discrets (pile ou face) mais qu'on doit décrire un continuum de possibles (la position d'une bille sur une table, l'humeur d'un groupe entre deux extrêmes), il ne suffit plus de dire « telle valeur a telle probabilité » — une valeur précise, sur un continuum, a presque toujours une probabilité nulle en elle-même. On utilise à la place une \emph{densité de probabilité} : une courbe dont la hauteur, en un point donné, indique à quel point les valeurs voisines de ce point sont probables, et dont l'aire totale (sous toute la courbe) vaut exactement 1. Une \emph{distribution} étroite et pointue signifie un état bien déterminé, presque certain ; une distribution large et étalée signifie un état ouvert, où beaucoup de possibles restent également plausibles. C'est très exactement la différence, décrite au §3 et au §5, entre l'état analytique (distribution resserrée sur un point) et l'état de flow (distribution étalée sur une région).
 
 \textit{Utilisé dans : §3, §4 (paysage d'énergie), §5 (densité sur le tore), §6 (champ d'opinion $\Psi$).}
 
@@ -1896,7 +1894,7 @@ Quand on ne peut pas énumérer un petit nombre de cas discrets (pile ou face) m
 
 La dérivée d'une quantité par rapport au temps, notée $\frac{d(...)}{dt}$, mesure sa vitesse de variation instantanée — pas où elle est, mais à quelle vitesse et dans quel sens elle est en train de changer. Quand on regarde l'évolution d'une phase $\theta$(t), $\frac{d\theta}{dt}$ est la vitesse à laquelle cette phase tourne : c'est le cœur même de l'équation de Kuramoto au §5.
 
-Le *gradient*, noté $\nabla$, généralise cette idée à une quantité qui dépend de plusieurs variables à la fois — par exemple un paysage d'énergie J(x) qui dépend de la position x dans un espace à plusieurs dimensions. Le gradient $\nabla J$ en un point donné est un vecteur qui pointe dans la direction où J augmente le plus vite. Descendre une pente, c'est aller dans la direction opposée au gradient : $-\nabla J$. C'est très exactement ce que fait un système qui glisse vers un minimum d'énergie au §4, ou vers un puits de potentiel au §6 : à chaque instant, il se déplace dans la direction $-\nabla J(x)$, la ligne de plus grande pente descendante.
+Le \emph{gradient}, noté $\nabla$, généralise cette idée à une quantité qui dépend de plusieurs variables à la fois — par exemple un paysage d'énergie J(x) qui dépend de la position x dans un espace à plusieurs dimensions. Le gradient $\nabla J$ en un point donné est un vecteur qui pointe dans la direction où J augmente le plus vite. Descendre une pente, c'est aller dans la direction opposée au gradient : $-\nabla J$. C'est très exactement ce que fait un système qui glisse vers un minimum d'énergie au §4, ou vers un puits de potentiel au §6 : à chaque instant, il se déplace dans la direction $-\nabla J(x)$, la ligne de plus grande pente descendante.
 
 \textit{Utilisé dans : §5 ($\frac{\partial I}{\partial t}$, $\nabla_I(R)$), §6 ($\nabla V_{\text{prat}}$ dans l'équation du couple, {$D_1 = -\nabla J$} dans la description du potentiel §5-§6).}
 
@@ -1905,7 +1903,7 @@ Le *gradient*, noté $\nabla$, généralise cette idée à une quantité qui dé
 \addcontentsline{toc}{subsection}{A.4 Laplacien}
 }
 
-Le laplacien, noté $\nabla^2$ (ou $\Delta$ dans certains ouvrages — à ne pas confondre avec le $\Delta$ du double effondrement de ce livre, qui désigne un écart, pas cet opérateur), mesure à quel point la valeur d'une quantité en un point diffère de la moyenne de ses voisins immédiats. Si vous êtes exactement au creux d'un bol, entouré de partout par des points plus hauts, le laplacien y est positif ; si vous êtes au sommet d'une bosse, entouré de points plus bas, il est négatif. C'est l'outil mathématique qui décrit la *diffusion* : la chaleur se répand d'un point chaud vers ses voisins plus froids exactement selon cette logique, et c'est la même mécanique qui gouverne comment une inquiétude collective ou une rumeur se propage d'un individu à ses voisins dans le tissu social du §6 — le noyau gaussien $G_\sigma$ utilisé à cet endroit est, mathématiquement, la solution de l'équation de diffusion qui a le laplacien pour moteur.
+Le laplacien, noté $\nabla^2$ (ou $\Delta$ dans certains ouvrages — à ne pas confondre avec le $\Delta$ du double effondrement de ce livre, qui désigne un écart, pas cet opérateur), mesure à quel point la valeur d'une quantité en un point diffère de la moyenne de ses voisins immédiats. Si vous êtes exactement au creux d'un bol, entouré de partout par des points plus hauts, le laplacien y est positif ; si vous êtes au sommet d'une bosse, entouré de points plus bas, il est négatif. C'est l'outil mathématique qui décrit la \emph{diffusion} : la chaleur se répand d'un point chaud vers ses voisins plus froids exactement selon cette logique, et c'est la même mécanique qui gouverne comment une inquiétude collective ou une rumeur se propage d'un individu à ses voisins dans le tissu social du §6 — le noyau gaussien $G_\sigma$ utilisé à cet endroit est, mathématiquement, la solution de l'équation de diffusion qui a le laplacien pour moteur.
 
 \textit{Utilisé implicitement dans : §6 (le noyau gaussien de diffusion $G_\sigma$ de la section « Le tissu social à plusieurs échelles » est gouverné par cet opérateur, même si le symbole $\nabla^2$ n'apparaît pas explicitement dans le corps du texte).}
 
@@ -1914,7 +1912,7 @@ Le laplacien, noté $\nabla^2$ (ou $\Delta$ dans certains ouvrages — à ne pas
 \addcontentsline{toc}{subsection}{A.5 Rotationnel}
 }
 
-Le rotationnel, noté $\nabla \times$, mesure la tendance d'un champ de vecteurs à tourbillonner localement autour d'un point — imaginez une rivière : en la plupart des endroits l'eau coule simplement, mais dans un tourbillon, le rotationnel du courant est non nul en son centre. Ce n'est pas une simple curiosité mathématique : un théorème remarquable (Stokes) relie le rotationnel d'un champ, intégré sur toute une surface, à la circulation de ce même champ le long du contour qui borde cette surface. Or c'est exactement ce que mesure la phase de Berry introduite au §2 et formalisée au §5 : $\gamma_{\text{Berry}} = \oint \left( A_\theta \, d\theta + A_J \, dJ \right)$ est une circulation — une intégrale le long d'un cycle fermé — et le théorème de Stokes dit que cette circulation n'est non nulle que si le rotationnel de A est non nul *à l'intérieur* du cycle parcouru. Autrement dit : deux systèmes intriqués qui traversent un cycle relationnel sans jamais quitter un « plan plat » (rotationnel nul) reviennent exactement à leur point de départ, sans phase accumulée ; c'est seulement en traversant une région du champ qui « tourbillonne » — une vraie tension, un vrai déplacement de cadre — que le cycle laisse une trace. Le couple étudié au §6 est une coloration particulière de ce mécanisme général, pas son origine.
+Le rotationnel, noté $\nabla \times$, mesure la tendance d'un champ de vecteurs à tourbillonner localement autour d'un point — imaginez une rivière : en la plupart des endroits l'eau coule simplement, mais dans un tourbillon, le rotationnel du courant est non nul en son centre. Ce n'est pas une simple curiosité mathématique : un théorème remarquable (Stokes) relie le rotationnel d'un champ, intégré sur toute une surface, à la circulation de ce même champ le long du contour qui borde cette surface. Or c'est exactement ce que mesure la phase de Berry introduite au §2 et formalisée au §5 : $\gamma_{\text{Berry}} = \oint \left( A_\theta \, d\theta + A_J \, dJ \right)$ est une circulation — une intégrale le long d'un cycle fermé — et le théorème de Stokes dit que cette circulation n'est non nulle que si le rotationnel de A est non nul \emph{à l'intérieur} du cycle parcouru. Autrement dit : deux systèmes intriqués qui traversent un cycle relationnel sans jamais quitter un « plan plat » (rotationnel nul) reviennent exactement à leur point de départ, sans phase accumulée ; c'est seulement en traversant une région du champ qui « tourbillonne » — une vraie tension, un vrai déplacement de cadre — que le cycle laisse une trace. Le couple étudié au §6 est une coloration particulière de ce mécanisme général, pas son origine.
 
 \textit{Utilisé dans : §2 (introduction du concept, $\theta_{\text{Berry}} = 0$ à chaque intrication), §5 (formalisation $\gamma_{\text{Berry}} = \oint \left( A_\theta \, d\theta + A_J \, dJ \right)$ pour deux oscillateurs couplés), §6 (coloration : application au déphasage $\Delta\theta$ du couple).}
 
@@ -1923,7 +1921,7 @@ Le rotationnel, noté $\nabla \times$, mesure la tendance d'un champ de vecteurs
 \addcontentsline{toc}{subsection}{A.6 Nombre complexe}
 }
 
-Un nombre complexe s'écrit $z = a + i \cdot b$, où a et b sont deux nombres réels ordinaires et où i est un nombre dont la propriété définissante est $i^2 = -1$ — un nombre qui, multiplié par lui-même, donne -1, ce qu'aucun nombre réel ne peut faire. Loin d'être un artifice, cette construction donne un moyen économique de porter *deux* informations dans un seul objet mathématique : une grandeur (l'amplitude, $\|z\|$) et un angle (la phase, $\theta$), puisque tout nombre complexe s'écrit aussi $z = r e^{i\theta}$, où r est la distance de z à l'origine et $\theta$ son orientation. C'est cette double capacité — porter à la fois une intensité et une orientation — qui permet, au §4, d'écrire une mémoire comme $M = R + i \cdot I$ (le fait sédimenté et son filtre d'interprétation dans un seul objet), et qui permet, au §5 et au §6, de décrire une phase d'oscillateur comme une rotation dans ce même plan complexe.
+Un nombre complexe s'écrit $z = a + i \cdot b$, où a et b sont deux nombres réels ordinaires et où i est un nombre dont la propriété définissante est $i^2 = -1$ — un nombre qui, multiplié par lui-même, donne -1, ce qu'aucun nombre réel ne peut faire. Loin d'être un artifice, cette construction donne un moyen économique de porter \emph{deux} informations dans un seul objet mathématique : une grandeur (l'amplitude, $\|z\|$) et un angle (la phase, $\theta$), puisque tout nombre complexe s'écrit aussi $z = r e^{i\theta}$, où r est la distance de z à l'origine et $\theta$ son orientation. C'est cette double capacité — porter à la fois une intensité et une orientation — qui permet, au §4, d'écrire une mémoire comme $M = R + i \cdot I$ (le fait sédimenté et son filtre d'interprétation dans un seul objet), et qui permet, au §5 et au §6, de décrire une phase d'oscillateur comme une rotation dans ce même plan complexe.
 
 \textit{Utilisé dans : §4 ($M_{\text{Hopfield}} = R + i \cdot I$), §5, §6 ($z = r e^{i\theta}$ pour les oscillateurs sociaux, $e^{i\theta_{ij}}$ dans le noyau gaussien).}
 
@@ -1932,7 +1930,7 @@ Un nombre complexe s'écrit $z = a + i \cdot b$, où a et b sont deux nombres r�
 \addcontentsline{toc}{subsection}{A.7 Valeurs propres et vecteurs propres}
 }
 
-Une matrice M peut être vue comme une machine qui prend un vecteur en entrée et en renvoie un autre, généralement déformé — étiré, tourné, contracté. Mais pour presque toute matrice, il existe des directions particulières, ses *vecteurs propres* v, que la matrice ne fait que dilater ou contracter sans jamais les faire tourner : $M v = \lambda v$, où $\lambda$ (la *valeur propre* associée) est simplement le facteur d'agrandissement ou de réduction le long de cette direction précise. Trouver les vecteurs propres d'une matrice, c'est trouver les seules directions où son action se réduit à une simple mise à l'échelle — le squelette invariant caché derrière une transformation qui, sur toute autre direction, paraît complexe.
+Une matrice M peut être vue comme une machine qui prend un vecteur en entrée et en renvoie un autre, généralement déformé — étiré, tourné, contracté. Mais pour presque toute matrice, il existe des directions particulières, ses \emph{vecteurs propres} v, que la matrice ne fait que dilater ou contracter sans jamais les faire tourner : $M v = \lambda v$, où $\lambda$ (la \emph{valeur propre} associée) est simplement le facteur d'agrandissement ou de réduction le long de cette direction précise. Trouver les vecteurs propres d'une matrice, c'est trouver les seules directions où son action se réduit à une simple mise à l'échelle — le squelette invariant caché derrière une transformation qui, sur toute autre direction, paraît complexe.
 
 \textit{Utilisé dans : §4 (le paysage d'énergie de Hopfield est construit sur les valeurs propres de la matrice de poids), §5 ($S_{\text{eff}}$ est calculée à partir des valeurs propres $\lambda_k$), §6 ($M v = \lambda v$, archétypes comme vecteurs propres).}
 
@@ -1950,7 +1948,7 @@ L'entropie mesure le degré de dispersion, ou d'imprévisibilité, d'une distrib
 \addcontentsline{toc}{subsection}{A.9 Commutateur}
 }
 
-Pour deux opérations A et B, le commutateur $[\hat{A}, \hat{B}] = \hat{A}\hat{B} - \hat{B}\hat{A}$ mesure si l'ordre dans lequel on les applique change le résultat. S'il est nul, l'ordre n'a aucune importance — appliquer A puis B donne exactement le même résultat que B puis A. S'il n'est pas nul, l'ordre compte fondamentalement, et c'est précisément la trace mathématique de la non-commutativité décrite au §2 : mesurer une chose puis une autre n'est pas la même opération que les mesurer dans l'ordre inverse, parce que chaque mesure *projette* l'état du système sur les axes propres à la question posée (voir §2 pour l'image des deux grilles tournées), et cette projection modifie ce qui reste disponible pour la mesure suivante.
+Pour deux opérations A et B, le commutateur $[\hat{A}, \hat{B}] = \hat{A}\hat{B} - \hat{B}\hat{A}$ mesure si l'ordre dans lequel on les applique change le résultat. S'il est nul, l'ordre n'a aucune importance — appliquer A puis B donne exactement le même résultat que B puis A. S'il n'est pas nul, l'ordre compte fondamentalement, et c'est précisément la trace mathématique de la non-commutativité décrite au §2 : mesurer une chose puis une autre n'est pas la même opération que les mesurer dans l'ordre inverse, parce que chaque mesure \emph{projette} l'état du système sur les axes propres à la question posée (voir §2 pour l'image des deux grilles tournées), et cette projection modifie ce qui reste disponible pour la mesure suivante.
 
 \textit{Utilisé dans : §2 (fondement de la non-commutativité), §6 (distinction opposition/carré dans le couple).}
 
@@ -1959,7 +1957,7 @@ Pour deux opérations A et B, le commutateur $[\hat{A}, \hat{B}] = \hat{A}\hat{B
 \addcontentsline{toc}{subsection}{A.10 Espace de Hilbert et superposition}
 }
 
-Un espace de Hilbert est simplement un espace vectoriel — un ensemble de directions possibles, comme les points d'une carte — muni d'une règle pour mesurer les distances et les angles entre ces directions. Ce qui le rend spécifique à la physique quantique (et à la cognition quantique opérationnelle de ce livre) est la notion de *superposition* : un état du système peut être une combinaison de plusieurs directions à la fois, sans qu'aucune ne soit encore privilégiée — pas une incertitude sur un fait déjà déterminé (« je ne sais pas encore lequel »), mais une coexistence réelle de plusieurs possibles, jusqu'à ce qu'une mesure (voir A.9) n'en sélectionne un.
+Un espace de Hilbert est simplement un espace vectoriel — un ensemble de directions possibles, comme les points d'une carte — muni d'une règle pour mesurer les distances et les angles entre ces directions. Ce qui le rend spécifique à la physique quantique (et à la cognition quantique opérationnelle de ce livre) est la notion de \emph{superposition} : un état du système peut être une combinaison de plusieurs directions à la fois, sans qu'aucune ne soit encore privilégiée — pas une incertitude sur un fait déjà déterminé (« je ne sais pas encore lequel »), mais une coexistence réelle de plusieurs possibles, jusqu'à ce qu'une mesure (voir A.9) n'en sélectionne un.
 
 \textit{Utilisé dans : §2, §3 (l'état de flow comme distribution plutôt que point), §5 (le tore comme espace des états accessibles).
 }
@@ -1968,7 +1966,7 @@ Un espace de Hilbert est simplement un espace vectoriel — un ensemble de direc
 \addcontentsline{toc}{subsection}{A.11 Exponentielle décroissante et temps caractéristique}
 }
 
-Une quantité qui décroît de façon exponentielle, $K(\tau) = K_0 e^{-\tau/\tau_c}$, perd, à chaque intervalle de temps $\tau$c, la même *proportion* de ce qui lui restait — et non la même quantité absolue. C'est la loi de toute désexcitation naturelle : la radioactivité, le refroidissement d'une tasse de café, l'oubli d'un souvenir non renforcé. Le paramètre $\tau$c, le *temps caractéristique*, indique la vitesse de cette décroissance : plus il est petit, plus l'oubli est rapide. Ce livre en utilise une variante enrichie au §5 : $K_{\text{mém}}(\tau) = (K_0 - K_\infty) e^{-\tau/\tau_c} + K_\infty$, où un résidu $K_\infty$ ne disparaît jamais complètement — c'est la différence, formalisée, entre un événement qui s'oublie totalement et un événement qui laisse une trace durable, un apprentissage.
+Une quantité qui décroît de façon exponentielle, $K(\tau) = K_0 e^{-\tau/\tau_c}$, perd, à chaque intervalle de temps $\tau$c, la même \emph{proportion} de ce qui lui restait — et non la même quantité absolue. C'est la loi de toute désexcitation naturelle : la radioactivité, le refroidissement d'une tasse de café, l'oubli d'un souvenir non renforcé. Le paramètre $\tau$c, le \emph{temps caractéristique}, indique la vitesse de cette décroissance : plus il est petit, plus l'oubli est rapide. Ce livre en utilise une variante enrichie au §5 : $K_{\text{mém}}(\tau) = (K_0 - K_\infty) e^{-\tau/\tau_c} + K_\infty$, où un résidu $K_\infty$ ne disparaît jamais complètement — c'est la différence, formalisée, entre un événement qui s'oublie totalement et un événement qui laisse une trace durable, un apprentissage.
 
 \textit{Utilisé dans : §5 ($K_{\text{mém}}$, sédimentation de la mémoire de friction).}
 
@@ -1977,7 +1975,7 @@ Une quantité qui décroît de façon exponentielle, $K(\tau) = K_0 e^{-\tau/\ta
 \addcontentsline{toc}{subsection}{A.12 Intrication}
 }
 
-Au sens technique strict de la physique quantique, deux systèmes sont *intriqués* lorsque leur état conjoint ne peut plus s'écrire comme la simple juxtaposition de deux états séparés : décrire l'un correctement exige de décrire l'autre en même temps, même si les deux sont ensuite séparés dans l'espace. Ce livre, à partir du §2, élargit délibérément ce terme à toute situation où deux systèmes entrent en interaction et voient leur évolution ultérieure devenir mutuellement dépendante — une mesure sur l'un affecte ce qui peut encore être dit de l'autre. *(Strate 2 : cet élargissement est une extension du vocabulaire, pas une affirmation que toute interaction humaine relève techniquement de l'intrication quantique au sens strict.)* C'est ce sens élargi qui permet, au §2, de poser qu'une intrication établit une référence de phase ($\theta_{\text{Berry}} = 0$), reprise et formalisée au §5.
+Au sens technique strict de la physique quantique, deux systèmes sont \emph{intriqués} lorsque leur état conjoint ne peut plus s'écrire comme la simple juxtaposition de deux états séparés : décrire l'un correctement exige de décrire l'autre en même temps, même si les deux sont ensuite séparés dans l'espace. Ce livre, à partir du §2, élargit délibérément ce terme à toute situation où deux systèmes entrent en interaction et voient leur évolution ultérieure devenir mutuellement dépendante — une mesure sur l'un affecte ce qui peut encore être dit de l'autre. \emph{(Strate 2 : cet élargissement est une extension du vocabulaire, pas une affirmation que toute interaction humaine relève techniquement de l'intrication quantique au sens strict.)} C'est ce sens élargi qui permet, au §2, de poser qu'une intrication établit une référence de phase ($\theta_{\text{Berry}} = 0$), reprise et formalisée au §5.
 
 \textit{Utilisé dans : §2 (introduction), §5 (Chladni/$\Gamma$, Berry), §6 (couple, tissu social).}
 
@@ -2000,7 +1998,7 @@ Le signe $\sum$ (sigma majuscule) indique une somme sur un ensemble discret de t
 \addcontentsline{toc}{subsection}{B.1 L'onde et la superposition, en image}
 }
 
-Avant toute équation, une image suffit à poser le problème. Une corde de guitare pincée ne vibre pas selon une seule fréquence pure : elle vibre selon une combinaison de plusieurs harmoniques superposées, chacune avec son amplitude propre — c'est cette combinaison précise qui donne à chaque instrument son timbre reconnaissable. Rien, dans cette image, n'oblige à choisir *une* harmonique plutôt qu'une autre : elles coexistent toutes, simultanément, dans la vibration réelle de la corde.
+Avant toute équation, une image suffit à poser le problème. Une corde de guitare pincée ne vibre pas selon une seule fréquence pure : elle vibre selon une combinaison de plusieurs harmoniques superposées, chacune avec son amplitude propre — c'est cette combinaison précise qui donne à chaque instrument son timbre reconnaissable. Rien, dans cette image, n'oblige à choisir \emph{une} harmonique plutôt qu'une autre : elles coexistent toutes, simultanément, dans la vibration réelle de la corde.
 
 La mécanique quantique — et, par extension conceptuelle assumée, la cognition quantique opérationnelle de ce livre — prend cette image au sérieux jusqu'à ses conséquences les plus profondes. L'état d'un système n'est pas, par défaut, l'une de ses configurations possibles : c'est une combinaison de toutes ses configurations possibles à la fois, chacune pondérée par une amplitude complexe (voir A.6). Ce n'est que lorsqu'une mesure a lieu que cette combinaison se résout en un résultat unique — ce que ce livre appelle, au §5, le second effondrement.
 
@@ -2010,9 +2008,9 @@ La mécanique quantique — et, par extension conceptuelle assumée, la cognitio
 \addcontentsline{toc}{subsection}{B.2 Le système à deux niveaux et la sphère de Bloch}
 }
 
-Le système le plus simple qui puisse porter une superposition véritable est un système à *deux* configurations possibles seulement — que l'on appelle, selon le contexte, un spin (haut/bas), un qubit (0/1), ou, dans le langage plus familier de ce livre, l'état analytique et l'état de flow (§3). Un tel système, dans son état le plus général, s'écrit $|\psi\rangle = a|0\rangle + b|1\rangle$, une superposition des deux configurations de base pondérées par deux amplitudes complexes a et b.
+Le système le plus simple qui puisse porter une superposition véritable est un système à \emph{deux} configurations possibles seulement — que l'on appelle, selon le contexte, un spin (haut/bas), un qubit (0/1), ou, dans le langage plus familier de ce livre, l'état analytique et l'état de flow (§3). Un tel système, dans son état le plus général, s'écrit $|\psi\rangle = a|0\rangle + b|1\rangle$, une superposition des deux configurations de base pondérées par deux amplitudes complexes a et b.
 
-Il existe une façon de représenter géométriquement *tous* les états possibles d'un tel système : la sphère de Bloch. Chaque état $|\psi\rangle$ correspond à un point unique sur la surface d'une sphère de rayon 1. Le pôle nord représente l'état pur « 0 » ; le pôle sud, l'état pur « 1 ». Tout point sur l'équateur représente une superposition parfaitement équilibrée des deux, mais avec une phase relative différente selon sa longitude — c'est très exactement l'angle $\theta_{ij}$ ou $\Delta \theta$ que ce livre réemploie au §5 et au §6 pour décrire le déphasage entre deux oscillateurs.
+Il existe une façon de représenter géométriquement \emph{tous} les états possibles d'un tel système : la sphère de Bloch. Chaque état $|\psi\rangle$ correspond à un point unique sur la surface d'une sphère de rayon 1. Le pôle nord représente l'état pur « 0 » ; le pôle sud, l'état pur « 1 ». Tout point sur l'équateur représente une superposition parfaitement équilibrée des deux, mais avec une phase relative différente selon sa longitude — c'est très exactement l'angle $\theta_{ij}$ ou $\Delta \theta$ que ce livre réemploie au §5 et au §6 pour décrire le déphasage entre deux oscillateurs.
 
 Ce que cette sphère rend immédiatement visible, et que les équations seules rendent plus difficile à saisir, c'est la différence entre deux types d'évolution radicalement distincts — l'objet de toute la suite de cette annexe.
 
@@ -2022,7 +2020,7 @@ Ce que cette sphère rend immédiatement visible, et que les équations seules r
 \addcontentsline{toc}{subsection}{B.3 Le Hamiltonien : l'évolution qui ne perd rien}
 }
 
-Le Hamiltonien $\hat{H}$ d'un système est l'opérateur qui gouverne son évolution dans le temps lorsque ce système est parfaitement isolé de tout environnement extérieur — l'équation de Schrödinger, $i\hbar \frac{\partial |\psi\rangle}{\partial t} = \hat{H}|\psi\rangle$, décrit cette évolution. Sur la sphère de Bloch, l'effet d'un Hamiltonien est d'une élégance remarquable : il fait *tourner* le point représentant l'état, à la surface même de la sphère, sans jamais le faire entrer ni sortir de cette surface. Le point reste toujours à distance 1 du centre : rien n'est perdu, rien n'est gagné, l'information totale portée par l'état est intégralement préservée — seule son orientation change.
+Le Hamiltonien $\hat{H}$ d'un système est l'opérateur qui gouverne son évolution dans le temps lorsque ce système est parfaitement isolé de tout environnement extérieur — l'équation de Schrödinger, $i\hbar \frac{\partial |\psi\rangle}{\partial t} = \hat{H}|\psi\rangle$, décrit cette évolution. Sur la sphère de Bloch, l'effet d'un Hamiltonien est d'une élégance remarquable : il fait \emph{tourner} le point représentant l'état, à la surface même de la sphère, sans jamais le faire entrer ni sortir de cette surface. Le point reste toujours à distance 1 du centre : rien n'est perdu, rien n'est gagné, l'information totale portée par l'état est intégralement préservée — seule son orientation change.
 
 C'est cette propriété précise — évolution réversible, qui préserve toute la superposition — que ce livre associe au flot hamiltonien $H_0$ dès le §5 : le flow, la pensée fluide, l'état analytique non encore contraint, sont tous décrits comme des évolutions de ce type, qui font tourner la distribution de possibles sans jamais en effacer aucun.
 
@@ -2032,9 +2030,9 @@ C'est cette propriété précise — évolution réversible, qui préserve toute
 \addcontentsline{toc}{subsection}{B.4 Le problème : un système n'est jamais vraiment seul}
 }
 
-Aucun système réel n'est parfaitement isolé. Un spin dans un cristal interagit, même faiblement, avec les vibrations thermiques du réseau qui l'entoure ; un qubit supraconducteur interagit, même dans les meilleures conditions expérimentales, avec les circuits électroniques qui servent à le mesurer. Cette interaction avec un environnement — qui peut lui-même contenir un nombre gigantesque de degrés de liberté, impossibles à suivre un par un — a un effet observable et irréversible sur le système lui-même : elle le fait progressivement *sortir* de la surface de la sphère de Bloch, vers son intérieur.
+Aucun système réel n'est parfaitement isolé. Un spin dans un cristal interagit, même faiblement, avec les vibrations thermiques du réseau qui l'entoure ; un qubit supraconducteur interagit, même dans les meilleures conditions expérimentales, avec les circuits électroniques qui servent à le mesurer. Cette interaction avec un environnement — qui peut lui-même contenir un nombre gigantesque de degrés de liberté, impossibles à suivre un par un — a un effet observable et irréversible sur le système lui-même : elle le fait progressivement \emph{sortir} de la surface de la sphère de Bloch, vers son intérieur.
 
-Un point à l'intérieur de la sphère (et non plus sur sa surface) représente un état qui n'est plus une superposition pure, mais un *mélange statistique* — le système s'est partiellement « décidé », sans pour autant s'être totalement fixé. Le centre exact de la sphère représente l'état de mélange maximal : plus aucune superposition cohérente, seulement une incertitude classique ordinaire entre les deux configurations de base. C'est ce processus, la \emph{décohérence}, qui use progressivement la richesse d'une superposition sous l'effet du couplage à un environnement. Il fait à la fois monter une grandeur et en baisser d'autres : l'état devient un mélange, et son entropie (au sens de von Neumann) augmente ; mais ses termes de cohérence s'effacent, et les liens qui permettaient d'atteindre des configurations éloignées cessent d'agir. Ce livre fait l'hypothèse que cette amputation des couplages effectifs fait chuter $S_{\text{eff}}$ (voir A.8) : le premier effondrement du §5, cette perte de nuance qui précède tout acte visible, serait ainsi une conséquence de la décohérence, et non la décohérence elle-même. \emph{(Strate 2)}
+Un point à l'intérieur de la sphère (et non plus sur sa surface) représente un état qui n'est plus une superposition pure, mais un \emph{mélange statistique} — le système s'est partiellement « décidé », sans pour autant s'être totalement fixé. Le centre exact de la sphère représente l'état de mélange maximal : plus aucune superposition cohérente, seulement une incertitude classique ordinaire entre les deux configurations de base. C'est ce processus, la \emph{décohérence}, qui use progressivement la richesse d'une superposition sous l'effet du couplage à un environnement. Il fait à la fois monter une grandeur et en baisser d'autres : l'état devient un mélange, et son entropie (au sens de von Neumann) augmente ; mais ses termes de cohérence s'effacent, et les liens qui permettaient d'atteindre des configurations éloignées cessent d'agir. Ce livre fait l'hypothèse que cette amputation des couplages effectifs fait chuter $S_{\text{eff}}$ (voir A.8) : le premier effondrement du §5, cette perte de nuance qui précède tout acte visible, serait ainsi une conséquence de la décohérence, et non la décohérence elle-même. \emph{(Strate 2)}
 
 
 \textbf{
