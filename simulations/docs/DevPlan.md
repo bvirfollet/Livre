@@ -1183,6 +1183,12 @@ Question principale : un 9 qui tire sans savoir, sous contrat, libère-t-il le 6
 méthode de l'arc B4 (CRN, graines réservées, 22/30, calibrage neutre, Lakatos), cf. `docs/Passage_B4_vers_Oracle9.md`. Statut : spécification lue, aucun
 code ; première étape prévue = phase 0 (cartographie, descriptive), puis garde-fous de la phase 1.
 
+### Recherche — K_ana optimal (2026-12-27)
+
+Branche `dev/kana-optimal`, partie de `dev/oracle-9`. Question : une intensité de mesure intermédiaire fait-elle
+mieux que la décision immédiate et qu'une mémoire classique ? Protocole, critères et règle d'arrêt :
+`docs/Protocole_K_ana_optimal.md` (validé, préenregistré). Statut : aucun code.
+
 ### Recherche — Compression hermitienne pour portage mobile
 
 **Statut :** non planifié, non chiffré en phase numérotée. Indépendant du
