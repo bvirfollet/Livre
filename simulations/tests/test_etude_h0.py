@@ -112,3 +112,16 @@ def test_recherche_respecte_la_borne():
         m = h.clip(h.hermitian_direction(rng) * 2 * bound, bound)
         assert np.allclose(m, m.conj().T) and np.linalg.norm(m, 2) <= bound * (1 + 1e-12)
     assert np.allclose(h.modified(S, 0 * m)["H0"], S["H0"])
+
+
+@pytest.mark.parametrize("family", ["F1", "F5", "F6"])
+def test_pente_asymptotique_contre_calcul_direct(family):
+    import diag_etude_h0 as d
+    M, kappa, delta, sigma, perm, _ = h.draw(family, SEED)
+    S = h.system(SEED, M, kappa, delta, perm)
+    cues = h.cue_set(S, SEED, sigma)
+    p_inf, a = d.slope(S, cues)
+    c1, c2 = 1e5, 2e5
+    p1, p2 = h.quantum(S, cues, c1)["juste"], h.quantum(S, cues, c2)["juste"]
+    assert 2 * p2 - p1 == pytest.approx(p_inf, abs=1e-6)
+    assert (p1 - p2) / (1 / c1 - 1 / c2) == pytest.approx(a, abs=2e-4)

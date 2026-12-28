@@ -117,3 +117,12 @@ volet E, de l'ordre d'une heure et demie.
 
 **Calcul.** P est linéaire en |ψ₀⟩⟨ψ₀| : chaque groupe d'indices est remplacé par au plus 8 vecteurs de même matrice
 densité (valeurs identiques, moins de calcul). Tirages répartis sur plusieurs processus.
+
+## 8. Diagnostics descriptifs (ajoutés le 2026-12-28, APRÈS lecture du volet F, à la demande de Bertrand)
+
+Hors critères : ils ne modifient aucun verdict. `scripts/diag_etude_h0.py`.
+
+- **Pente asymptotique** a : P(c) = P(∞) + a/c + O(1/c²). a > 0 garantit un maximum à c fini, sans rien dire de sa
+  hauteur ; a ≤ 0 n'exclut pas une bosse à c intermédiaire. a est linéaire en H₀ restreint aux motifs.
+- **Commutateur** ‖[H₀, |ξ⟩⟨ξ|]‖ · τ, moyenne et maximum sur les motifs. Non nul : nécessaire, pas suffisant.
+- **Bosse** : quand a > 0, maximum de P(c) − P(∞) pour c de 100 à 100 000 (au-delà de la grille préenregistrée).
