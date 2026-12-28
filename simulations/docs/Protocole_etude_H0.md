@@ -85,3 +85,35 @@ volet E, de l'ordre d'une heure et demie.
 - Mémoire à huit motifs, un seul saut, une seule question : rien sur les séquences ni sur la cognition.
 - Six familles choisies par nous : le volet F ne dit rien au-delà d'elles.
 - Une cloche, même fréquente, ne dépasse pas la borne de Helstrom : elle dirait qu'attendre aide à s'en approcher.
+
+## 7. Précisions d'implémentation (fixées avant tout code)
+
+**Commun.**
+- Jeu de choix : la batterie de la v2 (graine du tirage). Jeu de test : même construction, graine + 100 000.
+- Un décalage de M par un multiple de l'identité ne change aucune probabilité ; « même étendue » veut dire
+  λ_max − λ_min.
+- τ est recalculé pour chaque H₀ (définition de la v2).
+- Un tirage dont la fermeture |ΣP + N − 1| dépasse 1e-6 à un c (vecteurs propres mal conditionnés) compte comme
+  « sans cloche » et il est rapporté à part.
+
+**Volet F.** Les paramètres d'un tirage sont tirés avec la graine (graine, numéro de famille).
+- F2 : graines paires, rectangle de rapport des côtés uniforme dans [1,1 ; 2] (144 niveaux les plus bas). Graines
+  impaires, **quart de stade** (le stade entier mélange quatre classes de symétrie et masque la répulsion des
+  niveaux), longueur droite / rayon uniforme dans [0,5 ; 2], différences finies.
+- F3 : graines paires, réseau 12 × 12 à bords libres ; graines impaires, petit monde (chaque lien recâblé avec une
+  probabilité uniforme dans [0,05 ; 0,3]).
+- F4 : potentiel uniforme dans [−A/2 ; A/2], A = a × bande, a uniforme dans [0,5 ; 5].
+- F5 : jauge de Landau.
+- F3 à F5 : les motifs de la v2 sont placés sur les sites par une permutation aléatoire propre au tirage (sinon ils
+  seraient tous dans un coin du réseau).
+
+**Volet E.**
+- 25 recherches : 5 graines de motifs × 5 relances, la relance r utilisant le r-ième c de la liste. Au verdict, c* est
+  ce c ; c*_cl est pris sur la grille, sur le jeu de choix.
+- Recherche : départ h aléatoire de norme uniforme dans [0 ; borne] ; proposition h + s·G (G hermitienne gaussienne de
+  norme 1), ramenée sous la borne ; acceptée si l'objectif croît. s₀ = 0,2 × borne, × 1,5 après un succès,
+  × 1,5^(−1/4) après un échec, remis à s₀ sous 1e-4 × borne.
+- La norme ‖h‖ est la norme spectrale.
+
+**Calcul.** P est linéaire en |ψ₀⟩⟨ψ₀| : chaque groupe d'indices est remplacé par au plus 8 vecteurs de même matrice
+densité (valeurs identiques, moins de calcul). Tirages répartis sur plusieurs processus.
