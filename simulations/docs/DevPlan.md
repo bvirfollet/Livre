@@ -1192,6 +1192,16 @@ inatteignable sans biais : borne de Helstrom). Statut : étape 1 faite (23 tests
 verts sur la graine 9910) ; Série v2 faite (9200-9229) : C1 0/30 et C3 0/30 (échec), C4 et veto 30/30 ; c* = 100, P(c) monotone.
 Grande dimension : protocole en brouillon, aucun code.
 
+### Recherche — Admissibilité cognitive et graphe hétéro-associatif (2026-12-28)
+
+Règle : `docs/Cahier_admissibilite.md`. Test de composant mené en parallèle :
+
+  Série 9400-9429 : H1 30/30, H2 30/30 (marge 9930-9932 : 0,26-0,27). Voisins σ=6, TV à Bayes : souple 0,092,
+  tranché 0,276, mélange classique T 0,080 ; TV(T,S) 0,049. **Lecture** : le gain vient de l'étage 1 souple, pas de la
+  superposition dans W (T fait un peu mieux que S) ; H2 était presque acquis par construction (Bayes est lui-même un
+  mélange). Test de composant, non citable, aucune prétention cognitive.
+  `docs/results/graphe_hetero_serie.json`.
+
 ### Recherche — Compression hermitienne pour portage mobile
 
 **Statut :** non planifié, non chiffré en phase numérotée. Indépendant du

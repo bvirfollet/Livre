@@ -426,6 +426,16 @@
   (`scripts/exp_kana_optimal.py`, 23 tests verts). Série v2 faite (9200-9229) : C1 0/30 et C3 0/30 (échec), C4 et veto 30/30 ; c* = 100, P(c) monotone.
   P(c*) 0,589, H 0,740, marche classique 0,570, descente 0,999. Grande dimension : brouillon `docs/Protocole_K_ana_grande_dimension.md`. L'oracle 9 est mis en attente.
 
+- [x] **Graphe hétéro-associatif, test de composant (2026-12-28)**, `docs/Protocole_graphe_heteroassociatif.md`.
+  Série 9400-9429 : H1 30/30, H2 30/30 (marge 9930-9932 : 0,26-0,27). Voisins σ=6, TV à Bayes : souple 0,092,
+  tranché 0,276, mélange classique T 0,080 ; TV(T,S) 0,049. **Lecture** : le gain vient de l'étage 1 souple, pas de la
+  superposition dans W (T fait un peu mieux que S) ; H2 était presque acquis par construction (Bayes est lui-même un
+  mélange). Test de composant, non citable, aucune prétention cognitive.
+  `docs/results/graphe_hetero_serie.json`.
+
+- [ ] **Admissibilité cognitive (2026-12-28)**, `docs/Cahier_admissibilite.md` (validé : E1-E4 bloquants, J suivi,
+  témoin C). Reste : sources sur texte intégral, mode opératoire du monde synthétique, L1/L2/C sur E1-E3, puis E4.
+
 - [ ] **Recherche — L'oracle 9 (2026-11-11)**, branche `dev/oracle-9`, scope `triade`. Base : `contributions/claude/L'oracle 9 — nouvelle base expérimentale.md`
   (remplace la lignée B4 et la boucle lente, cf. `docs/Passage_B4_vers_Oracle9.md`). Deux systèmes : le 6 (plaque 32×32, mémoire de Hopfield moderne
   hermitienne, tempérament Ω fixe) et le 9, qui lit les figures propres de la mémoire (H_mém) et injecte une carte tirée « sans savoir » sans jamais
