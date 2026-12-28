@@ -24,11 +24,15 @@ huit motifs, et l'horizon vaut T = 10·τ. Pour c ≪ 1, l'attente est longue et
 - **L'absence de « cloche » ne vient pas de la borne de la grille.** La courbe sature : à c = 100, la réussite est à
   moins de 0,01 de sa valeur à c = 10⁵ (test sur la graine 9910). Étendre la grille ne ferait pas apparaître
   d'optimum.
-- **Elle vient du modèle.** Toute l'information est dans l'état dès t = 0, et ici attendre ne l'amène pas vers une base
-  de décision meilleure. Ce n'est pas un théorème des systèmes linéaires : la mesure immédiate (0,589) reste loin de la
-  borne (0,740), et un autre H₀ pourrait en principe faire gagner à attendre. Les pistes du §3 (fenêtre de mesure
-  partielle F, A = (W − W†)/2) changent donc la géométrie du problème plutôt que la grille de c, sans garantie qu'un
-  optimum apparaisse.
+- **C'est un théorème de ce montage** (`Diagnostic_echec_H0.md`, ajouté après l'étude H₀). Si la densité des indices
+  d'une classe vaut ρ_p = α·Π_p + β·I, où Π_p est son détecteur, et si H et les détecteurs sont constants, aucun H,
+  aucun K et aucun horizon ne dépassent la décision immédiate, à un terme d'ordre β près (0,011 à σ = 0,3). La mesure
+  immédiate reste loin de Helstrom parce que les détecteurs la rendent floue, et H ne peut pas le corriger pendant
+  qu'ils agissent.
+- **Étude H₀** (`Protocole_etude_H0.md`) : 0 cloche sur 600 tirages (six familles) et sur 25 recherches, comme
+  l'impose le théorème ; le critère était inatteignable.
+- **Portée :** le théorème ne dit rien si l'indice n'a pas la forme du détecteur, si H ou K dépendent du temps, ou si
+  une dissipation sans décision précède la mesure.
 - **Non établi :** rien sur d'autres formes de K_ana. La « cloche » du §5 du manuscrit n'est ni soutenue ni réfutée
   au-delà de ce modèle.
 
@@ -50,6 +54,7 @@ huit motifs, et l'horizon vaut T = 10·τ. Pour c ≪ 1, l'attente est longue et
 | Sujet | État |
 |---|---|
 | K_ana en grande dimension (`Protocole_K_ana_grande_dimension.md`) | brouillon non validé, non commité ; une phrase du §7 à corriger ; témoin sans graphe à ajouter |
+| Voie A : l'indice n'a pas la forme du détecteur | préenregistrement en rédaction |
 | A = (W − W†)/2, recoupement cause partielle et effet lointain | protocole distinct, non rédigé |
 | Compacité : amplitudes contre modèle positif à budget égal | proposé, non rédigé ; relève de la phase suivante |
 | Manuscrit §2 : note sur Schooler, « ils obéissent tous » | à corriger dans une session sur le texte |
