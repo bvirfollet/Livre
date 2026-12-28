@@ -426,6 +426,13 @@
   (`scripts/exp_kana_optimal.py`, 23 tests verts). Série v2 faite (9200-9229) : C1 0/30 et C3 0/30 (échec), C4 et veto 30/30 ; c* = 100, P(c) monotone.
   P(c*) 0,589, H 0,740, marche classique 0,570, descente 0,999. Grande dimension : brouillon `docs/Protocole_K_ana_grande_dimension.md`. L'oracle 9 est mis en attente.
 
+- [x] **Étude H₀ (2026-12-28)**, `docs/Protocole_etude_H0.md` (préenregistré), `docs/results/etude_h0_*.json`.
+  Volet F (graines 9600-9699, six familles) : **0 cloche sur 600**, aucune courbe ne recule sur la grille. Volet E
+  (graines 9700-9704) : **0 cloche sur 25 recherches** (« non trouvée avec ce budget », pas une inexistence).
+  Diagnostics descriptifs, ajoutés après lecture de F : maximum à c fini garanti (a > 0) dans 45 à 48 % des tirages,
+  mais bosse ≤ 1e-4 au-dessus de P(∞), pour une marge de 0,05 ; P(∞) ne dépend pas de H₀. Portée : détecteurs sur les
+  huit motifs, H₀ constant. Non citable.
+
 - [x] **Graphe hétéro-associatif, test de composant (2026-12-28)**, `docs/Protocole_graphe_heteroassociatif.md`.
   Série 9400-9429 : H1 30/30, H2 30/30 (marge 9930-9932 : 0,26-0,27). Voisins σ=6, TV à Bayes : souple 0,092,
   tranché 0,276, mélange classique T 0,080 ; TV(T,S) 0,049. **Lecture** : le gain vient de l'étage 1 souple, pas de la

@@ -1202,6 +1202,15 @@ Règle : `docs/Cahier_admissibilite.md`. Test de composant mené en parallèle :
   mélange). Test de composant, non citable, aucune prétention cognitive.
   `docs/results/graphe_hetero_serie.json`.
 
+### Recherche — Étude H₀ (2026-12-28)
+
+`docs/Protocole_etude_H0.md` (préenregistré), `docs/results/etude_h0_*.json`.
+Volet F (graines 9600-9699, six familles) : **0 cloche sur 600**, aucune courbe ne recule sur la grille. Volet E
+(graines 9700-9704) : **0 cloche sur 25 recherches** (« non trouvée avec ce budget », pas une inexistence).
+Diagnostics descriptifs, ajoutés après lecture de F : maximum à c fini garanti (a > 0) dans 45 à 48 % des tirages,
+mais bosse ≤ 1e-4 au-dessus de P(∞), pour une marge de 0,05 ; P(∞) ne dépend pas de H₀. Portée : détecteurs sur les
+huit motifs, H₀ constant. Non citable.
+
 ### Recherche — Compression hermitienne pour portage mobile
 
 **Statut :** non planifié, non chiffré en phase numérotée. Indépendant du
