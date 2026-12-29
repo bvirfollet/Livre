@@ -1,5 +1,7 @@
 # Cahier d'admissibilité cognitive (version 1)
 
+> **Revue du 2026-12-29** (`Revue_protocoles_2026-12-29.md`) : témoin C à préciser ; les identités sont des contrôles.
+
 Rédigé le 2026-12-28. **Statut : validé par Bertrand le 2026-12-28 (liste E1-E4 et seuils ; J suivi, non bloquant ; témoin C).
 Aucun code, aucune donnée.**
 

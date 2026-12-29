@@ -20,7 +20,8 @@ huit motifs, et l'horizon vaut T = 10·τ. Pour c ≪ 1, l'attente est longue et
 | Descente de Hopfield, non linéaire, descriptive | 0,999 |
 
 - **Établi :** dans ce modèle, la réussite croît avec c ; il n'y a pas d'intensité intermédiaire optimale
-  (C1 : 0/30 ; C3, contre la marche classique : 0/30 ; C4 et garde-fou : 30/30).
+  (C1 : 0/30, issue imposée par le théorème ci-dessous ; C3, contre une marche sans phases : 0/30 ; C4 et veto sont
+  vides puisque c* est le point comparé, cf. `Revue_protocoles_2026-12-29.md`).
 - **L'absence de « cloche » ne vient pas de la borne de la grille.** La courbe sature : à c = 100, la réussite est à
   moins de 0,01 de sa valeur à c = 10⁵ (test sur la graine 9910). Étendre la grille ne ferait pas apparaître
   d'optimum.
@@ -42,9 +43,9 @@ huit motifs, et l'horizon vaut T = 10·τ. Pour c ≪ 1, l'attente est longue et
 
 - **Établi :** sur une cause nette, les probabilités apprises sont rendues exactement, et la remontée par W† avec les
   duaux aussi. La reconnaissance souple bat le choix tranché sous bruit (voisins, σ = 6 : écart à Bayes 0,092 contre
-  0,276), ce qui était presque acquis par construction.
-- **Établi contre :** la superposition dans la matrice n'apporte pas d'avantage ; la table classique, avec la même
-  reconnaissance, fait un peu mieux (0,080). Le montage ne permettait pas qu'il en soit autrement.
+  0,276) : contrôle, le lecteur tranché étant privé de l'ambiguïté.
+- **Comparaison à armes égales :** la table classique, avec la même reconnaissance, fait un peu mieux (0,080 contre
+  0,092). La lecture dans la matrice a la forme close P(t) ∝ (Σ_s √(α_s·p_ts))².
 - **Limites :** les duaux exigent au plus autant d'états que de dimensions et la connaissance de tous les états à
   l'écriture. À 200 états voisins, leur conditionnement atteint environ 1000.
 - **Non établi :** un avantage sur une table, en précision, en coût ou en mémoire.
@@ -53,8 +54,8 @@ huit motifs, et l'horizon vaut T = 10·τ. Pour c ≪ 1, l'attente est longue et
 
 | Sujet | État |
 |---|---|
-| K_ana en grande dimension (`Protocole_K_ana_grande_dimension.md`) | brouillon non validé, non commité ; une phrase du §7 à corriger ; témoin sans graphe à ajouter |
-| Voie A : l'indice n'a pas la forme du détecteur | préenregistrement en rédaction |
+| K_ana en grande dimension (`Protocole_K_ana_grande_dimension.md`) | suspendu ; étape 0, comparateurs et seuil à refaire (revue) |
+| Voie A : l'indice n'a pas la forme du détecteur | suspendu ; reclassé en exploration (revue) |
 | A = (W − W†)/2, recoupement cause partielle et effet lointain | protocole distinct, non rédigé |
 | Compacité : amplitudes contre modèle positif à budget égal | proposé, non rédigé ; relève de la phase suivante |
 | Manuscrit §2 : note sur Schooler, « ils obéissent tous » | à corriger dans une session sur le texte |

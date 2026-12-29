@@ -1183,6 +1183,10 @@ Question principale : un 9 qui tire sans savoir, sous contrat, libère-t-il le 6
 méthode de l'arc B4 (CRN, graines réservées, 22/30, calibrage neutre, Lakatos), cf. `docs/Passage_B4_vers_Oracle9.md`. Statut : spécification lue, aucun
 code ; première étape prévue = phase 0 (cartographie, descriptive), puis garde-fous de la phase 1.
 
+### Revue corrective des protocoles (2026-12-29)
+
+`docs/Revue_protocoles_2026-12-29.md` ; faits démontrés placés en tests (`tests/test_formes_closes.py`).
+
 ### Recherche — K_ana optimal (2026-12-27)
 
 Branche `dev/kana-optimal`, partie de `dev/oracle-9`. Question : une intensité de mesure intermédiaire fait-elle

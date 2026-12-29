@@ -1,5 +1,7 @@
 # K_ana optimal — mode opératoire v2
 
+> **Revue du 2026-12-29** (`Revue_protocoles_2026-12-29.md`) : C1 dérivable ; C3 est un contrôle (ablation) ; C4 et veto sont vides (c* = 100).
+
 Rédigé le 2026-12-27. **Statut : validé par Bertrand le 2026-12-27. Aucune série lancée.**
 Commité, ce document vaut préenregistrement et remplace `Protocole_K_ana_optimal.md` (v1),
 conservé tel quel pour l'historique. Aucune donnée de la série n'a été produite sous la v1.

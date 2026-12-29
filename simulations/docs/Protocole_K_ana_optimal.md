@@ -1,5 +1,7 @@
 # K_ana optimal — mode opératoire (à relire avant tout code)
 
+> **Revue du 2026-12-29** (`Revue_protocoles_2026-12-29.md`) : clos, remplacé par la v2 sans données.
+
 Rédigé le 2026-12-27. **Statut : validé par Bertrand le 2026-12-27. Aucun code écrit, aucune simulation lancée.**
 Commité, ce document vaut préenregistrement.
 

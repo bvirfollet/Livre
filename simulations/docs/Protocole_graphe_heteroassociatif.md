@@ -1,5 +1,7 @@
 # Graphe à branchements sur mémoire hétéro-associative complexe — mode opératoire (version 2)
 
+> **Revue du 2026-12-29** (`Revue_protocoles_2026-12-29.md`) : H1 et H2 sont des contrôles ; la lecture S a une forme close.
+
 Rédigé le 2026-12-27, révisé le 2026-12-28. **Statut : validé par Bertrand le 2026-12-28, comme test de composant, sans prétention cognitive
 (cf. `Cahier_admissibilite.md`). Aucune donnée au moment du gel.**
 

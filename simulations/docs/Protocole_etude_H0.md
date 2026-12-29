@@ -1,5 +1,7 @@
 # Étude H₀ : existe-t-il une intensité optimale, et est-ce fréquent ? (préenregistrement)
 
+> **Revue du 2026-12-29** (`Revue_protocoles_2026-12-29.md`) : les deux volets sont couverts par un théorème.
+
 Rédigé le 2026-12-28. **Statut : validé par Bertrand le 2026-12-28, avant tout code.** Ordre d'exécution : volet F,
 puis volet E. Branche `dev/kana-optimal`.
 
