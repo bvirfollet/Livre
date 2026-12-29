@@ -423,3 +423,81 @@ qui est représentable. Une phase n'apporterait une information nouvelle que si 
 de la perte actuelle (ordre ou temps).
 
 Portée : ceci concerne le mécanisme A (projecteurs et règle de Born), non le BERT hermitien.
+
+### 10.11 Chronos et Kairos : définition en réel et analyse à la main (2026-12-29)
+
+**Définitions** (B. Virfollet). Chronos : horloge externe du contexte (séquence, ordre, cadencement). Kairos : horloge
+interne du modèle.
+
+- **Rotation** : ψ(t) = e^(At)ψ₀, A = −Aᵀ.
+- **Mesure faible** : projection partielle, qui n'arrête pas la rotation. M_oui = αΠ + β(I−Π), M_non = βΠ + α(I−Π),
+  α² = (1+ε)/2, β² = (1−ε)/2 ; ε = 1 est la mesure projective.
+- **Concomitance** : le Kairos n'est pas une durée apprise, mais la phase atteinte par la rotation au moment où survient
+  l'événement externe.
+- A est fixé par l'apprentissage du flux (au sens de E5), sans regarder E1.
+- Contrôles : dates du flux mélangées (l'effet doit disparaître) ; Kairos neutralisé (θ = 0, on retrouve A).
+
+Elle remplace le signal « durée apprise pour Δ » de la première rédaction, qui plaçait la cause de E1 dans les
+fréquences du monde.
+
+**Précisions algébriques**
+
+- En dimension d, A réel antisymétrique correspond à H = iA, imaginaire pur. Un H hermitien complet en dimension d est
+  un A antisymétrique de dimension 2d (§10.10 vaut aussi avec le temps).
+- « Une phase θ » n'existe que si A n'a qu'une fréquence. En général e^(At) en porte jusqu'à ⌊d/2⌋.
+- p(θ) = x² + y² + 2xy·cos(φ+θ) avec q₁ inchangé décrit un **déphasage relatif** entre les parts F et non F. Il lui
+  faut un A lié à la question F. Une rotation générale change à la fois p et la conjonction.
+
+**Résultats.** L'erreur requise par item est « oui » au moment de la mesure, sur au moins 80 % des cibles.
+
+1. **Déphasage relatif, instant indépendant de l'indice** (θ uniforme) : la part des instants en erreur vaut
+   arccos(min(1, y/2x))/π ≤ **1/2**. Aux seuils médians mesurés à (8, 4) : environ 0,38 sur les cibles et 0,33 sur les
+   témoins. La moyenne de p sur θ vaut x² + y² : en moyenne, la lecture est classique.
+2. **Rotation dans un plan, F et B de rang 1** : l'erreur demande un angle dans (0, atan(2 cot γ)), modulo π ; sa part
+   est **< 1/2** quel que soit γ.
+3. **Latence fixe après l'indice** : θ ne dépend que de l'indice. C'est un autre état d'indice, appris ou non ; on
+   retrouve un mécanisme statique.
+4. **Mesure faible** (F faible, puis B) : erreur ⇔ cos(φ+θ) < −(β²x² + α²y²)/(2xy(1 − αβ)). Le seuil est −y/2x à ε = 1 et dépasse 1 en
+   valeur absolue à ε = 0 (aucune erreur possible). Pour x/y ≈ 1,4 (cibles), affaiblir la mesure durcit la condition.
+5. **Flux aux dates indépendantes des attributs** : P(B | faits, dates) = P(B | faits). L'apprentissage ne demande
+   aucune dépendance des questions entraînées envers t ; A n'est pas contraint dans les directions qu'elles ne lisent
+   pas. La phase au moment de la mesure y est alors arbitraire, non apprise.
+
+**Réponse à la question posée.** Dans les deux cas résolus (1 et 2), avec des instants indépendants de l'indice, **la
+concomitance ne peut pas atteindre en moyenne 80 % d'erreur sur les cibles**, quel que soit A appris. Elle ne sépare les groupes
+que faiblement. Plus généralement, ce qui est entraîné tend vers les fréquences du monde, et ce qui ne l'est pas n'est
+pas fixé par l'apprentissage : une séparation ne peut venir que du monde, d'un biais inductif ou d'une limite de
+capacité.
+
+**Non résolu** : A à plusieurs fréquences en dimension d ≥ 3 (l'état moyen dans le temps peut garder une interférence,
+comme un indice mélangé statique) ; un flux où les dates dépendent des attributs. La piste n'est pas close.
+
+### 10.12 Kairos à pulsation pilotée par la surprise : évaluation (2026-12-29, non validé)
+
+**Proposition** (B. Virfollet). dψ/dt = ω(t)·Aψ, A = −Aᵀ, ω ≥ 0 pilotée par la surprise sur le flux Chronos ; lecture
+par mesure faible au moment de l'événement. « Intellect » : ω ≈ 0 ; « cœur » : ω réactif. Gain de ω et A fixés sans
+regarder E1.
+
+**Falsifiable : oui**, si le gain est fixé par la seule prédiction. Telle quelle, elle ne répond pas aux attentes :
+
+1. **L'ordre n'entre que par Θ = ∫ω.** Avec un seul A, les rotations commutent. Si ω est proportionnelle à la surprise
+   d'un prédicteur calibré, Θ(v) = −κ·log P(v), indépendante de l'ordre et des dates : **le contrôle (a) ne fait pas
+   disparaître l'effet**. (Une loi ω non linéaire dépendrait de l'ordre, par les seules fréquences.)
+2. **Pas de séparation.** Avant la question, B n'est pas observé : aucune surprise ne le concerne. Sur les 20 mondes,
+   −log P(v) a pour médiane 2,32 (cibles) et 2,54 (témoins) ; P(cible < témoin) médiane 0,52, de 0,31 à 0,77 selon le
+   monde (`diag_mecanisme_A_etape0.py`, partie 6).
+3. **La rotation est un autre état d'indice** ψ′_v = e^(AΘ(v))ψ_v (§10.11, point 3). Si les questions sont apprises sur
+   ces états, elle est absorbée et la lecture est calibrée ; sinon A n'est pas appris.
+4. **Une mémoire pondérée par la surprise reste cohérente** : des poids g(x) par observation définissent une loi
+   P̃ ∝ g·P. Des lectures calibrées sur P̃ ne produisent pas d'erreur de conjonction.
+5. **E5 non satisfait** : des rotations qui commutent ne mémorisent aucune transition.
+6. **E2 menacé si la rotation continue entre les deux questions.** Sans rotation, la mesure faible garde q = 0. Avec une
+   rotation aléatoire entre les questions (essai numérique, d = 8, projecteurs de rang 4), |q| médian vaut 0,02 pour un
+   angle maximal de 0,1 rad et 0,10 pour 0,5 rad, contre ≤ 0,02 requis.
+7. **ω = 0 redonne A** seulement avec ε = 1 ; une mesure faible diffère de A même à l'arrêt.
+
+**Modification minimale pour que l'ordre compte** (à discuter, non testée) : un générateur A_x par valeur observée,
+ψ ← e^(ω_k·A_{x_k})ψ. Les rotations ne commutent plus, le contrôle (a) devient décisif et la mémoire de transitions de
+E5 a un support. Cela ne produit pas E1 à soi seul : des questions calibrées sur tous les ordres l'excluent toujours.
+
+**Portée.** E1 à E4 ne sont pas établis pour cette loi ; aucun code de mécanisme avant qu'elle soit fixée.

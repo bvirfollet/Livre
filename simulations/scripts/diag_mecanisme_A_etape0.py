@@ -9,6 +9,8 @@
 
 5. Cibles contre témoins (§10.10) : cos(phi), seuil -y/(2x) et verdict, par configuration ; séparation par monde.
 
+6. Surprise de l'indice, -log P(v), cibles contre témoins (§10.12) : fréquences vraies seules, sans modèle.
+
 Usage : OMP_NUM_THREADS=1 python scripts/diag_mecanisme_A_etape0.py
 """
 import itertools
@@ -217,11 +219,27 @@ def cibles_temoins(M, d, r):
           f"sur la marge cos phi - seuil {np.median(aires_marge):.2f}")
 
 
+def surprise(M):
+    """Avec un prédicteur calibré, la surprise cumulée de l'indice vaut -log P(v), quel que soit l'ordre d'arrivée."""
+    aires, sc, st = [], [], []
+    for _, vrai, cibles, temoins in M:
+        c = np.array([-np.log(vrai[filtre(*v)].sum()) for _, _, v in cibles])
+        t = np.array([-np.log(vrai[filtre(*v)].sum()) for _, _, v in temoins])
+        aires.append(aire(c, t))  # P(cible < témoin)
+        sc += list(c)
+        st += list(t)
+    aires = np.array(aires)
+    print(f"surprise de l'indice -log P(v) : médiane cibles {np.median(sc):.2f}, témoins {np.median(st):.2f} | "
+          f"P(cible < témoin) par monde : médiane {np.median(aires):.2f}, étendue {aires.min():.2f}-{aires.max():.2f} ; "
+          f"mondes au-dessus de 0,5 : {(aires > .5).sum()}, au-dessous : {(aires < .5).sum()} sur {len(aires)}")
+
+
 def main():
     res = json.loads(A.OUT.read_text())
     M = A.mondes()
     depouillement(res)
     oubli_vrai(M)
+    surprise(M)
     diagnostic_q1(M, res)
     for d, r in ((8, 4), (16, 4)):
         geometrie(M, d, r)
