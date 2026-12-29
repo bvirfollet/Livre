@@ -4,6 +4,9 @@
 2. Témoin « oubli du contexte » avec f et p vrais.
 3. Diagnostic de q1 contre P(B|F,v) : l'apprentissage (16, 4) est rejoué à l'identique, et vérifié contre le JSON.
 
+4. Géométrie de la projection (§10.9), sur les cibles : identité p = f·q1 + (1-f)·q0 + I, alignement des images dans B,
+   comparaison de Π_F·psi_v à l'état psi_{v,F} obtenu en ajoutant le code de F, part hors du sous-espace des codes.
+
 Usage : OMP_NUM_THREADS=1 python scripts/diag_mecanisme_A_etape0.py
 """
 import itertools
@@ -123,12 +126,62 @@ def diagnostic_q1(M, res):
               f"|q1 - P(B|F,v)| {np.median(np.abs(z[m, 2] - z[m, 3])):.2f} | part q1 > p/f {np.mean(z[m, 2] > seuil):.2f}")
 
 
+def geometrie(M, d, r):
+    """Sur les cibles : ce que fait la projection sur F, comparé à un conditionnement."""
+    U, V, _, _ = A.apprend(M, d, r, seed=1)
+    L = []
+    for w, (_, vrai, cibles, _t) in enumerate(M):
+        for i in range(A.N_INIT):
+            k = w * A.N_INIT + i
+            Pi = [V[k][j] @ V[k][j].T for j in range(A.N)]
+            def engendre(codes):
+                base, sv, _ = np.linalg.svd(codes.reshape(-1, d).T, full_matrices=False)
+                return base[:, sv > 1e-8 * sv[0]]
+
+            tous = engendre(U[k])
+            # la question B n'est entraînée que sur des états sans code de B : sous-espace des autres codes
+            sans = [engendre(np.delete(U[k], B, axis=0)) for B in range(A.N)]
+
+            def psi(v):
+                s = sum(U[k][a, val] for a, val in v)
+                return s / np.linalg.norm(s)
+
+            for F, B, v in cibles:
+                x, xF = psi(v), psi(v + ((F, 1),))
+                a = Pi[F] @ x
+                b = x - a
+                qa, qb = Pi[B] @ a, Pi[B] @ b
+                f, p = a @ a, (Pi[B] @ x) @ (Pi[B] @ x)
+                xa, yb, I = qa @ qa, qb @ qb, 2 * qa @ qb
+                assert abs(p - (xa + yb + I)) < 1e-10
+                hors = a - sans[B] @ (sans[B].T @ a)
+                L.append((f, p, xa / f, I / (np.sqrt(4 * xa * yb) + 1e-300), -np.sqrt(yb / (4 * xa + 1e-300)),
+                          (a @ xF) ** 2 / f, (Pi[B] @ xF) @ (Pi[B] @ xF),
+                          p_cond(vrai, B, (F, 1), *v), (hors @ hors) / f, (Pi[F] @ xF) @ (Pi[F] @ xF),
+                          tous.shape[1], sans[B].shape[1]))
+    z = np.array(L)
+    f, p, q1, cos, seuil, al, qc, bayes, hors, fF, dim, dimB = z.T
+    m = f > p
+    print(f"(d, r) = ({d}, {r}), cibles : dimension des codes {dim.mean():.1f} (hors B : {dimB.mean():.1f}) ; identité p = f q1 + (1-f) q0 + I vérifiée")
+    print(f"  cos(images dans B) médian {np.median(cos[m]):.2f} ; seuil requis médian {np.median(seuil[m]):.2f} ; "
+          f"part sous le seuil {np.mean(cos[m] < seuil[m]):.2f}")
+    print(f"  cos² entre Pi_F psi_v et psi_(v,F) : médian {np.median(al[m]):.2f} ; "
+          f"poids de F lu sur psi_(v,F) médian {np.median(fF):.2f}")
+    print(f"  q1 (projection) {np.median(q1[m]):.2f} ; P(B) lu sur psi_(v,F) {np.median(qc):.2f} ; "
+          f"vraie P(B|F,v) {np.median(bayes):.2f} | écarts absolus médians : q1-vrai {np.median(np.abs(q1 - bayes)[m]):.3f}, "
+          f"composition-vrai {np.median(np.abs(qc - bayes)):.3f}")
+    print(f"  part de Pi_F psi_v hors des états d'entraînement de B : médiane {np.median(hors[m]):.3f}, "
+          f"90e centile {np.quantile(hors[m], .9):.3f}")
+
+
 def main():
     res = json.loads(A.OUT.read_text())
     M = A.mondes()
     depouillement(res)
     oubli_vrai(M)
     diagnostic_q1(M, res)
+    for d, r in ((8, 4), (16, 4)):
+        geometrie(M, d, r)
 
 
 if __name__ == "__main__":

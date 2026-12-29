@@ -351,4 +351,48 @@ P(B|F, v) est plus grand (0,13). La raison de ce comportement n'est pas démontr
 
 Rejouer le dépouillement et le diagnostic : `scripts/diag_mecanisme_A_etape0.py`.
 
+*Correction (§10.9)* : « la projection se comporte comme un conditionnement » vaut en médiane pour (16, 4), pas pour (8, 4).
+
 **Statut.** Pas de préenregistrement. Piste non close au sens du protocole : ni borne ni contre-exemple analytique.
+
+### 10.9 Quand la projection sur F équivaut à un conditionnement (2026-12-29)
+
+Notations : ψ l'indice, a = Π_Fψ, b = ψ − a, f = ‖a‖², p = ‖Π_Bψ‖², q₁ = ‖Π_Ba‖²/f, q₀ = ‖Π_Bb‖²/(1 − f),
+I = 2⟨Π_Ba, Π_Bb⟩ = 2⟨ψ|Π_FΠ_B(I−Π_F)|ψ⟩ (réel).
+
+**Résultats démontrés**
+
+1. **Identité** : p = f·q₁ + (1−f)·q₀ + I.
+2. **Condition exacte de E1** (F lu en premier) : avec x = ‖Π_Ba‖, y = ‖Π_Bb‖ et φ l'angle des deux images,
+   **cos φ < −y/(2x)**. Il faut une interférence destructive dans le sous-espace de B : I < −(1−f)·q₀.
+3. Si I = 0 (dont [Π_F, Π_B] = 0 sur ψ), alors f·q₁ ≤ p : pas d'erreur, quelles que soient les valeurs apprises.
+4. **q₁ = P(B|F, v)** équivaut, à f juste, à ⟨ψ_v|Π_FΠ_BΠ_F|ψ_v⟩ = P(F∧B|v). Il exclut E1 si p est juste.
+5. **Cas exact (référence, non un modèle)** : codage d'amplitude sur les profils, ψ_v = Σ_x √P(x|v)·e_x, et
+   Π_j diagonal (x_j = 1). La projection est alors exactement le théorème de Bayes. Il demande la liste des profils.
+6. **Avec la composition additive, projection = composition est impossible pour tout v** : si Π_F s_v est colinéaire à
+   s_v + u_F pour v = {a}, {b}, {a,b}, avec u_a, u_b, u_F indépendants, les trois coefficients sont nuls. L'égalité
+   avec un conditionnement par les codes ne peut être qu'approchée.
+
+**Mesuré sur les cibles** (`scripts/diag_mecanisme_A_etape0.py`, médianes)
+
+| | (8, 4) | (16, 4) |
+|---|---|---|
+| cos φ (requis : environ −0,36) | −0,47 | −0,03 |
+| part des cibles sous leur seuil | 0,56 | 0,27 |
+| cos² entre Π_Fψ_v et ψ_{v,F} | 0,76 | 0,72 |
+| q₁ par projection / vraie P(B\|F,v) | 0,20 / 0,12 | 0,12 / 0,12 |
+| écart absolu à la vraie : projection / composition | 0,099 / 0,030 | 0,053 / 0,030 |
+
+**Lecture.** La projection n'est pas la composition. À (16, 4) les images dans B sont à peu près orthogonales (I ≈ 0) :
+la lecture est alors quasi classique. À (8, 4), où 10 codes tiennent dans 8 dimensions, elle interfère et q₁ dépasse le
+seuil sur 56 % des cibles. Le lien de cause entre compression et interférence n'est pas démontré : (8, 2) n'interfère
+pas assez (E1 0,25).
+
+**Pour obtenir q₁ > p/f** il faut cos φ < −y/(2x) sur les cibles et non sur les témoins. La perte n'agit sur φ
+qu'indirectement. Si les états d'entraînement de B engendrent toutes les matrices symétriques de leur sous-espace (non
+vérifié), la perte fixe Π_B sur ce sous-espace, codes donnés ; la liberté restante est dans les codes, dans d, r, et
+dans les directions hors de ce sous-espace.
+
+**Non démontré** : ni qu'un apprentissage sur les seules questions simples puisse donner le bon signe de I sur cibles et
+témoins, ni qu'il ne le puisse pas. La piste reste ouverte.
+
