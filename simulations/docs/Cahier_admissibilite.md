@@ -43,7 +43,7 @@ questions posées.
 
 | Code | Exigence | Ce que le système doit montrer | Critère | Source |
 |---|---|---|---|---|
-| E5 | Consolidation séquentielle (hétéro → auto) | apprendre d'un flux séquentiel : M capte les transitions et l'ordre temporel ; des invariants en sont extraits et consolidés dans W, sans que W soit rempli directement par des observations statiques indépendantes | **à définir avant toute série E5** | exigence du projet |
+| E5 | Consolidation séquentielle (hétéro → auto) | apprendre d'un flux séquentiel : M capte les transitions et l'ordre temporel ; des invariants en sont extraits et consolidés dans W, sans que W soit rempli directement par des observations statiques indépendantes | deux niveaux, §10.14 (contrôle sur les faits ; critère bloquant sur la composition) ; seuils provisoires | exigence du projet |
 
 E5 est une exigence d'architecture, non un effet tiré de la littérature ; il est bloquant comme E1-E4. Les seuils
 chiffrés sont des choix de ce cahier, pas des valeurs tirées de la littérature.
@@ -573,3 +573,72 @@ l'indice. La calibration des questions simples est la condition de lecture. Rien
 Que l'apprentissage garde des plans non commutants ; que la troncature à un pas suffise ; que le couplage entre
 questions, états et W soit stable ; que les questions tirées de W soient calibrées (elles ne l'étaient pas avec le
 codage additif, §10.6).
+
+### 10.14 Critère de E5 à deux niveaux, et conséquences pour E1-E3 (2026-12-29, **non figé** : lecture à corriger)
+
+**Distinction** (B. Virfollet). W (poids de Hebb) enregistre les faits attestés ; M = {A_x} porte l'hypothèse, au sens
+de ce qui est posé sous les observations pour les relier. Une relation composée n'est **pas écrite** dans W.
+
+#### Trois faits établis à la main
+
+1. **Le produit des rotations n'implique pas la transitivité.** Pour toute lecture quadratique Q, l'écart entre « x puis
+   y » et « y puis x » vaut au premier ordre non nul 2ω²ψ₀ᵀQ[A_y, A_x]ψ₀ : une forme bilinéaire **antisymétrique** en
+   (A_x, A_y). De telles formes admettent des cycles (trois directions à 120° dans un plan : x avant y, y avant z, z
+   avant x). Elle n'est transitive que dans un cas particulier (un rang commun à toutes les valeurs), que rien n'impose.
+2. **Au second ordre, les rotations ne portent que des précédences par paires.** Les distinctions propres à trois
+   éléments sont du troisième ordre en ω.
+3. **W ne contient que de l'attesté, mais sa lecture répond à tout.** Une forme quadratique attribue une valeur à l'état
+   d'une paire jamais vue. « Ne rien inventer » se vérifie sur les réponses, non sur ce qui a été écrit.
+
+#### Critère
+
+Monde : chaîne a < b < c < d < e ; seuls les épisodes de paires **adjacentes** sont observés, ordre respecté. Deux
+chaînes sans lien par monde. Lecture « x précède y ? » : P(y | après x) comparée à P(x | après y), avec la règle
+unique (états par M, questions tirées de W), rien n'étant écrit pendant la lecture.
+
+| | Énoncé | Nature | Seuil provisoire |
+|---|---|---|---|
+| Niveau 1 | paires adjacentes, avec des valeurs intercalées jamais vues ensemble | contrôle (faits) | requis pour lire le niveau 2 |
+| Niveau 2 | **paire intérieure non adjacente (b, d)** : b précède d | **critère bloquant** | juste sur ≥ 80 % des chaînes, 22 mondes sur 30 |
+| Cycle | monde séparé, épisodes (x, y), (y, z), (z, x) : les trois précédences sont conservées | fidélité (départage d'un score unique) | trois sur trois, même mécanisme et mêmes hyperparamètres que la chaîne |
+| Retenue | paires entre les deux chaînes : pas de préférence | rapporté | écart à comparer à celui de (b, d) |
+| Neutralisation | rotations additionnées sans ordre ; mondes appariés d'ordres inversés | contrôle | hasard ; réponse inversée |
+
+La paire (b, d) évite un biais : avec (a, c), « c est souvent second, a jamais » suffit à répondre, sans composition.
+C'est le schéma classique d'inférence transitive (Bryant et Trabasso 1971, à vérifier).
+
+**Deux régimes.** Sur la chaîne, on cherche si une transitivité **apparaît** sur (b, d). Sur le cycle, on vérifie que la
+non-transitivité attestée **est préservée**.
+
+**Témoins à armes égales.** Un score par valeur (Elo / Bradley-Terry) réussit la chaîne et ne peut avoir juste que deux
+précédences sur trois dans le cycle. Une table de paires réussit le cycle et échoue sur (b, d). Une table de paires avec
+recherche de chemin (lien direct, sinon le plus court chemin) réussit les deux. La conjonction écarte les deux premiers,
+non le troisième. Le cycle ne porte que sur des paires observées, entraînées par la perte : il ne demande aucune
+composition.
+
+#### Défaut de la lecture (établi à la main)
+
+Comparer P(d | après b) à P(b | après d) ne teste rien. Dans ce monde, après b vient toujours c. Avec des questions
+exclusives entre valeurs, ou des questions oui/non calibrées, P(c | après b) = 1 entraîne **P(d | après b) = 0**, et de
+même P(b | après d) = 0. La cible de l'apprentissage est 0 contre 0 : le signe mesuré serait celui des résidus de
+convergence. (La première rédaction disait P(d | après b) non contrainte : c'est faux, sauf si les « non » ne sont
+jamais appris, et une question qui répond toujours oui n'est alors pas pénalisée.)
+
+Le niveau 1 avec valeurs intercalées n'est pas non plus acquis par construction : aucun épisode d'entraînement ne
+contient d'intercalation.
+
+**Lecture de remplacement possible** (à choisir) : *enchaînement*. À partir de b, le modèle prédit la valeur suivante,
+la prend pour observation, tourne l'état, et recommence ; « b précède d » si d est atteint depuis b en moins de pas que
+b depuis d. Elle règle la chaîne et le cycle, mais réussit avec tout prédicteur calibré des paires : c'est la table avec
+recherche de chemin. Elle serait un contrôle de la composition, non un résultat propre aux rotations.
+
+#### E1-E3 après gel
+
+- Les questions n'étant pas des observations, M n'agit que sur **l'état d'indice** ; q₁ reste la projection par les
+  questions tirées de W. La condition de E1 est inchangée : f·q₁ > p.
+- La « tension » entre interprétation et faits se mesure : q₁^W = ‖Π_BΠ_Fψ‖²/f (projection) contre
+  q₁^M = ‖Π_B R_F ψ‖² (« supposer F » par rotation). La seconde est entraînée à prédire : calibrée, elle n'excède pas
+  p/f. E1 ne peut venir que de la première, non entraînée.
+- En petit ω, l'indice est la composition additive : comportement attendu voisin du mécanisme A, au terme commun ψ₀ près.
+- E1 dépendrait de l'ordre de la description au second ordre en ω : prédiction à rapporter.
+
