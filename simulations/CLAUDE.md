@@ -43,6 +43,11 @@
   propre plan de test (`docs/test_plan.md`) — un chiffre sans test
   statistique documenté n'est pas un résultat, conformément à la
   méthodologie du manuscrit (falsifiabilité, cf. `RadioHumaine/CLAUDE.md`).
+- **Règle de non-trivialité** : une simulation ou un préenregistrement ne
+  sont lancés que pour répondre à une question ouverte dont l'issue n'est pas
+  immédiatement démontrable à la main (algèbre linéaire, bornes, cas limites).
+  Une vérification numérique d'un fait déjà prouvé est un test unitaire, pas
+  une expérience.
 
 ---
 
