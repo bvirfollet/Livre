@@ -71,6 +71,10 @@ J n'est pas bloquant tant que ce n'est pas fait ; il est toujours mesuré et rap
 - Des états aléatoires en grande dimension donnent des sous-espaces presque orthogonaux, donc commutants : les états
   doivent porter les attributs partagés (composition), sinon aucun effet n'apparaîtra.
 
+> **Note du 2026-12-29 (correction de la ligne L1).** « P(B|A) = P(A|B) par construction » vaut pour la forme
+> |ξ⟩⟨ξ| seulement. Pour |x_t⟩⟨x̃_t|·W, P(B|A) est la probabilité apprise p_AB, qui n'est pas réciproque. Les critères
+> du §3 sont inchangés.
+
 ## 7. Point dur : E4
 
 Il faut un mécanisme qui rende le raisonnement correct sans interrupteur réglé effet par effet. Candidat à formuler
