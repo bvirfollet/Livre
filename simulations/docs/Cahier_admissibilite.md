@@ -5,6 +5,9 @@
 Rédigé le 2026-12-28. **Statut : validé par Bertrand le 2026-12-28 (liste E1-E4 et seuils ; J suivi, non bloquant ; témoin C).
 Aucun code, aucune donnée.**
 
+**Révision du 2026-12-29** : E5 (consolidation séquentielle) ajouté à la liste fermée, bloquant ; §10 qualifié de test de
+composant.
+
 ## 1. Règle
 
 Un système n'est candidat comme modèle de la cognition que s'il reproduit **toute** la liste du §3 avec **une même
@@ -21,7 +24,9 @@ questions posées.
 - **Monde synthétique** : des individus décrits par des attributs, dont les fréquences conjointes sont connues. Elles
   obéissent à Kolmogorov : tout écart vient du système, pas du monde.
 - La mémoire apprend sur des observations tirées de ce monde. **La géométrie des questions vient de la mémoire
-  apprise** ; aucun angle ni sous-espace n'est réglé à la main.
+  apprise** ; aucun angle ni sous-espace n'est réglé à la main. *Révision du 2026-12-29* : pour l'admissibilité, ces
+  observations arrivent en flux séquentiel (E5) ; des observations statiques indépendantes ne servent qu'aux tests de
+  composant.
 - Paramètres choisis sur des items de calibrage, évaluation sur des items et des graines jamais utilisés.
 - 30 graines ; un critère est acquis s'il est tenu sur au moins 22.
 
@@ -34,7 +39,25 @@ questions posées.
 | E3 | Non-réciprocité | P(B\|A) ≠ P(A\|B) | écart médian ≥ 0,05 | Boyer-Kassem et al. 2016, *Math. Soc. Sci.* 80 |
 | E4 | Raisonnement correct quand le format s'y prête | l'erreur E1 diminue quand la question est posée en fréquences | taux d'erreur réduit d'au moins moitié, sans changer de paramètres | Hertwig & Gigerenzer 1999, *J. Behav. Decis. Mak.* 12 |
 
-Les seuils chiffrés sont des choix de ce cahier, pas des valeurs tirées de la littérature.
+**Ajout du 2026-12-29 (révision de la liste, avant toute série qui s'en servirait)**
+
+| Code | Exigence | Ce que le système doit montrer | Critère | Source |
+|---|---|---|---|---|
+| E5 | Consolidation séquentielle (hétéro → auto) | apprendre d'un flux séquentiel : M capte les transitions et l'ordre temporel ; des invariants en sont extraits et consolidés dans W, sans que W soit rempli directement par des observations statiques indépendantes | **à définir avant toute série E5** | exigence du projet |
+
+E5 est une exigence d'architecture, non un effet tiré de la littérature ; il est bloquant comme E1-E4. Les seuils
+chiffrés sont des choix de ce cahier, pas des valeurs tirées de la littérature.
+
+À fixer avec son critère :
+
+- ce qu'est un invariant (stable à travers quels contextes et quelles durées) ;
+- le monde séquentiel et la règle de consolidation de M vers W ;
+- un témoin classique à armes égales (comptage de transitions) ;
+- **une condition que la moyenne statique ne remplit pas** : si W consolidé n'est que la moyenne temporelle des ψψ†
+  du flux, il est égal au W appris directement sur les mêmes observations, quel que soit leur ordre. Le critère doit
+  porter sur ce que l'ordre seul permet d'extraire.
+
+Travaux voisins à vérifier : McClelland, McNaughton et O'Reilly 1995 (*Psychol. Rev.* 102).
 
 ## 4. Critère en attente : J, conjonction sans effet d'ordre
 
@@ -86,8 +109,9 @@ C'est ici que les deux régimes du manuscrit (et K_ana) doivent produire une pr�
 
 1. Vérifier les sources du §3 et du §4 sur les textes intégraux.
 2. Rédiger le mode opératoire : monde synthétique, composition des états.
-3. Comparer L1, L2 et C sur **E1 à E3 d'abord**. E4 vient ensuite (pistes : indice en mélange ou état pur, régime
-   analytique ou intuitif). L'admissibilité exige toujours les quatre.
+3. Comparer L1, L2 et C sur **E1 à E3 d'abord**, comme test de composant (§10).
+4. Spécifier E5 et son critère ; puis E4 (pistes : indice en mélange ou état pur, régime analytique ou intuitif).
+   L'admissibilité exige E1 à E5.
 
 Le protocole du graphe (`Protocole_graphe_heteroassociatif.md`) est un test de composant, mené en parallèle et sans
 prétention cognitive.
@@ -97,3 +121,174 @@ prétention cognitive.
 Duel transport unitaire contre diffusif à lecture unique, clos sans préenregistrement (commit `c72a3a4`,
 `Revue_protocoles_2026-12-29.md` §5, `results/explo_grande_dim_etape0.{json,png}`). La fiche « instant de lecture non
 maîtrisé » est **reportée**. La priorité passe à la règle d'apprentissage (§10).
+
+## 10. Test de composant : lecture auto-associative statique sur E1-E3 (proposition du 2026-12-29, à valider)
+
+**Aucun code de L1, L2 ou C, aucune donnée.** R1 à R3 sont les trois temps de la règle ; E1 à E5 restent les exigences
+du §3.
+
+**Statut.** Brique en amont de E5 : W y est rempli directement par des observations statiques. Ce test est nécessaire
+et non suffisant ; **aucune admissibilité cognitive ne peut en être prononcée** tant que E5 n'est pas spécifié et
+tenu.
+
+### 10.0 Monde et codage
+
+- n = 5 attributs binaires. Monde : mélange de 4 classes latentes, P(x_j = 1 | classe) ~ Beta(0,5 ; 0,5), poids de
+  classes de Dirichlet uniforme. 5000 observations x ∈ {0,1}⁵.
+- Codage additif : ψ(x) = n^(−1/2)·Σ_j e_{j,x_j}, les e_{j,v} orthonormés (dimension 2n).
+
+Faits démontrés (vérifiés numériquement ; à placer en tests avant tout code de série) :
+
+1. ⟨ψ(x)|ψ(y)⟩ = fraction d'attributs communs ; les profils engendrent un espace de dimension n+1, pour 2ⁿ profils.
+2. Le résultat ne dépend pas de la dimension d'accueil N ≥ 2n.
+3. Tout est réel. Des codes à phases complexes orthonormés sont unitairement équivalents : **les phases ne jouent
+   aucun rôle sur E1-E3 avec ce codage**.
+4. Profils orthonormés (un vecteur par profil, dimension 2ⁿ) : les projecteurs commutent, ni effet d'ordre ni erreur
+   de conjonction. La compression n+1 < 2ⁿ est ce qui rend les effets possibles.
+
+### R1. Contraintes d'admissibilité de la règle
+
+| | Invariant | Raison |
+|---|---|---|
+| I1 | poids de Hebb symétriques, positifs, de trace 1 | ρ est un état ; aucune divergence |
+| I2 | mise à jour linéaire en ψψ†, sans itération exponentielle | la limite est le second moment, pas son seul vecteur dominant |
+| I3 | les questions viennent de la mémoire apprise (§2) | aucun angle réglé à la main |
+| I4 | mêmes hyperparamètres pour tous les attributs, effets et mondes | §1 |
+| I5 | projecteurs de rang r ≥ 2 | en rang 1, P(B\|A) = P(A\|B) pour tout état : E3 échoue |
+
+Rôles des objets :
+
+- **W** : poids de Hebb, et eux seuls (W, W_j⁺, W_j⁻).
+- **M** : opérateur de mémoire spatio-temporelle. **Ni appris ni lu** par cette règle.
+- **Termes unitaires et dissipatifs** (e^(−iH₀t), e^(−H₀t), sauts) : absents. E1-E3 se lisent sans temps d'évolution.
+  L'étape 0 portait sur la propagation et ne contraint pas cette règle.
+
+### R2. Mise à jour et lecture
+
+À l'observation k, ψ = ψ(x_k). Temps discret, pour tout j :
+
+- W ← W + (ψψ† − W)/k ;
+- W_j^s ← W_j^s + (ψψ† − W_j^s)/k_j^s, seulement pour s = x_kj, k_j^s comptant les observations de cette valeur.
+
+Temps continu : dW_j^s/dt = γ(t)·1[x_j(t) = s]·(ψψ† − W_j^s).
+
+**Question j** : D_j(λ) = W_j⁺ − λ·W_j⁻ ; Π_j = projecteur sur les r vecteurs propres de plus grandes valeurs de D_j.
+La réponse « non » est I − Π_j. *Ce calcul par diagonalisation est une approximation numérique de validation (§10.5).*
+
+| Hyperparamètre | Sens | Valeurs |
+|---|---|---|
+| r | rang de la question | {2, 3, 4} |
+| λ | part de contraste | {0 ; 0,5} |
+
+λ = 1 (contraste pur) est exclu de la grille par une **analyse externe**, faite sur le papier : sous indépendance des
+attributs, D_j n'a qu'une valeur propre positive (§10.5 pour ce que le système peut voir localement).
+Si l'écart entre la r-ième et la (r+1)-ième valeur propre est < 10⁻⁶, la question est dégénérée : item écarté et
+compté.
+
+**Indice** : une description partielle S (les trois attributs autres que F et B) : φ = |S|^(−1/2)·Σ_{j∈S} e_{j,v_j},
+ψ_c = Wφ/‖Wφ‖ (un pas de rappel par la mémoire), ρ_c = ψ_c ψ_c†.
+
+**Jugements** : P(j) = tr(Π_j ρ_c). Conjonction : projections successives, la question la plus probable d'abord,
+P(F∧B) = tr(Π₂Π₁ρ_cΠ₁). Convention d'ordre à vérifier sur Busemeyer et al. 2011 (*Psychol. Rev.* 118).
+
+**Stabilité.** W et W_j^s restent des moyennes de matrices ψψ† : spectre dans [0, 1], spectre de D_j dans [−λ, 1],
+à tout k et tout N. Quand k → ∞ ils convergent vers les seconds moments du monde, avec une erreur en k^(−1/2). Avec un
+pas constant η, ils fluctuent autour avec une variance d'ordre η (non retenu ici).
+
+### R3. Protocole de validation
+
+**Items**, définis sur les fréquences vraies du monde, jamais sur la géométrie du modèle. (F, B) parcourt les paires
+ordonnées d'attributs, v les 8 descriptions.
+
+- cible : P(F|v) ≥ 0,7 et P(B|v) ≤ 0,3 ;
+- témoin : P(F|v) ≤ 0,3 et P(B|v) ≤ 0,3.
+
+Un monde de moins de 10 cibles ou 10 témoins est retiré avant tout calcul du modèle.
+
+**Métriques et seuils** (seuils du §3 ; précisions proposées en italique)
+
+| Effet | Métrique par monde | Seuil |
+|---|---|---|
+| E1 | part des cibles avec P(F∧B) > P(B) ; part des témoins avec P(F∧B) ≤ P(B) | ≥ 0,80 **et** ≥ 0,80 |
+| E2 | *médiane sur les cibles* de \|P_{F d'abord}(B) − P(B)\| ; \|q\| moyen | ≥ 0,05 ; ≤ 0,02 |
+| E3 | médiane, *sur toutes les paires, état ρ = W*, de \|P(B\|A) − P(A\|B)\| | ≥ 0,05 |
+
+Un monde est acquis s'il tient les trois ; il en faut 22 sur 30. J (§4) est mesuré et rapporté.
+
+**Lecteurs**
+
+| Nom | Définition |
+|---|---|
+| L2 | la règle ci-dessus, r ≥ 2 |
+| L1 | la même, r = 1 |
+| C (borne d'information, non transposable au continu) | table des fréquences des mêmes observations ; bruit de lecture d, conjonction bruitée à 2d (Costello & Watts 2017) ; biais de répétition κ : P(B oui après A) = (1−κ)·P(B\|A) + κ·1[A oui] |
+
+Budget de réglage : deux hyperparamètres pour L2 (r, λ) et pour C (d, κ). C détient la table complète (31 réels) ; L2
+détient des matrices de dimension n+1. C suppose connu tout l'espace des valeurs possibles (2⁵ − 1 fréquences) : il
+borne par le haut l'information tirée des observations, mais ne se transpose pas tel quel à l'apprentissage en
+continu.
+
+**Calibrage et série** : (r, λ) et (d, κ) choisis sur les graines 9960-9962 (le plus grand nombre de critères tenus,
+puis la plus petite marge manquante), gelés, puis graines 9500-9529. Si aucun (r, λ) ne tient E1-E3 au calibrage, la
+règle est **rejetée** ; la grille n'est pas élargie.
+
+**Contrôles** (un échec arrête tout ; aucun ne compte comme succès)
+
+- profils orthonormés : les projecteurs commutent, donc ni erreur de conjonction ni effet d'ordre (les probabilités
+  classiques exactes ne sont rendues que si le rang égale celui du support, pas en rang r tronqué) ;
+- q = 0 à 10⁻¹² près sous L2 et L1 (identité des projecteurs) ;
+- L1 : écart de E3 nul à 10⁻¹² près ;
+- invariance de tous les jugements par une rotation unitaire commune des codes.
+
+**Issues connues pour C** : avec le biais de répétition, q = 0 exactement et l'effet d'ordre vaut κ·|P(A) − P(B)| ;
+E3 est tenu par toute table classique aux marges inégales. E2 et E3 ne séparent donc pas L2 de C. La séparation ne
+peut venir que de E1, de E4 ou de J.
+
+### 10.4 Points ouverts
+
+1. **La question ouverte** : L2 donne-t-il le bon signe de E1 sur au moins 80 % des cibles **et** des témoins ? À
+   traiter par une étape 0 (graines jetables, sans seuil), qui lit aussi la sensibilité à (r, λ) et à la dégénérescence.
+2. Codage additif : choix de ce cahier. Un codage à termes d'interaction élargit l'espace et change les projecteurs.
+3. M et les phases : leur donner un rôle demande une donnée que E1-E3 n'ont pas (ordre ou temps des observations).
+4. Forme de C (biais de répétition) à vérifier sur la littérature, dont Kellen, Singmann et Batchelder 2018.
+5. E4 non traité.
+6. **Ce qu'un succès validerait.** M, les phases complexes, les termes unitaires et dissipatifs sont absents. Un succès
+   de L2 sur E1-E3 validerait d'abord un effet de compression additive (n+1 < 2ⁿ) et de projection de rang r sur une
+   mémoire auto-associative statique ; ni la dynamique hermitienne complète, ni le flux hétéro → auto (E5).
+
+### 10.5 Validation ponctuelle et apprentissage en continu
+
+| Élément | Dans la validation E1-E3 (approximation assumée) | En continu (à spécifier) |
+|---|---|---|
+| Π_j | diagonalisation exacte de D_j | r directions mises à jour à chaque observation |
+| dégénérescence (écart < 10⁻⁶) | garde-fou du script contre les artefacts | **ne fait pas partie de la règle** ; remplacée par un signal local |
+| codes e_{j,v} | 2n vecteurs orthonormés connus d'avance | un code attribué à la première rencontre d'une valeur |
+| λ = 1 | exclu par analyse externe | le système ne voit que les quotients de ses propres directions |
+| témoin C | table complète | comptage des seuls cas rencontrés |
+
+**Esquisse de Π_j en ligne** (itération de sous-espace, dans la famille des règles d'Oja et de Sanger). Pour chaque
+question, r vecteurs V_j et la fréquence courante p̂_j de la réponse « oui ». À chaque observation :
+
+- s = 1/p̂_j si x_j = 1, et s = −λ/(1 − p̂_j) sinon ;
+- V_j ← orth(V_j + η_k·s·ψ(ψ†V_j)) ; Π_j = V_j V_j†.
+
+orth est une orthonormalisation de r vecteurs (Gram-Schmidt, soit la déflation de Sanger). En moyenne le pas suit
+D_j(λ), sans jamais former D_j ni calculer son spectre. Le pas η_k décroît et doit garder I + η_k·s·ψψ† positive
+(η_k < (1 − p̂_j)/λ si λ > 0). La convergence vers le sous-espace des r premiers vecteurs est attendue s'il existe un
+écart spectral ; les garanties classiques portent sur des matrices positives, et le cas signé est **à vérifier**.
+
+**Dégénérescence sans le spectre.** Deux signaux locaux :
+
+- un vecteur de garde (r+1 directions) : comparer les quotients μ_i = v_i†D_j v_i, estimés par moyenne courante de
+  s·|v_i†ψ|² ; μ_r − μ_{r+1} proche de 0 signale un rang mal défini ;
+- la dérive du sous-espace entre deux instants, ‖(I − Π_j(k−m))·V_j(k)‖ : tant qu'elle reste forte, la question n'est
+  pas formée.
+
+**Ensemble des valeurs inconnu.** À une valeur nouvelle : un code neuf (orthogonal, ou quasi orthogonal en grande
+dimension), puis des directions et une fréquence créées pour elle. Pour un attribut à plusieurs valeurs, la question
+oppose la valeur v au reste, D_{j,v} = W_{j,v} − λ·W_{j,¬v}. La normalisation de ψ porte sur les attributs présents
+dans l'observation.
+
+**Restent ouverts** : le choix et l'adaptation de r sans connaître n ; l'oubli (pas constant) en monde non
+stationnaire ; la croissance de W avec les codes. Un passage au continu aura son contrôle : en monde stationnaire, le
+sous-espace en ligne rejoint celui de la diagonalisation.
