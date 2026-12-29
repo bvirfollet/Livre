@@ -627,8 +627,8 @@ jamais appris, et une question qui répond toujours oui n'est alors pas pénalis
 Le niveau 1 avec valeurs intercalées n'est pas non plus acquis par construction : aucun épisode d'entraînement ne
 contient d'intercalation.
 
-**Lecture de remplacement possible** (à choisir) : *enchaînement*. À partir de b, le modèle prédit la valeur suivante,
-la prend pour observation, tourne l'état, et recommence ; « b précède d » si d est atteint depuis b en moins de pas que
+**Lecture retenue, au rang de contrôle** (2026-12-29) : *enchaînement*. À partir de b, le modèle prédit la valeur
+suivante, la prend pour observation **d'un nouvel épisode** (ψ₀, §10.15), et recommence ; « b précède d » si d est atteint depuis b en moins de pas que
 b depuis d. Elle règle la chaîne et le cycle, mais réussit avec tout prédicteur calibré des paires : c'est la table avec
 recherche de chemin. Elle serait un contrôle de la composition, non un résultat propre aux rotations.
 
@@ -641,4 +641,45 @@ recherche de chemin. Elle serait un contrôle de la composition, non un résulta
   p/f. E1 ne peut venir que de la première, non entraînée.
 - En petit ω, l'indice est la composition additive : comportement attendu voisin du mécanisme A, au terme commun ψ₀ près.
 - E1 dépendrait de l'ordre de la description au second ordre en ω : prédiction à rapporter.
+
+### 10.15 La règle du §10.13 sur la chaîne et le cycle : analyse avant essai (2026-12-29)
+
+Question : la règle apprend-elle les transitions locales ? Symboles : chaque valeur v a une question oui/non Π_v tirée de
+D_v = W_v − λ_c·W_¬v (§10.5). Contextes rencontrés : ψ₀ et les états s_x = R_xψ₀.
+
+1. **Les transitions sont représentables.** Avec des s_x orthonormés et orthogonaux à ψ₀, Π_(x+1) = s_x s_xᵀ donne
+   P(x+1 | x) = 1 et 0 pour les autres. Il faut d ≥ 5 (chaîne).
+2. **La première valeur d'un épisode ne peut pas être calibrée.** Les vecteurs propres de D_v sont alors ψ₀ et les s_x :
+   P(v | ψ₀) vaut 0 ou 1, jamais 1/4. Si elle vaut 1, la surprise est nulle, l'angle aussi, et **s_v = ψ₀** (état
+   confondu, gradient nul). Dans la chaîne, le coefficient de ψ₀ est (1 − λ_c)/2 pour b, c, d, et 1 − 3λ_c/7 pour a.
+3. **Une observation attendue ne fait pas tourner l'état** (ω = κ·surprise). Après b, prédire c avec certitude puis le
+   réinjecter dans le même état laisse s_b : l'enchaînement prédirait c sans fin. Il repart donc de ψ₀ à chaque pas.
+   Plus généralement, une observation parfaitement prévue ne laisse aucune trace.
+
+**Prédictions** : λ_c = 0,5 : états confondus ; λ_c = 1,5 : la chaîne perd la transition a → b, le cycle non ;
+λ_c = 3 : apprentissage possible. Le symbole final e n'a aucun successeur observé : sa prédiction n'est pas contrainte.
+
+#### Essai exploratoire (`scripts/explo_kairos_E5_etape0.py`, 20 graines jetables, d = 8, 20 000 épisodes, sans seuil)
+
+| Monde | λ_c | transitions justes | graines entièrement justes (r = 1 ; 2) | enchaînement (r = 1 ; 2) |
+|---|---|---|---|---|
+| chaîne | 0,5 | 0 | 0 ; 0 | 0 ; 0 |
+| chaîne | 1,5 | 0,85 (a → b : 0,50 ; 0,45) | 8 ; 9 | 17 ; 20 |
+| chaîne | 3 | 1,00 | 20 ; 20 | 18 ; 18 |
+| cycle | 0,5 | 0,33 | 0 ; 0 | 0 ; 0 |
+| cycle | 1,5 et 3 | 1,00 | 20 ; 20 | 20 ; 20 |
+
+« Juste » : le successeur est la valeur la plus probable, au-dessus de 1/2. À λ_c = 3 sur la chaîne et à λ_c ≥ 1,5 sur
+le cycle, P(successeur) = 1 et P(autres) = 0.
+
+- **Prédictions** : λ_c = 0,5 confond les états (vérifié) ; λ_c = 3 permet l'apprentissage (vérifié) ; λ_c = 1,5 laisse
+  le cycle intact (vérifié) et perd a → b **une fois sur deux**, non toujours : ψ₀ et les s_x n'y sont pas orthogonaux.
+- **Calibration** : les transitions sont apprises ; la première valeur ne l'est pas (P = 0 à λ_c = 3, contre 1/4).
+- **Enchaînement** : à λ_c = 3, toutes les transitions sont justes et la chaîne échoue pourtant sur 2 graines sur 20 :
+  le seul chemin restant est d → e → b, par la prédiction non contrainte du symbole final. Le défaut est dans la lecture.
+- **λ_c** : la borne 7/3 vient des fréquences du monde, qu'un apprenant en ligne ne connaît pas. λ_c reste un réglage.
+
+**Portée.** Montré : la règle apprend les transitions de ces deux mondes quand λ_c est assez grand. Conditions : épisodes
+de deux valeurs, d = 8, diagonalisation exacte des questions, gradient à un pas. Non testé : valeurs intercalées,
+épisodes longs, rôle de la non-commutativité (l'essai ne la sollicite pas), E1 à E4.
 

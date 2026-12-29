@@ -424,6 +424,14 @@
 - [x] **Revue corrective des protocoles (2026-12-29)**, `docs/Revue_protocoles_2026-12-29.md` : elle prime sur les
   lectures ci-dessous (C4 et veto de la v2 vides ; H1 et H2 du graphe sont des contrôles ; voie A en exploration).
 
+- [ ] **Kairos et E5 (2026-12-29)**, `docs/Cahier_admissibilite.md` §10.9 à §10.15.
+  - §10.9-§10.10 : mécanisme A, géométrie de E1 ; interférence presque identique sur cibles et témoins à (8, 4).
+  - §10.11-§10.12 : Kairos en réel (un générateur, pulsation par la surprise) : ne sépare pas cibles et témoins.
+  - §10.13-§10.14 : un générateur par valeur ; critère E5 (chaîne, cycle) **non figé** ; enchaînement = contrôle.
+  - §10.15 : essai exploratoire, transitions apprises si λ_c assez grand (`scripts/explo_kairos_E5_etape0.py`).
+  - Ouvert : critère E5 sur une question non acquise ; première valeur non calibrable ; symbole final non contraint ;
+    λ_c et questions en ligne ; valeurs intercalées ; pont vers E1-E3.
+
 - [x] **Étape 0 du mécanisme A (2026-12-29)**. Étape 0 du mécanisme A, réel (`scripts/explo_mecanisme_A_etape0.py`, `scripts/diag_mecanisme_A_etape0.py`) : E1 non
   produit (0/160 à la perte la plus basse) ; piste non close. Détail : `docs/Cahier_admissibilite.md`, §10.7 et §10.8.
 

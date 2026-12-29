@@ -1187,6 +1187,14 @@ code ; première étape prévue = phase 0 (cartographie, descriptive), puis gard
 
 `docs/Revue_protocoles_2026-12-29.md` ; faits démontrés placés en tests (`tests/test_formes_closes.py`).
 
+### Recherche — Kairos et E5 (2026-12-29)
+
+`docs/Cahier_admissibilite.md` §10.9 à §10.15. Équivalence projection / conditionnement et interférence cibles-témoins
+(§10.9-§10.10, `scripts/diag_mecanisme_A_etape0.py`) ; Kairos à un générateur écarté pour la séparation de E1
+(§10.11-§10.12) ; un générateur par valeur observée et critère E5 (§10.13-§10.14, critère non figé) ; essai exploratoire
+des transitions locales (§10.15, `scripts/explo_kairos_E5_etape0.py`, `docs/results/explo_kairos_E5_etape0.json`).
+Aucun préenregistrement.
+
 ### Recherche — Mécanisme A, étape 0 (2026-12-29)
 
 Étape 0 du mécanisme A, réel (`scripts/explo_mecanisme_A_etape0.py`, `scripts/diag_mecanisme_A_etape0.py`) : E1 non
