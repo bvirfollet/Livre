@@ -82,6 +82,30 @@
 
 ---
 
+## Protocole face à un résultat négatif ou un blocage
+
+Lorsqu'un test, une simulation ou un prototype échoue (ou n'atteint pas les critères attendus) :
+
+1. **Ne pas passer à l'étape suivante.** Il est interdit de proposer d'avancer vers un autre module, un autre critère ou une autre hypothèse tant que la cause de l'échec n'est pas isolée.
+2. **Distinguer la théorie de l'instrument.** Avant de conclure qu'une piste est fausse, toujours séparer :
+   - **Défaut du « joujou » (instrument / codage / approximation de test)** : biais de représentation, compression forcée, diagonalisation globale, hyperparamètre arbitraire.
+   - **Défaut de la règle / de l'hypothèse elle-même** : impossibilité mathématique ou contradiction avec les données.
+3. **Diagnostic analytique avant tout nouveau code.** Poser à la main la condition minimale nécessaire pour que le phénomène puisse apparaître (ou la preuve que le mécanisme ne peut pas la satisfaire) avant d'écrire ou de lancer un nouveau script.
+4. **Corriger le mécanisme d'apprentissage, pas le codage.** Ne jamais bricoler un codage ad hoc ni fixer des paramètres à la main pour forcer un effet : identifier ce qui doit être *appris automatiquement* à partir de l'expérience.
+5. **Clôture propre d'une piste.** Une piste n'est abandonnée ou reportée que si l'un des deux cas est établi par écrit :
+   - Démonstration qu'elle est sur une fausse piste (contre-exemple ou borne analytique).
+   - Justification explicite que le gain potentiel est marginal et documenté.
+
+---
+
+## Contrainte d'apprentissage en continu
+
+Toute règle présentée comme un modèle d'apprentissage (et non comme un simple script de validation ponctuelle) doit respecter :
+- **Aucune connaissance globale** : pas d'accès à l'ensemble du spectre (valeurs propres triées) ni à l'ensemble des valeurs possibles du monde.
+- **Expliciter les approximations** : si une opération globale (ex. diagonalisation exacte, table complète de fréquences) est utilisée dans un script de test, la signaler explicitement comme *approximation numérique provisoire* et non comme partie intégrante du modèle.
+
+---
+
 ## Règles de commit
 
 - Format **Conventional Commits** obligatoire : `type(scope): description`
