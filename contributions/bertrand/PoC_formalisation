@@ -1,0 +1,81 @@
+# Spécification Technique : Solveur Stationnaire Bicausal 2D & Algèbre de Relaxation de Phase
+31/10/2026
+
+## 1. Contexte & Objectif
+L'objectif est d'implémenter un prototype minimal en Python (NumPy / SciPy) pour simuler la formation d'un canal d'interférence stationnaire entre deux pôles (Cause $\mathbf{s}_6$ et Garant $\mathbf{s}_9$) dans une cavité 2D avec diffuseur central (type Sinaï), sans intégration temporelle pas-à-pas ($dt$) ni calcul balistique de trajectoire.
+
+Le problème est formulé comme une relaxation de champ continu via la résolution directe de l'équation de Helmholtz bicausale et l'analyse de son onde stationnaire résultante.
+
+---
+
+## 2. Formulation Mathématique & Opérateurs
+
+### 2.1. Domaine et Discrétisation
+* Domaine spatial $\Omega = [0, L] \times [0, L]$, discrétisé sur une grille régulière $N \times N$ de pas $\Delta x = \Delta y = h$.
+* Coordonnées vectorisées de dimension $M = N^2$.
+* Conditions aux limites aux bords extérieurs $\partial \Omega$ : Dirichlet homogène ($\phi = 0$).
+* Obstacle central (disque de Sinaï) : rayon $R_{\text{obs}}$ centré en $(L/2, L/2)$. 
+  Masque binaire d'exclusion ou potentiel barrière $V(\mathbf{r}) \in \{0, V_0\}$ avec $V_0 \gg 1$.
+
+### 2.2. Opérateur de Cavité (Laplacien discret)
+* Matrice Laplacienne 2D $\mathbf{L}$ d'ordre 5 points avec conditions de Dirichlet.
+* Opérateur de Helmholtz stationnaire :
+  $$\mathbf{H} = \mathbf{L} + k_0^2 (\mathbf{I} - \mathbf{V}) + \mathrm{i}\epsilon \mathbf{I}$$
+  où $k_0 = 2\pi / \lambda_0$ est le nombre d'onde principal, $\mathbf{V}$ la matrice diagonale du potentiel de l'obstacle, et $\epsilon > 0$ un facteur d'amortissement infinitésimal assurant l'inversibilité stricte de $\mathbf{H}$.
+
+---
+
+## 3. Dynamique Bicausale (Le couplage 69)
+
+### 3.1. Les Sources
+* **Source retardée (Cause « 6 ») :** 
+  Gaussienne spatiale centrée en $\mathbf{r}_6 = (x_6, y_6)$ avec orientation de phase initiale $\mathbf{k}_6$ :
+  $$s_6(\mathbf{r}) = \exp\left(-\frac{\|\mathbf{r} - \mathbf{r}_6\|^2}{2\sigma^2}\right) \exp(\mathrm{i} \mathbf{k}_6 \cdot \mathbf{r})$$
+* **Source avancée conjuguée (Garant « 9 ») :** 
+  Gaussienne spatiale centrée en $\mathbf{r}_9 = (x_9, y_9)$ agissant en miroir de phase :
+  $$s_9(\mathbf{r}) = \exp\left(-\frac{\|\mathbf{r} - \mathbf{r}_9\|^2}{2\sigma^2}\right)$$
+
+### 3.2. Résolution des Champs & Cristallisation
+1. **Champ direct (forward) :**
+   $$\phi_{\text{fwd}} = \mathbf{H}^{-1} \mathbf{s}_6$$
+2. **Champ rétrograde (backward) :**
+   $$\phi_{\text{bwd}} = (\mathbf{H}^\dagger)^{-1} \mathbf{s}_9$$
+3. **Champ stationnaire unifié (produit bicausal) :**
+   $$\Phi_{69}(\mathbf{r}) = \phi_{\text{fwd}}(\mathbf{r}) \odot \phi_{\text{bwd}}^*(\mathbf{r})$$
+
+### 3.3. Observables Locales
+Pour chaque point $\mathbf{r}$ de la cavité :
+* **Présence :** $A(\mathbf{r}) = |\Phi_{69}(\mathbf{r})|$
+* **Phase locale :** $\psi(\mathbf{r}) = \mathrm{Arg}(\Phi_{69}(\mathbf{r}))$
+* **Gradient de phase (courant de flux) :** $\mathbf{j}(\mathbf{r}) = \mathrm{Im}(\Phi_{69}^* \, \nabla \Phi_{69})$/
+* **Cohérence locale :** $R(\mathbf{r}) = \frac{\|\mathbf{j}(\mathbf{r})\|}{A(\mathbf{r})^2 + \delta}$ (normalisé dans $[0, 1]$).
+
+---
+
+## 4. Tests Fonctionnels Requis
+
+Le script doit exécuter et afficher les résultats de 4 étapes précises :
+
+### Test 1 : Cristallisation du canal stationnaire
+Résoudre pour un $k_0$ donné et vérifier que la ligne de crête de $A(\mathbf{r})$ contourne l'obstacle central pour relier $\mathbf{r}_6$ à $\mathbf{r}_9$. 
+Visualiser le champ d'amplitude $A(\mathbf{r})$ et le champ vectoriel du flux $\mathbf{j}(\mathbf{r})$.
+
+### Test 2 : Rétrodiction du vecteur d'émission
+À partir du champ résolu $\Phi_{69}$, calculer le gradient de phase au point $\mathbf{r}_6$. Vérifier qu'il reproduit fidèlement la direction $\mathbf{k}_6$ injectée initialement, prouvant la résonance du canal sans suivi de trajectoire particulaire.
+
+### Test 3 : Épreuve de Contradiction (Scorpion / Taureau)
+Injecter en un point intermédiaire une source perturbatrice en opposition de phase stricte ($\Delta\theta = \pi$).
+* Mesurer le cisaillement de phase : $\|\nabla \psi(\mathbf{r})\|$.
+* Démontrer le basculement : si le cisaillement dépasse un seuil critique $\sigma_c$, calculer la force résultante refoulée sur les frontières de la cavité :
+  $$\mathbf{F}_{\text{action}} = -\oint_{\partial \Omega} \left( \nabla \Phi_{69} \otimes \nabla \Phi_{69}^* \right) \cdot \mathbf{n} \, \mathrm{d}S$$
+
+### Test 4 : Décodage Relatif des Singularités (Gémeaux / Sagittaire)
+Extraire les vortex topologiques (nœuds où la circulation de la phase vaut $\pm 2\pi$). Montrer que la matrice des distances de phase relatives entre ces vortex forme une signature invariante par rotation globale de jauge.
+
+---
+
+## 5. Contraintes d'Implémentation
+* Langage : Python 3.10+
+* Dépendances autorisées : `numpy`, `scipy.sparse`, `scipy.sparse.linalg`, `matplotlib`.
+* Grille par défaut : $N = 50 \times 50$ (pour permettre une inversion rapide via `scipy.sparse.linalg.spsolve`).
+* Sortie attendue : Un script unique, auto-contenu, générant une figure à 4 panneaux illustrant les 4 tests.

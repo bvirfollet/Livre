@@ -1,0 +1,321 @@
+# Spécification Technique & Mathématique
+## Triade de Résonateurs Bicausaux, Couplage Effectif et Émergence d'un Vocabulaire Intersubjectif
+
+31/10/2026
+
+---
+
+## 1. Vue d'ensemble & cadre théorique
+
+L'objectif de ce prototype numérique (PoC) est de simuler l'émergence d'une communication cohérente et la formation incrémentale d'un dictionnaire d'états propres partagés (« vocabulaire ») entre deux agents résonants indépendants ($A$ et $B$), **sans transfert direct de symboles discrets préexistants**.
+
+Le système rejette :
+
+- les modèles balistiques newtoniens (intégration temporelle discrète $dt$, collisions, trajectoires de particules) ;
+- les modèles séquentiels autorégressifs.
+
+L'interaction est formulée comme l'établissement d'**ondes stationnaires bicausales** à travers un milieu de propagation intermédiaire ($C$), couplé à une dynamique de **plasticité d'admittance** (adaptation hebbienne de phase).
+
+```text
+ ┌──────────────────────┐      ┌────────────────────────────┐      ┌──────────────────────┐
+ │    Agent A (Ω_A)     │      │   Milieu Relais C (Ω_C)    │      │    Agent B (Ω_B)     │
+ │                      │      │                            │      │                      │
+ │ Opérateur local H_A  │◄────►│   Opérateur de champ H_C   │◄────►│ Opérateur local H_B  │
+ │ Obstacle propre V_A  │ K_CA │   Obstacle central V_C     │ K_CB │ Obstacle propre V_B  │
+ │ Plasticité W_A(t)    │      │   Canal bicausal (6 / 9)   │      │ Plasticité W_B(t)    │
+ └──────────────────────┘      └────────────────────────────┘      └──────────────────────┘
+            │                                 ▲                               │
+            └────────────── K_AB^eff ─────────┴────────────── K_BA^eff ───────┘
+                               (Couplage Effectif Non-Local)
+```
+
+---
+
+## 2. Géométrie du domaine & opérateurs différentiels
+
+### 2.1. Partition de l'espace
+
+Le domaine global $\Omega = [0, 3L] \times [0, L]$ est discrétisé sur une grille cartésienne 2D uniforme à pas constant $h = \Delta x = \Delta y$. Il est divisé en trois sous-domaines contigus :
+
+| Sous-domaine | Étendue | Rôle | Potentiel |
+|---|---|---|---|
+| **Cavité interne $A$** ($\Omega_A$) | $x \in [0, L]$ | État interne de l'agent $A$ | Obstacle asymétrique $V_A(\mathbf{r})$ matérialisant son historique ou ses biais initiaux |
+| **Cavité intermédiaire $C$** ($\Omega_C$) | $x \in \,]L, 2L]$ | Milieu physique commun (l'agora, le vecteur de transmission) | Diffuseur central (disque de Sinaï de rayon $R_C$) modélisant la complexité du canal |
+| **Cavité interne $B$** ($\Omega_B$) | $x \in \,]2L, 3L]$ | État interne de l'agent $B$ | Obstacle $V_B(\mathbf{r}) \neq V_A(\mathbf{r})$, orthogonal aux repères de $A$ |
+
+### 2.2. Conditions aux limites & interfaces
+
+- **Contour extérieur** $\partial \Omega$ : conditions de Dirichlet homogènes ($\phi = 0$).
+- **Interfaces** $\Gamma_{AC} = \{x = L\}$ et $\Gamma_{CB} = \{x = 2L\}$ : continuité du champ et conservation du flux normal (opérateurs de saut de dérivation discrétisés).
+
+### 2.3. Formulation de l'opérateur de Helmholtz global
+
+L'opérateur global agissant sur l'espace produit $\mathcal{H} = \mathcal{H}_A \oplus \mathcal{H}_C \oplus \mathcal{H}_B$ est un opérateur linéaire **non-hermitien complexe** :
+
+$$
+\mathbf{H} = \mathbf{L} + k_0^2 (\mathbf{I} - \mathbf{V}) + \mathrm{i}\epsilon \mathbf{I} - \mathbf{W}(t)
+$$
+
+où :
+
+- $\mathbf{L}$ est le Laplacien discret à stencil 5 points ;
+- $k_0 = 2\pi / \lambda_0$ est le nombre d'onde nominal du système ;
+- $\mathbf{V} = \operatorname{diag}(V_A \oplus V_C \oplus V_B)$ est le potentiel barrière ($V_0 \gg 1$ dans les obstacles, $0$ ailleurs) ;
+- $\epsilon > 0$ est un amortissement infinitésimal assurant la régularité et l'inversibilité stricte de l'opérateur (résolvante bien posée) ;
+- $\mathbf{W}(t)$ est la matrice d'admittance plastique (mémoire interne de phase des agents).
+
+Sous forme matricielle par blocs :
+
+$$
+\begin{pmatrix}
+\mathbf{H}_A - \mathbf{W}_A(t) & -\mathbf{K}_{AC} & \mathbf{0} \\
+-\mathbf{K}_{CA} & \mathbf{H}_C & -\mathbf{K}_{CB} \\
+\mathbf{0} & -\mathbf{K}_{BC} & \mathbf{H}_B - \mathbf{W}_B(t)
+\end{pmatrix}
+\begin{pmatrix} \boldsymbol{\phi}_A \\ \boldsymbol{\phi}_C \\ \boldsymbol{\phi}_B \end{pmatrix}
+=
+\begin{pmatrix} \mathbf{s}_A \\ \mathbf{0} \\ \mathbf{s}_B \end{pmatrix}
+$$
+
+---
+
+## 3. Dérivation du couplage effectif non-local (théorème de Feshbach-Schur)
+
+Bien que la matrice globale ne comporte aucun terme direct hors-diagonale entre $A$ et $B$ ($\mathbf{K}_{AB} = \mathbf{0}$), le milieu relais $\Omega_C$ engendre une **interaction directe non-locale**.
+
+En résolvant le bloc central pour le champ intermédiaire :
+
+$$
+\boldsymbol{\phi}_C = \mathbf{H}_C^{-1} \left( \mathbf{K}_{CA} \boldsymbol{\phi}_A + \mathbf{K}_{CB} \boldsymbol{\phi}_B \right)
+$$
+
+En substituant cette expression dans les équations pour $A$ et $B$, on obtient le système effectif réduit sur $\mathcal{H}_A \oplus \mathcal{H}_B$ :
+
+$$
+\begin{pmatrix}
+\mathbf{H}_A^{\text{eff}} & -\mathbf{K}_{AB}^{\text{eff}} \\
+-\mathbf{K}_{BA}^{\text{eff}} & \mathbf{H}_B^{\text{eff}}
+\end{pmatrix}
+\begin{pmatrix} \boldsymbol{\phi}_A \\ \boldsymbol{\phi}_B \end{pmatrix}
+=
+\begin{pmatrix} \mathbf{s}_A \\ \mathbf{s}_B \end{pmatrix}
+$$
+
+Le **tenseur de couplage intersubjectif induit** est formellement défini par :
+
+$$
+\mathbf{K}_{AB}^{\text{eff}} = \mathbf{K}_{AC} \, \mathbf{G}_C \, \mathbf{K}_{CB}
+\qquad \text{avec} \qquad
+\mathbf{G}_C = \mathbf{H}_C^{-1}
+$$
+
+Les **auto-énergies d'amortissement** aux interfaces sont données par :
+
+$$
+\mathbf{\Sigma}_A = \mathbf{K}_{AC} \, \mathbf{G}_C \, \mathbf{K}_{CA},
+\qquad
+\mathbf{\Sigma}_B = \mathbf{K}_{BC} \, \mathbf{G}_C \, \mathbf{K}_{CB}
+$$
+
+$$
+\mathbf{H}_A^{\text{eff}} = \mathbf{H}_A - \mathbf{W}_A(t) - \mathbf{\Sigma}_A,
+\qquad
+\mathbf{H}_B^{\text{eff}} = \mathbf{H}_B - \mathbf{W}_B(t) - \mathbf{\Sigma}_B
+$$
+
+> **Conséquence physique.** La fonction de Green $\mathbf{G}_C$ du milieu commun dicte la bande passante, le déphasage et la sélectivité modale de la communication entre $A$ et $B$. Dès que $\mathbf{H}_C$ s'approche d'une résonance propre, $\lVert \mathbf{K}_{AB}^{\text{eff}} \rVert$ diverge localement, créant un **pont d'impédance nulle** entre les deux agents.
+
+---
+
+## 4. Protocole bicausal et cristallisation (le cycle « 69 »)
+
+Une transaction communicative est modélisée comme la formation d'un état stationnaire auto-cohérent issu de deux polarités conjuguées.
+
+### 4.1. Émission de l'agent $A$ — le « 6 » (cause retardée)
+
+L'agent $A$ injecte une impulsion de source $\mathbf{s}_A$ au point $\mathbf{r}_A \in \Omega_A$, à la fréquence $\omega_n = k_n c$ :
+
+$$
+\mathbf{s}_A(\mathbf{r}) = \exp\left(-\frac{\lVert \mathbf{r} - \mathbf{r}_A \rVert^2}{2\sigma^2}\right) \exp(\mathrm{i}\, \mathbf{k}_A \cdot \mathbf{r})
+$$
+
+Le champ résultant avant verrouillage est l'**onde forward** :
+
+$$
+\boldsymbol{\phi}^{\text{fwd}} = \mathbf{H}^{-1} \begin{pmatrix} \mathbf{s}_A \\ \mathbf{0} \\ \mathbf{0} \end{pmatrix}
+$$
+
+### 4.2. Écoute réceptive de l'agent $B$ — le « 9 » (cible avancée / conjugaison de phase)
+
+L'agent $B$ n'émet pas une onde aléatoire indépendante ; il impose une **condition aux limites terminale d'adaptation d'impédance** en renvoyant le champ rétrograde conjugué au point $\mathbf{r}_B \in \Omega_B$ :
+
+$$
+\mathbf{s}_B(\mathbf{r}) = \alpha \cdot \left[ \boldsymbol{\phi}^{\text{fwd}}(\mathbf{r}_B) \right]^*
+$$
+
+Le champ résultant est l'**onde backward** :
+
+$$
+\boldsymbol{\phi}^{\text{bwd}} = (\mathbf{H}^\dagger)^{-1} \begin{pmatrix} \mathbf{0} \\ \mathbf{0} \\ \mathbf{s}_B \end{pmatrix}
+$$
+
+### 4.3. Le champ stationnaire cristallisé
+
+L'état d'interférence stationnaire non-dissipatif dans l'ensemble du domaine s'obtient par le **produit d'Hadamard** (point à point) :
+
+$$
+\mathbf{\Phi}_{69}(\mathbf{r}) = \boldsymbol{\phi}^{\text{fwd}}(\mathbf{r}) \odot \left[ \boldsymbol{\phi}^{\text{bwd}}(\mathbf{r}) \right]^*
+$$
+
+---
+
+## 5. Plasticité hebbienne de phase & émergence du vocabulaire
+
+### 5.1. Règle de mise à jour de l'admittance interne
+
+À chaque cycle d'accord $t$, les matrices de plasticité $\mathbf{W}_A$ et $\mathbf{W}_B$ enregistrent l'empreinte de phase du champ stationnaire pour minimiser la surprise et la contrainte interne lors des itérations futures :
+
+$$
+\mathbf{W}_A(t + 1) = \lambda \mathbf{W}_A(t) + \eta \operatorname{diag}\left( \lvert \boldsymbol{\phi}_A \rvert^2 \odot \mathrm{e}^{\mathrm{i} \operatorname{Arg}(\boldsymbol{\phi}_A)} \right)
+$$
+
+$$
+\mathbf{W}_B(t + 1) = \lambda \mathbf{W}_B(t) + \eta \operatorname{diag}\left( \lvert \boldsymbol{\phi}_B \rvert^2 \odot \mathrm{e}^{\mathrm{i} \operatorname{Arg}(\boldsymbol{\phi}_B)} \right)
+$$
+
+où $\lambda \in [0, 1[$ est le taux de rémanence (oubli) et $\eta > 0$ le taux d'apprentissage hebbien.
+
+### 5.2. Formalisation de la mesure du « vocabulaire commun »
+
+Un « token » ou « mot » n'est pas un identifiant discret prédéfini. Il est défini mathématiquement comme **un mode stationnaire propre du couplage effectif $\mathbf{K}_{AB}^{\text{eff}}$ présentant une forte cohérence de phase**.
+
+On définit l'espace vectoriel des états stables dans le milieu intermédiaire $\Omega_C$. Soit
+
+$$
+\mathbf{u}_C^{(m)}(t) = \left. \mathbf{\Phi}_{69}(\mathbf{r}) \right\rvert_{\mathbf{r} \in \Omega_C}
+$$
+
+le profil stationnaire obtenu lors de la transaction $m$.
+
+#### Matrice de recouvrement inter-transactions (matrice de Gram)
+
+Pour une séquence de $M$ transactions réparties sur des fréquences de sonde variées, on calcule la matrice de corrélation hermitienne normée $\mathbf{G}_{\text{vocab}} \in \mathbb{C}^{M \times M}$ :
+
+$$
+G_{ij}(t) = \frac{\langle \mathbf{u}_C^{(i)}(t), \, \mathbf{u}_C^{(j)}(t) \rangle_{\Omega_C}}{\lVert \mathbf{u}_C^{(i)}(t) \rVert \, \lVert \mathbf{u}_C^{(j)}(t) \rVert}
+$$
+
+#### Dimension de corrélation et nombre de mots cristallisés
+
+Le spectre des valeurs propres $\{\mu_1, \mu_2, \dots, \mu_M\}$ de la matrice de Gram réelle $\lvert \mathbf{G}_{\text{vocab}} \rvert$ donne l'état de structuration de la communication.
+
+On mesure le **nombre effectif de mots** (entropie spectrale de répartition) :
+
+$$
+p_k = \frac{\mu_k}{\sum_{j=1}^M \mu_j},
+\qquad
+\mathcal{S}_{\text{vocab}}(t) = -\sum_{k=1}^M p_k \ln(p_k)
+$$
+
+$$
+\mathcal{N}_{\text{tokens}}(t) = \exp\left( \mathcal{S}_{\text{vocab}}(t) \right)
+$$
+
+- **Au début ($t = 0$)** : $\mathcal{N}_{\text{tokens}} \approx 1$ (ou continuum de bruit sans structure) ; les réponses dans $C$ sont floues, dispersées et instables.
+- **Au cours de l'apprentissage ($t \to T$)** : le spectre se scinde en un nombre discret de modes dominants nettement détachés du bruit spectral résiduel ($\mu_k \gg 0$ pour $k \le K$, $\mu_k \approx 0$ pour $k > K$). $\mathcal{N}_{\text{tokens}}(t)$ converge vers un entier stable $K$ : c'est la **cardinalité du vocabulaire commun spontanément engendré**.
+
+#### Métrique de cohérence intersubjective partagée ($R_{AB}$)
+
+Pour chaque mode $k$ du vocabulaire, la cohérence de transmission s'évalue par l'alignement de phase à travers les interfaces :
+
+$$
+\mathcal{C}_{AB}^{(k)} = \frac{\left\lvert \displaystyle\int_{\Gamma_{AC}} \boldsymbol{\phi}_A^* \, \boldsymbol{\phi}_C \, \mathrm{d}S \cdot \int_{\Gamma_{CB}} \boldsymbol{\phi}_C^* \, \boldsymbol{\phi}_B \, \mathrm{d}S \right\rvert}{\lVert \boldsymbol{\phi}_A \rVert_{\Omega_A} \, \lVert \boldsymbol{\phi}_B \rVert_{\Omega_B}}
+$$
+
+Un mode n'est intégré au dictionnaire que si $\mathcal{C}_{AB}^{(k)} > 1 - \delta_{\text{tol}}$.
+
+---
+
+## 6. Architecture du script Python & algorithme de résolution
+
+Le programme de test doit être structuré selon le pipeline modulaire suivant :
+
+```python
+"""
+PoC : Triade de Helmholtz Bicausale et Cristallisation d'un Vocabulaire
+Dépendances : numpy, scipy, matplotlib
+"""
+
+import numpy as np
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla
+import matplotlib.pyplot as plt
+
+# ==============================================================================
+# 1. PARAMÈTRES GÉOMÉTRIQUES & NUMÉRIQUES
+# ==============================================================================
+# Grille totale : Nx x Ny où Nx = 3 * Ny (3 domaines carrés consécutifs)
+Ny = 40
+Nx = 3 * Ny
+L = 1.0
+h = L / Ny
+k0 = 2.0 * np.pi / (0.25 * L)  # Nombre d'onde fondamental
+epsilon = 1e-3                 # Amortissement de résolvante
+
+# Construction des masques de potentiel V (Obstacles A, C, B)
+# V_A : obstacle décentré bas
+# V_C : disque de Sinaï central
+# V_B : obstacle décentré haut
+
+# ==============================================================================
+# 2. CONSTRUCTION DE L'OPÉRATEUR DE HELMHOLTZ (SPARSE)
+# ==============================================================================
+def build_helmholtz_operator(W_A=None, W_B=None):
+    # Assemblage de la matrice Laplacienne 5-points 2D avec Dirichlet
+    # Injection du terme k0^2 * (1 - V) + 1j * epsilon
+    # Injection des termes plastiques diagonaux W_A et W_B
+    pass
+
+# ==============================================================================
+# 3. SOLVEUR BICAUSAL (CYCLE 69)
+# ==============================================================================
+def solve_bicausal_transaction(H, src_A_pos, src_B_pos, freq_k):
+    # 1. Injection source forward en src_A_pos (Pôle 6)
+    #    phi_fwd = spsolve(H, s_A)
+    # 2. Conjugaison de phase terminale en src_B_pos (Pôle 9)
+    #    s_B = conj(phi_fwd[src_B_pos])
+    # 3. Injection source backward
+    #    phi_bwd = spsolve(H.H, s_B)
+    # 4. Cristallisation stationnaire
+    #    Phi_69 = phi_fwd * conj(phi_bwd)
+    return Phi_69, phi_fwd, phi_bwd
+
+# ==============================================================================
+# 4. BOUCLE D'APPRENTISSAGE TEMPORELLE & ÉVALUATION DU VOCABULAIRE
+# ==============================================================================
+# Nombre de cycles t = 1..T
+# À chaque itération t :
+#   a) Émission d'un ensemble de fréquences de test k_n
+#   b) Calcul des champs stationnaires Phi_69
+#   c) Mise à jour hebbienne de W_A et W_B
+#   d) Extraction des profils dans Omega_C et calcul de la matrice de Gram G_vocab
+#   e) Calcul de N_tokens(t) via l'entropie spectrale
+
+# ==============================================================================
+# 5. VISUALISATION DES RÉSULTATS (SORTIE EN 4 PANNEAUX)
+# ==============================================================================
+# Panneau 1 : Cartographie du domaine complet (A, C, B) et du champ stationnaire |Phi_69|
+# Panneau 2 : Structure du Tenseur de Couplage Effectif K_AB^eff (matrice non-locale)
+# Panneau 3 : Évolution temporelle de la cardinalité du vocabulaire N_tokens(t)
+# Panneau 4 : Les K modes propres stationnaires (les "mots" cristallisés dans Omega_C)
+```
+
+---
+
+## 7. Critères de validation scientifique du démonstrateur
+
+Le script est réputé valide et concluant **si et seulement si** :
+
+1. **Démonstration de la médiation non-locale** — La norme de Frobenius du couplage effectif $\lVert \mathbf{K}_{AB}^{\text{eff}} \rVert$ montre des pics de résonance nets pour des fréquences spécifiques du milieu $C$, confirmant que $C$ agit comme un filtre sélecteur d'harmonies communes.
+2. **Cristallisation d'états propres invariants** — Les profils spatiaux $\mathbf{u}_C^{(m)}$ convergent au fil des cycles de mise à jour hebbienne vers un ensemble fini de signatures orthogonales bien distinctes.
+3. **Stabilisation de la cardinalité du vocabulaire** — La courbe $\mathcal{N}_{\text{tokens}}(t)$ part d'un état non-organisé, connaît une phase de bifurcation transitoire, puis se stabilise sur un plateau horizontal entier ($K \ge 2$), démontrant que la mémoire partagée a cristallisé un lexique discret **sans superviseur externe**.

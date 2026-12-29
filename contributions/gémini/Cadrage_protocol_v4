@@ -1,0 +1,63 @@
+# Note de Cadrage : Clarification Conceptuelle de $K_{\text{ana}}$ et Directives pour la Spécification v4
+01/11/2026
+
+## 1. Clarification Conceptuelle Fondamentale : $K_{\text{ana}}$ vs Plasticité Mémorielle
+
+Afin de préserver la cohérence avec le modèle théorique sous-jacent (*RadioHumaine : Géométrie de la Cognition*), il est essentiel de dissocier deux mécanismes opérant à des échelles distinctes :
+
+* **La Sédimentation Mémorielle ($W$, $\eta$, $\lambda$) :** 
+  C'est l'analogue de l'archet de Chladni qui dépose une trace persistante ($K_{\text{mem}}(\tau)$) au fil des passages successifs[cite: 43]. 
+  Elle gouverne la modification lente du substrat réfractif $W_A, W_B$ sur les 200 cycles d'entraînement par la règle contrastive R3[cite: 3].
+* **La Pression Analytique ($K_{\text{ana}}$) :** 
+  $K_{\text{ana}}$ n'est **en aucun cas** un taux d'apprentissage de descente de gradient ou un pas hebbien[cite: 2, 47]. 
+  C'est le paramètre dissipatif non-hermitien de l'opérateur effectif :
+  $$H_{\text{eff}} = H_0 - \mathrm{i}\lambda K_{\text{ana}}$$
+  Son rôle est de régler la force qui contraint la distribution ouverte des possibles (le flot hamiltonien réversible $H_0$, état de superposition riche en nuance où $S_{\text{eff}}$ est maximal) à basculer vers une décision discrète irréversible (le second effondrement, l'acte de mesure ou de nomination)[cite: 45, 47].
+
+---
+
+## 2. Les Régimes de $K_{\text{ana}}$ dans le Décodage et la Décision
+
+Dans les tâches de désignation et de perception conjointe (Sections 11 et 14), lorsque l'agent $B$ reçoit le signal diffracté $\mathbf{y} = \mathbf{R}_B \boldsymbol{\phi}^{\text{fwd}}$ et doit extraire un « mot » parmi son dictionnaire de vecteurs propres $\{\mathbf{u}_m\}$[cite: 3], l'action de $K_{\text{ana}}$ structure la transition de phase décisionnelle[cite: 47] :
+
+1. **Régime Faible ($K_{\text{ana}} \to 0$) — Flot pur et Indécision :**
+   * Le système conserve l'ensemble des superpositions de phase[cite: 47]. L'entropie spectrale $S_{\text{eff}}$ reste élevée[cite: 45].
+   * *Conséquence algorithmique :* Équivalent à un décodage à très haute température (ou projection diffuse)[cite: 77]. Le système perçoit la nuance continue de la scène, mais est incapable de trancher pour un label univoque[cite: 47].
+2. **Régime Fort ($K_{\text{ana}} \to \infty$) — Cristallisation Dogmatique :**
+   * L'effondrement dissipatif est instantané et brutal[cite: 47].
+   * *Conséquence algorithmique :* Équivalent à une projection rigide immédiate ($\operatorname{argmax}$ strict)[cite: 48]. Toute ambiguïté est écrasée ; les catégories deviennent étanches, au risque d'une sur-simplification coupée du signal physique réel[cite: 47].
+3. **Régime Critique ($K_{\text{ana}} \approx K_{\text{crit}}$) — Le Point d'Inflexion du Garant :**
+   * Zone de travail optimale (courbe en S sigmoïdale)[cite: 47, 48].
+   * La contrainte dissipative suffit à faire émerger un mot net sans détruire la richesse du champ sous-jacent[cite: 47]. C'est ici que le taux d'accord inter-agents et la robustesse de Kuramoto $R_m$ atteignent leur optimum conjoint[cite: 3].
+
+---
+
+## 3. Directives Opérationnelles pour l'Exécution de la Spécification v4
+
+La version v4 est validée sur ses principes fondamentaux (double dissociation noms/verbes, formalisation Doppler à 3 instants, contrôle d'étiquettes permutées E5 et extension vers la couleur)[cite: 3].
+
+L'implémentation doit suivre l'ordre séquentiel strict de la Section 14.5[cite: 3] :
+
+### Étape A : Noms contre Verbes (Double Dissociation $\mathbb{R}$ vs $\mathbb{C}$)
+* **Objectif :** Démontrer empiriquement la séparation entre mots statiques (*Quoi* : carré, triangle, barre) et mots structurels (*Comment* : s'approcher, s'éloigner, monter, descendre)[cite: 3].
+* **Protocole :**
+  1. Utiliser le solveur scalaire actuel avec rideaux absorbants fixés ($\epsilon_{\text{ag}}$) et bruit de réception absolu calibré sur T3[cite: 3].
+  2. Générer des séquences de 5 instantanés stationnaires successifs avec un pas spatial fin $\delta = \lambda/16$ (approximation adiabatique valide)[cite: 3].
+  3. Évaluer la généralisation sur des **combinaisons forme $\times$ mouvement jamais vues** à l'entraînement[cite: 3].
+  4. Appliquer les 5 tests de dissociation du Tableau 14.1 (mélange temporel, inversion du film, suppression de phase) pour prouver que le verbe radial s'effondre sans mémoire complexe[cite: 3].
+
+### Étape B : Mouvements Composés et Syntaxe
+* **Objectif :** Valider l'émergence d'un niveau hiérarchique supérieur (aller-retour, demi-tour, zigzag) sur 7 instantanés, inaccessible à une simple comparaison d'états aux bornes[cite: 3].
+
+### Étape C : La Couleur et la Trace de l'Ordre (Vers $\mathbb{H}$)
+* **Principe :** Intégrer la couleur comme variable d'état interne couplée au potentiel de Pauli $2 \times 2$ :
+  $$\mathbf{V}(\mathbf{r}) = V_0 g(\mathbf{r}) \left( \mathbf{I} + \kappa \, \mathbf{c} \cdot \boldsymbol{\sigma} \right)$$
+  afin d'encoder l'historique non-commutatif des rotations[cite: 3].
+* **Biais inductif et test de parcimonie (C2) :**
+  Comparer les courbes d'apprentissage entre $\mathbb{C}$, $\mathbb{R}^{3 \times 3}$, $\mathbb{C}^{2 \times 2}$ libre et $\mathbb{H}$ (quaternion unitaire à 3 degrés de liberté)[cite: 3]. La validation de $\mathbb{H}$ reposera sur sa vitesse de convergence et son économie paramétrique face aux rotations d'axes distincts[cite: 3].
+
+---
+
+### Résumé des Consignes pour le Code
+1. Ne pas confondre le pas d'apprentissage contrastif $\eta$ de $W$ avec le paramètre dissipatif $K_{\text{ana}}$[cite: 2, 47].
+2. Lancer immédiatement l'implémentation du script de test pour l'**Étape A** selon le cahier des charges pré-enregistré[cite: 3].
