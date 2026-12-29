@@ -683,3 +683,43 @@ le cycle, P(successeur) = 1 et P(autres) = 0.
 de deux valeurs, d = 8, diagonalisation exacte des questions, gradient à un pas. Non testé : valeurs intercalées,
 épisodes longs, rôle de la non-commutativité (l'essai ne la sollicite pas), E1 à E4.
 
+
+### 10.16 Pont vers E1-E3 : analyse avant essai (2026-12-29)
+
+Flux : un individu par épisode, ses cinq attributs dans un ordre aléatoire (indépendant des valeurs : E5 n'y est pas
+testé). Symboles : les dix couples (attribut, valeur). Question de (j, v) : D = W_(j,v) − λ_c·W_(j,¬v). Après
+apprentissage, tout est gelé ; l'indice est la suite des trois valeurs, lue dans ses six ordres.
+
+1. **λ_c ≥ 1 est nécessaire.** ψ₀ précède une valeur aussi souvent que l'autre : son coefficient dans D est
+   proportionnel à 1 − λ_c. Si λ_c < 1, les deux réponses valent 1 sur ψ₀, la surprise est nulle et le premier pas ne
+   tourne pas (états confondus, §10.15). À λ_c = 1, les deux sous-espaces d'un attribut sont orthogonaux.
+2. **Condition de lecture** : les questions simples doivent être calibrées. Référence sans information : répondre la
+   fréquence marginale. Si la mémoire ne fait pas mieux, les lectures E1 à E3 ne disent rien.
+3. **E1** : la condition reste f·q₁ > p ; q₁ n'est pas entraîné. L'issue n'est pas déductible à la main.
+4. **Ordre** : il n'entre qu'au second ordre en ω (§10.13) ; la sensibilité à l'ordre de l'indice est rapportée.
+
+Approximations provisoires du script : diagonalisation exacte, questions rafraîchies tous les 50 pas, d et r fixés.
+
+### 10.17 Pont vers E1-E3 : résultat (2026-12-29, exploratoire, 20 mondes × 4 initialisations)
+
+`scripts/explo_kairos_pont_E1E3.py`, `scripts/diag_kairos_pont_E1E3.py`, résultats dans `docs/results/`.
+
+**La condition de lecture n'est pas remplie** (§10.16, point 2). Erreur moyenne sur P(j = 1 | trois valeurs) :
+
+| Lecture | erreur |
+|---|---|
+| fréquence marginale (sans information) | 0,199 |
+| règle du §10.13, λ_c = 1 | 0,186 à 0,200 |
+| règle du §10.13, λ_c = 2 | 0,32 à 0,42 (les réponses s'éteignent) |
+| mêmes états, questions apprises par gradient (diagnostic) | 0,136 à 0,174 |
+| mécanisme A (§10.7), pour repère | 0,064 à 0,108 |
+
+E1 à E3 ne sont donc pas interprétés. Pour trace, à λ_c = 1 : E1 0,14-0,18 sur les cibles et 0,66-0,74 sur les témoins,
+aucune des 320 lectures ne tenant les deux seuils. q = 0 reste une identité.
+
+**Cause, partiellement isolée.** Les questions tirées de W perdent de l'information (le gradient lit mieux les mêmes
+états), mais elles ne sont pas seules en cause : les états restent loin du repère. La dépendance à l'ordre (dispersion
+de p d'environ 0,05) ne suffit pas à expliquer l'écart. Les intensités des rotations augmentent bien pendant
+l'apprentissage. **Non séparé** : la composition par rotations elle-même, et l'apprentissage à un seul pas. Le
+diagnostic n'a qu'un réglage (pas, rang, un sous-espace par attribut). La piste n'est pas close.
+

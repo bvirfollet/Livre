@@ -429,6 +429,8 @@
   - §10.11-§10.12 : Kairos en réel (un générateur, pulsation par la surprise) : ne sépare pas cibles et témoins.
   - §10.13-§10.14 : un générateur par valeur ; critère E5 (chaîne, cycle) **non figé** ; enchaînement = contrôle.
   - §10.15 : essai exploratoire, transitions apprises si λ_c assez grand (`scripts/explo_kairos_E5_etape0.py`).
+  - §10.16-§10.17 : pont vers E1-E3, **questions simples non calibrées** (0,186 ; marginale 0,199) ; E1-E3 non
+    interprétés ; cause partielle (questions tirées de W, et états).
   - Ouvert : critère E5 sur une question non acquise ; première valeur non calibrable ; symbole final non contraint ;
     λ_c et questions en ligne ; valeurs intercalées ; pont vers E1-E3.
 
