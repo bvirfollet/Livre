@@ -424,6 +424,10 @@
 - [x] **Revue corrective des protocoles (2026-12-29)**, `docs/Revue_protocoles_2026-12-29.md` : elle prime sur les
   lectures ci-dessous (C4 et veto de la v2 vides ; H1 et H2 du graphe sont des contrôles ; voie A en exploration).
 
+- [x] **Grande dimension, duel à lecture unique (2026-12-29)**. Étape 0 exploratoire (`scripts/explo_grande_dim_etape0.py`, `docs/results/explo_grande_dim_etape0.*`, graines
+  jetables 1-5) : unitaire e^(−iH₀t) contre diffusif e^(−H₀t), lecture unique. Clos sans préenregistrement ; piste
+  ouverte : instant de lecture non maîtrisé. Détail : `docs/Revue_protocoles_2026-12-29.md`, §5.
+
 - [ ] **K_ana optimal (2026-12-27, priorité absolue côté manuscrit)**, branche `dev/kana-optimal`, scope `triade`.
   Protocole préenregistré : `docs/Protocole_K_ana_optimal_v2.md` (remplace la v1, option B). Étape 1 faite
   (`scripts/exp_kana_optimal.py`, 23 tests verts). Série v2 faite (9200-9229) : C1 0/30 et C3 0/30 (échec), C4 et veto 30/30 ; c* = 100, P(c) monotone.

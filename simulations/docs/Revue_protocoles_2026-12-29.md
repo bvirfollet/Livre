@@ -81,3 +81,40 @@ Aucune des trois séries exécutées (v2, graphe, H₀) ne portait sur une issue
 
 Une fiche d'entrée : réponses cherchées à la main et essais jetables ; deux issues plausibles et la décision que chacune
 change ; contrôles ; critères ; comparateur avec son budget ; portée attendue.
+
+## 4. Corrections du 2026-12-29
+
+- **Voie A (§2).** La lecture en une passe selon |G_ij|² n'est pas le comparateur le plus fort. Avec les duaux, la même
+  mémoire retrouve l'indice (p ≤ M), et le maximum des modules réussit à coup sûr à σ = 0,3 (0,7 contre 0,3 au plus).
+  La dynamique, à un clic, est plafonnée par F < 1 : contre ce témoin, l'issue est dérivable.
+- **Grande dimension (§2).** « Lire sur F après propagation, avec les mêmes complexes » reproduit le modèle lui-même.
+  Le comparateur retenu ne change que la propagation : e^(−H₀t) au lieu de e^(−iH₀t).
+- **Cahier, §6.** L'identité de L1 sur E3 vaut pour |ξ⟩⟨ξ| seulement (note datée dans le cahier).
+- **Brouillons** déplacés dans `docs/brouillons/` (non suivis).
+
+## 5. Clôture du duel à lecture unique, grande dimension (2026-12-29)
+
+Étape 0 exploratoire : calcul exact, 5 graines jetables, D = 128, 256, 1024, F = D/8, M = D/32, κ ∈ {0,05 ; 0,2 ; 1},
+sans seuil. Script `scripts/explo_grande_dim_etape0.py` ; résultats `docs/results/explo_grande_dim_etape0.{json,png}`.
+**Clos sans préenregistrement.**
+
+- **Unitaire** : à D = 1024, plateau stable G ≈ 0,03 (0,028 à 0,035 selon κ), encore présent à 1000 τ (instants
+  calculés hors grille : 30, 100, 300, 1000 τ).
+- **Diffusif** : à D = 1024, il monte jusqu'à 80 % du pic unitaire (0,028 contre 0,035, κ = 0,2), puis retombe à 0.
+- Rapport des maxima, κ choisi séparément : 2,1 ; 1,5 ; 1,26 pour D = 128, 256, 1024 (D et M varient ensemble).
+  Les seuils provisoires (rapport 1,5) ne sont pas figés.
+- Temps du maximum à D = 1024, κ = 0,2 : 7,5 τ (unitaire, sur le plateau), 3,2 τ (diffusif).
+- Brassage unitaire à D = 1024, moyenne sur temps infini, κ = 0,05 / 0,2 / 1 : poids dans F 0,19 / 0,16 / 0,13
+  (uniforme 0,125) ; retour sur l'indice 0,049 / 0,013 / 0,002.
+- **Contrôle mal formulé** : « G_u/G_d → 1 quand t → 0 » échoue. La limite de G en 0+ est une fluctuation de moyenne
+  nulle (le décodeur tranche sur le terme de premier ordre, différent pour les deux transports) ; son rapport n'est
+  pas défini. Les autres contrôles passent.
+
+**Portée.** Montré : à son meilleur instant, l'unitaire amène dans F plus d'information de paire. Conditions : ce
+graphe, ces motifs, H₀ constant, une lecture unique, t et κ choisis sur les mêmes graines. Non testé : instant de
+lecture non maîtrisé ou lecture continue, charge M/D variée à D fixé.
+
+**Piste ouverte** : lecture à instant non maîtrisé (ou continue), qui porte sur la persistance plutôt que sur le pic.
+Point à examiner par sa fiche d'entrée : si le décodeur connaît l'instant tiré, G est la moyenne des courbes
+ci-dessus et l'issue se déduit ; la question est ouverte avec un instant inconnu du décodeur ou une lecture continue.
+

@@ -1187,6 +1187,12 @@ code ; première étape prévue = phase 0 (cartographie, descriptive), puis gard
 
 `docs/Revue_protocoles_2026-12-29.md` ; faits démontrés placés en tests (`tests/test_formes_closes.py`).
 
+### Recherche — Grande dimension, duel à lecture unique (2026-12-29)
+
+Étape 0 exploratoire (`scripts/explo_grande_dim_etape0.py`, `docs/results/explo_grande_dim_etape0.*`, graines
+jetables 1-5) : unitaire e^(−iH₀t) contre diffusif e^(−H₀t), lecture unique. Clos sans préenregistrement ; piste
+ouverte : instant de lecture non maîtrisé. Détail : `docs/Revue_protocoles_2026-12-29.md`, §5.
+
 ### Recherche — K_ana optimal (2026-12-27)
 
 Branche `dev/kana-optimal`, partie de `dev/oracle-9`. Question : une intensité de mesure intermédiaire fait-elle
