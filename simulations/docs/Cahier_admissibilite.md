@@ -396,3 +396,30 @@ dans les directions hors de ce sous-espace.
 **Non démontré** : ni qu'un apprentissage sur les seules questions simples puisse donner le bon signe de I sur cibles et
 témoins, ni qu'il ne le puisse pas. La piste reste ouverte.
 
+
+### 10.10 Cibles contre témoins, et ce qu'une phase peut changer (2026-12-29)
+
+`scripts/diag_mecanisme_A_etape0.py`, partie 5. Valeurs regroupées sur 20 mondes × 8 initialisations.
+
+| (d, r) | cos φ médian cibles / témoins | erreur quand F est lu en premier, cibles / témoins | F lu en premier, cibles / témoins | séparation sur cos φ / sur la marge |
+|---|---|---|---|---|
+| (4, 2) | −0,55 / −0,48 | 0,50 / 0,58 | 0,98 / 0,50 | 0,56 / 0,63 |
+| (8, 2) | +0,23 / +0,17 | 0,25 / 0,23 | 0,99 / 0,50 | 0,48 / 0,67 |
+| (8, 4) | −0,46 / −0,36 | 0,56 / 0,48 | 0,99 / 0,50 | 0,59 / 0,74 |
+| (16, 4) | −0,03 / −0,07 | 0,27 / 0,15 | 0,99 / 0,50 | 0,50 / 0,74 |
+
+Séparation : probabilité qu'une cible ait une valeur plus basse qu'un témoin dans le même apprentissage (0,5 =
+aucune).
+
+**Lecture.** L'interférence créée à (8, 4) touche les cibles et les témoins à peu près également. L'écart d'erreur entre
+eux (0,55 contre 0,24) vient surtout de l'ordre de lecture : sur les témoins, F n'est lu en premier qu'une fois sur
+deux, et l'erreur est alors presque aussi fréquente que sur les cibles.
+
+**Démontré : des phases complexes n'ajoutent aucune possibilité à ce mécanisme.** Poser x = (Re ψ, Im ψ) dans ℝ^{2d} et
+W = [[Re V, −Im V], [Im V, Re V]] : ‖V†ψ‖² = ‖Wᵀx‖², les sommes de codes et les projections successives sont
+conservées. Tout modèle de A en ℂ^d de rang r est un modèle réel de dimension 2d et de rang 2r, avec les mêmes f, p, q₁
+et I. Le passage au complexe est une contrainte sur le réel à 2d, qui peut changer ce que l'apprentissage trouve, non ce
+qui est représentable. Une phase n'apporterait une information nouvelle que si elle était apprise d'une donnée absente
+de la perte actuelle (ordre ou temps).
+
+Portée : ceci concerne le mécanisme A (projecteurs et règle de Born), non le BERT hermitien.

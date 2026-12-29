@@ -7,6 +7,8 @@
 4. Géométrie de la projection (§10.9), sur les cibles : identité p = f·q1 + (1-f)·q0 + I, alignement des images dans B,
    comparaison de Π_F·psi_v à l'état psi_{v,F} obtenu en ajoutant le code de F, part hors du sous-espace des codes.
 
+5. Cibles contre témoins (§10.10) : cos(phi), seuil -y/(2x) et verdict, par configuration ; séparation par monde.
+
 Usage : OMP_NUM_THREADS=1 python scripts/diag_mecanisme_A_etape0.py
 """
 import itertools
@@ -174,6 +176,47 @@ def geometrie(M, d, r):
           f"90e centile {np.quantile(hors[m], .9):.3f}")
 
 
+def aire(cible, temoin):
+    """P(valeur cible < valeur témoin) : 0,5 = aucune séparation."""
+    return np.mean(cible[:, None] < temoin[None, :]) + 0.5 * np.mean(cible[:, None] == temoin[None, :])
+
+
+def cibles_temoins(M, d, r):
+    U, V, _, _ = A.apprend(M, d, r, seed=1)
+    tout = {"cible": [], "temoin": []}
+    aires_cos, aires_marge = [], []
+    for w, (_, _vrai, cibles, temoins) in enumerate(M):
+        for i in range(A.N_INIT):
+            k = w * A.N_INIT + i
+            Pi = [V[k][j] @ V[k][j].T for j in range(A.N)]
+            run = {}
+            for nom, liste in (("cible", cibles), ("temoin", temoins)):
+                L = []
+                for F, B, v in liste:
+                    x = sum(U[k][a, val] for a, val in v)
+                    x = x / np.linalg.norm(x)
+                    a = Pi[F] @ x
+                    qa, qb = Pi[B] @ a, Pi[B] @ (x - a)
+                    na, nb = np.linalg.norm(qa), np.linalg.norm(qb)
+                    cos = qa @ qb / (na * nb + 1e-300)
+                    premier = a @ a > (Pi[B] @ x) @ (Pi[B] @ x)  # F lu en premier
+                    seuil = -nb / (2 * na + 1e-300)
+                    L.append((cos, seuil, cos - seuil, premier, premier and cos < seuil, a @ a))
+                run[nom] = np.array(L, float)
+                tout[nom] += L
+            aires_cos.append(aire(run["cible"][:, 0], run["temoin"][:, 0]))
+            aires_marge.append(aire(run["cible"][:, 2], run["temoin"][:, 2]))
+    print(f"(d, r) = ({d}, {r})")
+    for nom, L in tout.items():
+        z = np.array(L, float)
+        m = z[:, 3] == 1
+        print(f"  {nom:6s} : cos phi médian {np.median(z[:, 0]):+.2f} (F premier : {np.median(z[m, 0]):+.2f}) ; "
+              f"part cos<0 {np.mean(z[:, 0] < 0):.2f} ; seuil médian (F premier) {np.median(z[m, 1]):+.2f} ; "
+              f"F premier {m.mean():.2f} ; erreur {z[:, 4].mean():.2f} ; erreur si F premier {z[m, 4].mean():.2f}")
+    print(f"  séparation par apprentissage, médiane (0,5 = aucune) : sur cos phi {np.median(aires_cos):.2f} ; "
+          f"sur la marge cos phi - seuil {np.median(aires_marge):.2f}")
+
+
 def main():
     res = json.loads(A.OUT.read_text())
     M = A.mondes()
@@ -182,6 +225,8 @@ def main():
     diagnostic_q1(M, res)
     for d, r in ((8, 4), (16, 4)):
         geometrie(M, d, r)
+    for d, r in ((4, 2), (8, 2), (8, 4), (16, 4)):
+        cibles_temoins(M, d, r)
 
 
 if __name__ == "__main__":
