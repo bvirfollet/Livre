@@ -91,3 +91,9 @@ C'est ici que les deux régimes du manuscrit (et K_ana) doivent produire une pr�
 
 Le protocole du graphe (`Protocole_graphe_heteroassociatif.md`) est un test de composant, mené en parallèle et sans
 prétention cognitive.
+
+## 9. Étape 0 en grande dimension : close (2026-12-29)
+
+Duel transport unitaire contre diffusif à lecture unique, clos sans préenregistrement (commit `c72a3a4`,
+`Revue_protocoles_2026-12-29.md` §5, `results/explo_grande_dim_etape0.{json,png}`). La fiche « instant de lecture non
+maîtrisé » est **reportée**. La priorité passe à la règle d'apprentissage (§10).
