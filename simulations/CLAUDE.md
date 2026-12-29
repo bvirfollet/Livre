@@ -48,15 +48,20 @@
   immédiatement démontrable à la main (algèbre linéaire, bornes, cas limites).
   Une vérification numérique d'un fait déjà prouvé est un test unitaire, pas
   une expérience.
+- **Séparation Contrôle vs Critère** :
+  - *Contrôle* (issue connue d'avance, ex. témoins positifs/négatifs, hermiticité) :
+    vérifie l'instrument (étape TU). En cas d'échec, on répare. **Ne compte jamais comme un succès scientifique.**
+  - *Critère* (issue inconnue, comparateur à information et budget égaux) :
+    répond à la question ouverte (étape TI / validation). Un critère qu'un témoin négatif satisfait sans le mécanisme visé est retiré ou redéfini avant toute série.
 
 ---
 
 ## Contraintes absolues du projet
 
-- **Falsifiabilité avant calcul** : tout seuil de significativité (p-value,
-  taille d'échantillon, tolérance de comparaison GLUE) doit être fixé
-  *avant* de lancer les runs, jamais ajusté après coup pour faire coller un
-  résultat.
+- **Deux régimes distincts (Exploration vs Validation)** :
+  1. *Régime exploratoire* : caractériser analytiquement le système (bornes, symétries, cas limites) et tester des hypothèses sur des **graines jetables**, sans seuil figé.
+  2. *Régime de validation (préenregistrement)* : tout seuil de significativité (p-value, taille d'échantillon, tolérance de comparaison GLUE) est fixé *avant* de lancer les runs définitifs sur de nouvelles graines réservées, jamais ajusté après coup.
+- **Comparateur à armes égales** : tout modèle comparateur (classique ou baseline) doit disposer des mêmes indices, de la même mémoire (signes/phases compris) et du même budget de paramètres réels et de réglage que le modèle évalué.
 - **Reproductibilité** : seeds fixées et journalisées pour tout run cité
   dans `Simulations_API.md` ; versions de dépendances figées (fichier de
   lock, pas de `pip install` sans version dans un run cité).
@@ -70,6 +75,8 @@
   de portage de poids (partie imaginaire ≈ 0 doit reproduire BERT classique)
   et un test d'effet de l'architecture hermitienne — un même run ne peut pas
   répondre aux deux questions à la fois (cf. `docs/test_plan.md`).
+- **Portée factuelle** : décrire la portée d'un résultat en trois lignes neutres
+  (montré, conditions, non testé), sans formule réductrice ni répétition de réserves déjà actées.
 - La clé API Quandela Cloud ne doit **jamais** être commitée — variable
   d'environnement uniquement (`.env` ignoré par git, voir `.gitignore`).
 
@@ -105,7 +112,7 @@
 | `main` | Résultats validés — protégée, merge uniquement via revue |
 | `dev/[feature]` | Développement de feature, durée max 2 semaines |
 | `hotfix/[desc]` | Correction urgente d'un résultat déjà cité dans le livre |
-| `explore/[scope]-[slug]` | Spike de faisabilité uniquement, jamais mergé directement |
+| `explore/[scope]-[slug]` | Spike technique ou exploration sur graines jetables, jamais mergé directement |
 
 **Règle** : ne jamais développer directement sur `main`. Les branches
 `explore/` sont supprimées après squash.
@@ -129,15 +136,19 @@ Lors d'un commit `release: vX.Y.Z` :
 
 ## Cycle de développement obligatoire
 
+0. **Analyse préalable & exploration** — vérifier bornes analytiques, cas limites,
+   symétries et petits cas à la main ; effectuer si besoin un essai sur graines jetables
+   (sans seuil figé) pour s'assurer que la question est réellement ouverte et non triviale.
 1. **Planification** — Q&R initiale, réponses aux questions non précisées
    dans `docs/SW_Design.md`
-2. **Revue des objectifs** — définir les TU et TI avant de coder, fixer les
-   seuils de falsifiabilité à l'avance
+2. **Revue des objectifs** — séparer explicitement les **contrôles** (TU) des
+   **critères de succès** (TI) avant de coder, et fixer les seuils de falsifiabilité
+   pour la validation préenregistrée.
 3. **Codage**
-4. **Tests unitaires** — maths déterministes (hermiticité, unitarité, cas
-   N=2/N=3 vérifiés à la main), ~50 % de couverture du code essentiel
+4. **Tests unitaires & contrôles** — maths déterministes (hermiticité, unitarité, cas
+   N=2/N=3 vérifiés à la main, témoins positifs/négatifs), ~50 % de couverture du code essentiel
 5. **Boucle debug TU** + mise à jour `docs/`
-6. **Tests d'intégration** — comparaison empirique (GLUE, Perceval)
+6. **Tests d'intégration & validation** — comparaison empirique à armes égales (GLUE, Perceval, séries préenregistrées)
 7. **Boucle debug TI** + mise à jour `docs/`
 8. **Revue des résultats** + décision de citation dans `Simulations_API.md`
 
@@ -146,11 +157,11 @@ autant que possible.
 
 ---
 
-## Workflow spike — obligatoire avant toute API/librairie non maîtrisée
+## Workflow spike technique — API et librairies externes uniquement
 
 ### Règle de déclenchement
 
-Un spike est obligatoire si la feature implique :
+Ce workflow (durée max 2h, question binaire) est **strictement réservé aux vérifications techniques** :
 - Une librairie externe non encore utilisée dans le projet (`perceval-quandela`,
   `transformers` au-delà de ce qui est déjà validé)
 - Un comportement numérique non documenté dans `docs/` (stabilité d'un
@@ -158,6 +169,8 @@ Un spike est obligatoire si la feature implique :
   simulateur Perceval sur un circuit > 12 modes)
 - Une interaction avec un service tiers non encore validée (Quandela Cloud :
   authentification, quota, latence, coût réel)
+
+*Note : ne jamais utiliser ce template binaire pour trancher une hypothèse théorique ou mathématique.*
 
 **Durée max : 2h.** Au-delà → non concluant, décomposer ou escalader.
 
@@ -170,7 +183,7 @@ Branche : explore/[scope]-[slug]
 Commit final : spike([scope]): [résultat en une ligne]  puis squash avant merge
 
 ## Question
-<!-- Une seule question, précise et binaire -->
+<!-- Une seule question technique, précise et binaire -->
 
 ## Contraintes identifiées a priori
 
