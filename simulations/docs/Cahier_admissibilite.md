@@ -292,3 +292,24 @@ dans l'observation.
 **Restent ouverts** : le choix et l'adaptation de r sans connaître n ; l'oubli (pas constant) en monde non
 stationnaire ; la croissance de W avec les codes. Un passage au continu aura son contrôle : en monde stationnaire, le
 sous-espace en ligne rejoint celui de la diagonalisation.
+
+### 10.6 Étape 0 : résultat négatif (2026-12-29)
+
+`scripts/explo_composant_E1E3_etape0.py`, `docs/results/explo_composant_E1E3_etape0.json`. Exploratoire : graines jetables
+1-200, 83 mondes retenus (au moins 10 cibles et 10 témoins), aucun seuil figé ; les seuils du §3 servent à décrire.
+
+| Lecteur | E1 cibles | E1 témoins | E2 | E3 | mondes tenant E1-E3 |
+|---|---|---|---|---|---|
+| L1 (λ = 0,5) | 0,12 | 0,91 | 0,104 | 0,000 | 0/83 |
+| L2 r = 2, λ = 0,5 | 0,13 | 0,91 | 0,059 | 0,068 | 0/83 |
+| L2 r = 4, λ = 0 | 0,29 | 0,98 | 0,027 | 0,072 | 0/83 |
+| L2 r = 4, λ = 0,5 | 0,33 | 0,80 | 0,073 | 0,108 | 2/83 |
+| C (d = 0,05, κ = 0,2 ; choisi après coup) | 0,71 | 0,67 | 0,130 | 0,204 | 8/83 |
+
+Sur les huit réglages de L2, 0 à 2 mondes sur 83 tiennent E1-E3. L2 r = 4, λ = 0,5 écarte 29 % des items (dégénérescence).
+Les probabilités rendues suivent les fréquences (corrélation 0,77) mais sont tassées vers le haut : quand la fréquence
+vraie est ≤ 0,3, P moyenne vaut 0,42 (λ = 0,5) ou 0,69 (λ = 0). Les contrôles passent.
+
+**Décision.** Le prototype (codage additif, indice Wφ, projecteur top-r sur D_j) n'est pas retenu pour étudier E1-E3.
+Pas de préenregistrement ; ni E4 ni E5 avant correction du mécanisme.
+

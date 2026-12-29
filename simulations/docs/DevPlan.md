@@ -1187,6 +1187,11 @@ code ; première étape prévue = phase 0 (cartographie, descriptive), puis gard
 
 `docs/Revue_protocoles_2026-12-29.md` ; faits démontrés placés en tests (`tests/test_formes_closes.py`).
 
+### Recherche — Composant E1-E3, étape 0 (2026-12-29)
+
+Test de composant statique E1-E3 (`scripts/explo_composant_E1E3_etape0.py`, graines jetables 1-200) : résultat
+négatif, 0 à 2 mondes sur 83 pour L2, 8 pour C. Détail : `docs/Cahier_admissibilite.md`, §10.6.
+
 ### Recherche — Grande dimension, duel à lecture unique (2026-12-29)
 
 Étape 0 exploratoire (`scripts/explo_grande_dim_etape0.py`, `docs/results/explo_grande_dim_etape0.*`, graines

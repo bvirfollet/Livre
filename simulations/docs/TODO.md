@@ -424,6 +424,9 @@
 - [x] **Revue corrective des protocoles (2026-12-29)**, `docs/Revue_protocoles_2026-12-29.md` : elle prime sur les
   lectures ci-dessous (C4 et veto de la v2 vides ; H1 et H2 du graphe sont des contrôles ; voie A en exploration).
 
+- [x] **Étape 0 du composant E1-E3 (2026-12-29)**. Test de composant statique E1-E3 (`scripts/explo_composant_E1E3_etape0.py`, graines jetables 1-200) : résultat
+  négatif, 0 à 2 mondes sur 83 pour L2, 8 pour C. Détail : `docs/Cahier_admissibilite.md`, §10.6.
+
 - [x] **Grande dimension, duel à lecture unique (2026-12-29)**. Étape 0 exploratoire (`scripts/explo_grande_dim_etape0.py`, `docs/results/explo_grande_dim_etape0.*`, graines
   jetables 1-5) : unitaire e^(−iH₀t) contre diffusif e^(−H₀t), lecture unique. Clos sans préenregistrement ; piste
   ouverte : instant de lecture non maîtrisé. Détail : `docs/Revue_protocoles_2026-12-29.md`, §5.
