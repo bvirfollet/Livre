@@ -1187,6 +1187,11 @@ code ; première étape prévue = phase 0 (cartographie, descriptive), puis gard
 
 `docs/Revue_protocoles_2026-12-29.md` ; faits démontrés placés en tests (`tests/test_formes_closes.py`).
 
+### Recherche — Mécanisme A, étape 0 (2026-12-29)
+
+Étape 0 du mécanisme A, réel (`scripts/explo_mecanisme_A_etape0.py`, `scripts/diag_mecanisme_A_etape0.py`) : E1 non
+produit (0/160 à la perte la plus basse) ; piste non close. Détail : `docs/Cahier_admissibilite.md`, §10.7 et §10.8.
+
 ### Recherche — Composant E1-E3, étape 0 (2026-12-29)
 
 Test de composant statique E1-E3 (`scripts/explo_composant_E1E3_etape0.py`, graines jetables 1-200) : résultat

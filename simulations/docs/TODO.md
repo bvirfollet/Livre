@@ -424,6 +424,9 @@
 - [x] **Revue corrective des protocoles (2026-12-29)**, `docs/Revue_protocoles_2026-12-29.md` : elle prime sur les
   lectures ci-dessous (C4 et veto de la v2 vides ; H1 et H2 du graphe sont des contrôles ; voie A en exploration).
 
+- [x] **Étape 0 du mécanisme A (2026-12-29)**. Étape 0 du mécanisme A, réel (`scripts/explo_mecanisme_A_etape0.py`, `scripts/diag_mecanisme_A_etape0.py`) : E1 non
+  produit (0/160 à la perte la plus basse) ; piste non close. Détail : `docs/Cahier_admissibilite.md`, §10.7 et §10.8.
+
 - [x] **Étape 0 du composant E1-E3 (2026-12-29)**. Test de composant statique E1-E3 (`scripts/explo_composant_E1E3_etape0.py`, graines jetables 1-200) : résultat
   négatif, 0 à 2 mondes sur 83 pour L2, 8 pour C. Détail : `docs/Cahier_admissibilite.md`, §10.6.
 

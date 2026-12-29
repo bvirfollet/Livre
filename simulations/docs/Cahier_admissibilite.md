@@ -313,3 +313,42 @@ vraie est ≤ 0,3, P moyenne vaut 0,42 (λ = 0,5) ou 0,69 (λ = 0). Les contrôl
 **Décision.** Le prototype (codage additif, indice Wφ, projecteur top-r sur D_j) n'est pas retenu pour étudier E1-E3.
 Pas de préenregistrement ; ni E4 ni E5 avant correction du mécanisme.
 
+### 10.7 Périmètre du mécanisme A (2026-12-29)
+
+Mécanisme A (prédiction en ligne d'un attribut masqué), étape 0 en **réel** : prototype minimal, **distinct du BERT
+hermitien**, dont il ne reprend que ce principe. Le BERT hermitien (phases, nœuds et attention hermitiens, spectre de
+cohérence) reste la cible et sera comparé sur le même protocole, à armes égales, pour séparer ce qui relève de la
+prédiction masquée de ce qui relève de la structure hermitienne. Un résultat de A ne valide ni n'invalide cette
+architecture : ni les phases, ni M, ni les termes unitaires et dissipatifs n'y sont testés.
+
+
+### 10.8 Étape 0 du mécanisme A (2026-12-29, réel, exploratoire)
+
+`scripts/explo_mecanisme_A_etape0.py`, `docs/results/explo_mecanisme_A_etape0.json`. 20 mondes, 8 initialisations,
+100 000 observations en ligne, graines jetables, sans seuil. Pas η₀ = 0,03 (τ = 20 000) choisi sur la seule perte.
+
+| (d, r) | perte | calibration | E1 cibles / témoins | E2 | E3 | rang effectif | mondes × init tenant E1-E3 |
+|---|---|---|---|---|---|---|---|
+| (4, 1) | 0,506 | 0,108 | 0,27 / 0,81 | 0,082 | 0,000 | 1,00 | 0/160 |
+| (8, 1) | 0,505 | 0,103 | 0,22 / 0,86 | 0,067 | 0,000 | 1,00 | 0/160 |
+| (4, 2) | 0,497 | 0,091 | 0,50 / 0,73 | 0,111 | 0,107 | 1,42 | 0/160 |
+| (8, 2) | 0,491 | 0,076 | 0,25 / 0,88 | 0,047 | 0,052 | 1,46 | 0/160 |
+| (16, 2) | 0,490 | 0,074 | 0,18 / 0,92 | 0,045 | 0,042 | 1,44 | 0/160 |
+| (8, 4) | 0,487 | 0,069 | 0,56 / 0,77 | 0,098 | 0,119 | 2,21 | 4/160 |
+| (16, 4) (perte la plus basse) | 0,485 | 0,064 | 0,28 / 0,92 | 0,040 | 0,073 | 2,33 | 0/160 |
+
+Perte plancher (entropie vraie) : 0,4765. Témoin « oubli du contexte » : avec f et p appris, 0,38 à 0,50 / 0,83 à 0,84 ;
+avec f et p vrais, 0,62 / 0,80 (2 mondes sur 20).
+
+**Stabilité entre initialisations** (16, 4) : accord des verdicts de E1 par item 0,86 (0,74 au hasard) ; écart-type de
+la part de cibles en erreur 0,08 ; corrélation de q₁ 0,57 et des recouvrements 0,61.
+
+**Cause immédiate** (16, 4) : sur les cibles, q₁ obtenu (médiane 0,12) suit P(B|F, v) vraie (0,12 ; écart médian 0,05),
+alors que q₁ > p/f = 0,19 serait nécessaire. La projection, non entraînée, se comporte à peu près comme un
+conditionnement. Or l'erreur de conjonction (F lu en premier) équivaut à f·q₁ > p, avec f = P(F), p = P(B) et q₁ = P(B
+après F) lus par le modèle ; si les trois valent les fréquences, f·q₁ = P(F∧B|v) ≤ p. Sur les témoins l'écart à
+P(B|F, v) est plus grand (0,13). La raison de ce comportement n'est pas démontrée.
+
+Rejouer le dépouillement et le diagnostic : `scripts/diag_mecanisme_A_etape0.py`.
+
+**Statut.** Pas de préenregistrement. Piste non close au sens du protocole : ni borne ni contre-exemple analytique.
