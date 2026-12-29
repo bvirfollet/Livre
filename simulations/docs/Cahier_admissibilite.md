@@ -501,3 +501,75 @@ regarder E1.
 E5 a un support. Cela ne produit pas E1 à soi seul : des questions calibrées sur tous les ordres l'excluent toujours.
 
 **Portée.** E1 à E4 ne sont pas établis pour cette loi ; aucun code de mécanisme avant qu'elle soit fixée.
+
+### 10.13 Kairos pour E5 : un générateur par valeur observée (spécification à la main, 2026-12-29, à valider)
+
+Aucun code de mécanisme. Une seule mémoire, M = {A_x} et W ; une seule règle de lecture (§1).
+
+#### Objets et flux
+
+- Chronos : épisodes (un individu) ; les valeurs observées x₁ … x_n arrivent l'une après l'autre. L'état repart de ψ₀ à
+  chaque épisode (la coupure vient du flux).
+- Pour chaque valeur x, créée à sa première rencontre : un plan (a_x, b_x orthonormés) et une intensité λ_x.
+  A_x = λ_x·J_x, J_x = a_x b_xᵀ − b_x a_xᵀ.
+- ψ_t = R_{x_t}ψ_{t−1}, R_x = I + sin(ω λ_x)·J_x + (cos(ω λ_x) − 1)·P_x, P_x = a_x a_xᵀ + b_x b_xᵀ. Forme close : aucun
+  spectre.
+- Kairos : ω_t = κ·s_t, s_t = −log P(x_t | ψ_{t−1}), surprise calculée avant la mise à jour. κ est fixé par la seule
+  perte de prédiction. Des plans d'une valeur à l'autre ne commutent pas s'ils se coupent sans coïncider.
+
+Un plan par valeur est une restriction (hyperparamètre). Voisin : réseaux récurrents orthogonaux (Arjovsky, Shah et
+Bengio 2016, à vérifier).
+
+#### Deux faits à connaître
+
+1. R_y R_x − R_x R_y = ω²λ_xλ_y[J_y, J_x] + O(ω³) : **la trace de l'ordre est du second ordre en ω**. En régime calme
+   la mémoire ne retient presque pas l'ordre.
+2. Au premier ordre, ψ = ψ₀ + ω·Σ_x A_xψ₀ : c'est la **composition additive** du mécanisme A, à un terme commun près.
+   « Intellect » est la limite commutative.
+
+Conséquence : **ω = 0 ne redonne pas A** (tous les états valent ψ₀). La neutralisation du Kairos est la version sans
+ordre, ψ = e^(ω ΣA_x)ψ₀.
+
+#### Règle de mise à jour
+
+À chaque observation x_t = (attribut j, valeur v), dans cet ordre :
+
+1. **Prédire** : P(v) = ‖Π_{j,v}ψ_{t−1}‖² ; calculer s_t.
+2. **Apprendre M** : un pas de gradient sur −log P(v) pour (a, b, λ) de la dernière valeur observée x_{t−1}, puis
+   réorthonormalisation. Gradient tronqué à un pas : *approximation provisoire* ; les dépendances plus longues demandent
+   une trace d'éligibilité.
+3. **Consolider vers W** : le contexte qui a précédé v entre dans la mémoire auto-associative de cette réponse,
+   W_{j,v} ← W_{j,v} + η(ψ_{t−1}ψ_{t−1}ᵀ − W_{j,v}), et W de même sans condition.
+4. **Questions** : Π_{j,v} suivi en ligne à partir de W_{j,v} − λ_c·W_{j,¬v} (§10.5).
+5. **Tourner** : ψ_t = R_{x_t}ψ_{t−1}.
+
+#### « Non réductible à une moyenne statique »
+
+Si, dans chaque épisode, l'ordre est indépendant des valeurs, W est la moyenne sur tous les ordres : une fonction du
+seul ensemble des valeurs, qu'un apprenant statique muni de cet encodage obtient aussi. **E5 n'est alors pas
+testable.** Le test demande des **mondes appariés** : mêmes épisodes (mêmes fréquences statiques), ordres différents.
+
+- Contrôle (issue connue) : avec des générateurs non commutants, reconnaître dans W l'ordre vu le plus souvent est
+  acquis par construction de Hebb ; une moyenne statique reste au hasard. Aucun des deux ne compte comme succès.
+- Critère (**à définir**) : un invariant d'ordre tenu sur des contextes jamais rencontrés, lu par W et les mêmes
+  questions, M gelée.
+- Témoin à armes égales : table des précédences par paires, à budget de réels comparable.
+- Contrôle par mélange des dates : les W des mondes appariés deviennent égaux.
+
+#### E2 : pas de rotation entre deux questions
+
+Seule une observation de Chronos fait tourner l'état. Une question, et sa réponse, n'en sont pas : entre les deux
+questions d'une paire, l'état ne change que par la projection. L'égalité q = 0 reste une identité.
+
+#### Pont vers E1
+
+Après l'apprentissage E5, tout est gelé (M, W, κ, les questions). E1 à E3 sont lus avec la même règle : l'indice est la
+suite des observations de la description, les questions sont les Π_{j,v}. **Aucune conjonction ni paire de questions
+dans la perte** : q₁ n'est pas entraîné. Mesures : E1 à E3, q₁ contre P(B|F, v), cos φ, sensibilité à l'ordre de
+l'indice. La calibration des questions simples est la condition de lecture. Rien ne garantit que E1 apparaisse.
+
+#### Non établi
+
+Que l'apprentissage garde des plans non commutants ; que la troncature à un pas suffise ; que le couplage entre
+questions, états et W soit stable ; que les questions tirées de W soient calibrées (elles ne l'étaient pas avec le
+codage additif, §10.6).
