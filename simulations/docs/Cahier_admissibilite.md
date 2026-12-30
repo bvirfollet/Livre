@@ -930,6 +930,8 @@ c = ‖Π_F Π_B ψ_v‖² / ‖Π_B ψ_v‖²,  g = Tr(Π_F Π_B ρ Π_B) / Tr(
 
 - **Stockage** : n projecteurs et W. Rien ne croît avec le nombre de cas ni avec n². Une fréquence courante par question
   simple suffirait à p̂_B ; aucune n'est nécessaire avec ρ = W.
+- **Correction (§10.23).** Les écarts cités ci-dessous sont des écarts de moyennes ; item par item, l'erreur est bien plus
+  grande.
 - **Viabilité, conditionnelle.** Elle suppose que la projection séquentielle conditionne. §10.19 (F d'abord, contextes de
   3 valeurs) : écarts moyens de 0,01 à 0,09 avec P(B | F, v). L'ordre B d'abord, g sur W et l'erreur par item ne sont pas
   mesurés ; le signe de c − g sera instable quand c ≈ g.
@@ -972,4 +974,46 @@ description de Linda est construite représentative de F et non représentative 
   inchangés. Les résultats sur l'ancien banc restent publiés.
 - Ni les effectifs ni les taux de passage de cette proposition n'ont été calculés.
 - Avec la lecture projective, les témoins à P(F | v) ≤ P(B | v) ne peuvent pas être en erreur (B est lue d'abord).
+
+### 10.23 E1 sur les items révisés, mémoires gelées (2026-12-30)
+
+Définition du §10.22 validée par Bertrand avec κ = 1,5, figée avant tout calcul. Rien de réappris.
+`scripts/diag_kairos_bptt_E1_confirmation.py`, `docs/results/diag_kairos_bptt_E1_confirmation.json`. Lecture figée avant
+essai : c = P(F | B) lu sur ψ_v (B d'abord, moyenne sur les 6 ordres), g sur W ; « F et B » préféré si c > g.
+
+**Banc.** 55 mondes sur 200 retenus (médianes : 13 cibles, 23 témoins) ; 15 des 20 mondes des mémoires (15 et 23).
+
+**Référence exacte** (fréquences vraies) : cibles en erreur 0,92, témoins sans erreur 0,82 ; les deux seuils dans
+**29 mondes sur 55** (0,53 ; cibles seules 50, témoins seuls 31), et 9 sur 15. Le critère de 22 sur 30 (0,73) n'est pas
+atteint même par un lecteur exact : les témoins limitent.
+
+**Mémoires** (12 configurations, 60 lectures monde × initialisation chacune)
+
+| Lecture | cibles en erreur | témoins sans erreur | lectures tenant les deux |
+|---|---|---|---|
+| confirmation par projection (§10.22) | 0,56–0,70 | 0,58–0,74 | 0–10 |
+| référence exacte | 0,93 | 0,80 | 36 |
+| ancienne lecture projective (contrôle) | 0,17–0,32 | 0,70–0,80 | 0–1 |
+
+Par item, |c − c_vrai| = 0,23–0,30 et |g − g_vrai| = 0,12–0,15 ; accord avec la référence 0,58–0,70.
+
+**E2, E3.** La lecture de E2 et E3 n'a pas changé. Sur les nouvelles cibles, écart marginal médian 0,042–0,060 (seuil 0,05,
+tenu par 21 à 43 lectures sur 60) ; q ≈ 10⁻¹⁵. E3 ne dépend pas des items : 0,025–0,077.
+
+#### Diagnostic ajouté après ces résultats : d'où vient l'erreur sur c ?
+
+`scripts/diag_kairos_bptt_E1_conditionnement.py`, `docs/results/diag_kairos_bptt_E1_conditionnement.json`. Mêmes
+mémoires, items et règle ; B est supposé en appliquant sa rotation apprise au lieu de projeter.
+
+| | projeter Π_B | observer B (rotation) |
+|---|---|---|
+| \|c − c_vrai\| | 0,23–0,30 | 0,03–0,11 |
+| cibles en erreur / témoins sans erreur | 0,56–0,70 / 0,58–0,74 | 0,94–0,97 / 0,79–0,86 |
+| lectures tenant les deux (sur 60) | 0–10 | 29–44 |
+| accord avec la référence | 0,58–0,70 | 0,86–0,98 |
+
+- **Cause.** La projection Π_B ne conditionne pas item par item (ordre B d'abord). Hypothèse non testée : B étant peu représenté dans l'état, la direction projetée est instable.
+  La perte du §10.18 ne contraint que les réponses après observation, jamais un état projeté.
+- **Portée.** Choisi après coup : c'est un diagnostic, non un résultat de E1. Les états v puis B figuraient dans la perte :
+  il lit une fréquence apprise, sans généralisation. La lecture par rotation n'est plus l'opération de E2 et E3.
 

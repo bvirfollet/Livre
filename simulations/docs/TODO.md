@@ -441,6 +441,9 @@
     le modèle reste à 0,43-0,54. **Définition des cibles à décider.**
   - §10.22 (à la main) : oubli partiel écarté, quaternions clos ; confirmation c > g calculable localement avec Π,
     ψ_v et W ; **E4 ouvert**, plafond 0,82 sur le banc actuel. **Révision des items proposée, à valider avant essai.**
+  - §10.23 : items révisés (κ = 1,5) : confirmation par projection 0,56-0,70 / 0,58-0,74 ; référence exacte tenant les
+    deux seuils dans 29 mondes sur 55 (critère 22/30 non atteint même exactement). Cause côté modèle : **la projection ne
+    conditionne pas item par item**. E4 non décidé.
   - Ouvert : critère E5 sur une question non acquise ; première valeur non calibrable ; symbole final non contraint ;
     λ_c et questions en ligne ; valeurs intercalées ; pont vers E1-E3.
 
