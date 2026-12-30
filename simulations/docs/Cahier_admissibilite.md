@@ -895,3 +895,81 @@ Les deux seuils (cibles avec oubli ≥ 0,80, témoins sans oubli ≥ 0,80) sont 
 **Verdict.** Filtrer le banc retire son plafond et ne fait pas apparaître E1 : sur les items où la référence d'oubli
 dépasse 0,80, le modèle reste à 0,43–0,54. Les deux limites sont distinctes, celle du banc et celle de la lecture.
 Les erreurs du modèle suivent la condition d'oubli plus que l'étiquette cible ou témoin.
+
+### 10.22 Options pour E1 : comparaison à la main et renormalisation locale (2026-12-30, sans code)
+
+#### Comparaison A / B et quaternions
+
+Notations : c = P(F | B, v), g = P(F | B).
+
+| Signal | part maximale des cibles en erreur | mondes avec cibles ≥ 0,80 (critère : 22 sur 30) |
+|---|---|---|
+| A : oubli partiel, q₁ = (1−λ)·P(B \| F, v) + λ·P(B \| F) | 0,64 | 5/20 ; 19/83 |
+| B : confirmation, c > g | 0,82 | 12/20 ; 52/83 |
+
+- **A, écartée.** f·q₁ > p exige f·P(B | F) > p, quel que soit λ. Un q₁ indépendant du contexte demande
+  Π_F Π_B Π_F = s·Π_F ; à rangs égaux, P(B\|A) = P(A\|B) = s : E3 disparaît à la limite.
+- **B.** score(H) = P(H | v)·[P(v | H)]^α : l'erreur apparaît si c^(1+α) > g^α, donc seulement si c > g. Les deux seuils
+  ne sont tenus que dans 8 mondes sur 20 (24 sur 83). Cette formule à α fini est la nôtre ; Tentori, Crupi et Russo
+  (2013, *J. Exp. Psychol. Gen.* 142) soutiennent la confirmation inductive, dont le signe (c > g) est la limite α → ∞.
+- **Moyenne de f et p** : erreur sur toutes les cibles, mais sur environ la moitié des témoins. Écartée.
+- **Quaternions, clos pour E1.** (H^d, rang r) est un cas particulier de (R^4d, rang 4r) sous contrainte de symétrie ;
+  même règle de Born. Le modèle réel (16, 4) contient le cas quaternionique (4, 1).
+
+#### Renormalisation locale : quelles quantités ?
+
+R(H | v) = P(H | v)/P(H) = P(v | H)/P(v), donc R(F∧B | v)/R(B | v) = c/g : P(v), Ω et une table des paires
+disparaissent. Il ne faut que la conditionnelle de F sachant B, dans l'état du contexte et dans un état de référence :
+
+c = ‖Π_F Π_B ψ_v‖² / ‖Π_B ψ_v‖²,  g = Tr(Π_F Π_B ρ Π_B) / Tr(Π_B ρ).
+
+| Référence | g | remarque |
+|---|---|---|
+| ψ₀ | ‖Π_F Π_B ψ₀‖²/‖Π_B ψ₀‖² | ψ₀ n'est calibré que pour les questions simples (bras à rotations ; non défini en additif) ; le conditionnement à ψ₀ n'est contraint par rien |
+| ρ = W (retenue) | p_W(F \| B) | moyenne courante d×d (§10.13). Probabilité totale : g = P(F \| B) si les lectures séquentielles sont calibrées contexte par contexte. C'est exactement la quantité lue par E3 |
+
+- **Stockage** : n projecteurs et W. Rien ne croît avec le nombre de cas ni avec n². Une fréquence courante par question
+  simple suffirait à p̂_B ; aucune n'est nécessaire avec ρ = W.
+- **Viabilité, conditionnelle.** Elle suppose que la projection séquentielle conditionne. §10.19 (F d'abord, contextes de
+  3 valeurs) : écarts moyens de 0,01 à 0,09 avec P(B | F, v). L'ordre B d'abord, g sur W et l'erreur par item ne sont pas
+  mesurés ; le signe de c − g sera instable quand c ≈ g.
+
+#### Unité du modèle
+
+Mêmes objets (Π, ψ_v, W) et même opération (projection puis lecture) que E2 et E3 : le signal compare la conditionnelle
+dans l'état à la conditionnelle dans la mémoire. E2, QQ et E3 sont inchangés. **La règle de décision, elle, est nouvelle**
+: la comparaison d'une hypothèse à sa conjonction n'est plus « conj > p ». Unité de la représentation, non de la règle de
+lecture. Un α fini serait un paramètre à fixer hors de E1 ; la version sans paramètre est α → ∞ (la probabilité c ne joue
+alors plus que par son écart à g).
+
+#### E4 : l'effacement n'est pas automatique
+
+| Présentation | effet sur le signal |
+|---|---|
+| Population sans description (enquête de santé de Tversky et Kahneman, p. 308-309) | ρ = W : c = g, aucune erreur, sans interrupteur. Mais la version en pourcentages n'a pas non plus de v : B ne produit pas les 65 % d'erreurs observées (25 % en fréquences) |
+| « 100 personnes correspondant à la description » | ρ_v est un mélange de compléments de v ; la lecture est linéaire en ρ, donc c(ρ_v) = c(v) : **le signal persiste** |
+| Comptage cas par cas | la part des cas F∧B ne dépasse pas celle des cas B : aucune erreur, mais parce que la question fait lire un compte et non un score. C'est un choix de règle selon le format |
+
+Hypothèse possible, non retenue en l'état : α proportionnel à la pureté Tr(ρ²) de l'indice (1 pour ψ_v, environ 1/N pour
+N cas distincts orthogonaux). Elle évite l'interrupteur et prédit des taux intermédiaires pour les petits N, mais demande
+un α fini et une forme posée pour obtenir E4. **E4 reste ouvert pour B.**
+
+#### Proposition de révision des items (NON VALIDÉE, figée avant tout essai si validée)
+
+Source : Tversky et Kahneman (1983, *Psychol. Rev.* 90), p. 296 : un attribut est représentatif d'une classe « if the
+relative frequency of this attribute is much higher in that class than in a relevant reference class » ; p. 297 : la
+description de Linda est construite représentative de F et non représentative de B. Traduction, référence = population :
+
+| | représentativité | ordre des constituants |
+|---|---|---|
+| cible | P(v \| F) ≥ κ·P(v) **et** P(v \| B) ≤ P(v)/κ | P(F \| v) > P(B \| v) |
+| témoin | P(v \| F) ≤ P(v) **et** P(v \| B) ≤ P(v)/κ | aucun |
+
+- κ = 1,5 proposé ; « much higher » n'est pas chiffré par la source : c'est un choix.
+- La définition porte sur les marginales P(v | F) ; le signal B sur P(v | F, B) contre P(v | B). Elles sont corrélées,
+  non identiques.
+- Filtre de monde inchangé (au moins 10 cibles et 10 témoins), compté avant tout calcul de signal ou de modèle. Seuils
+  inchangés. Les résultats sur l'ancien banc restent publiés.
+- Ni les effectifs ni les taux de passage de cette proposition n'ont été calculés.
+- Avec la lecture projective, les témoins à P(F | v) ≤ P(B | v) ne peuvent pas être en erreur (B est lue d'abord).
+

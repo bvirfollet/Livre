@@ -1198,6 +1198,7 @@ bout en bout (§10.18, `scripts/diag_kairos_bptt.py`) : la représentation par r
 E1-E3 sur ces mémoires (§10.19, `scripts/diag_kairos_bptt_E1E3.py`) : E1 non produit. Mesures algébriques (§10.20,
 `scripts/diag_kairos_bptt_algebre.py`) : limite booléenne écartée. Diagnostic du banc (§10.21,
 `scripts/diag_cibles_E1.py`, `scripts/diag_kairos_bptt_E1_filtre.py`) : banc et lecture limitent E1 séparément.
+Comparaison des options et renormalisation locale (§10.22, sans code) : révision des items en attente de validation.
 Aucun préenregistrement.
 
 ### Recherche — Mécanisme A, étape 0 (2026-12-29)

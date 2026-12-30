@@ -439,6 +439,8 @@
     répétition change les réponses de 0,06 à 0,09 avec les rotations (bayésien : 0).
   - §10.21 : le banc plafonne la référence d'oubli (condition vraie sur 0,64 des cibles) ; filtré sur cette condition,
     le modèle reste à 0,43-0,54. **Définition des cibles à décider.**
+  - §10.22 (à la main) : oubli partiel écarté, quaternions clos ; confirmation c > g calculable localement avec Π,
+    ψ_v et W ; **E4 ouvert**, plafond 0,82 sur le banc actuel. **Révision des items proposée, à valider avant essai.**
   - Ouvert : critère E5 sur une question non acquise ; première valeur non calibrable ; symbole final non contraint ;
     λ_c et questions en ligne ; valeurs intercalées ; pont vers E1-E3.
 
