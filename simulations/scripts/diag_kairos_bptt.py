@@ -7,6 +7,7 @@ Usage : OMP_NUM_THREADS=1 python scripts/diag_kairos_bptt.py
 """
 import itertools
 import json
+import os
 import time
 from multiprocessing import Pool
 
@@ -22,6 +23,19 @@ N_INIT, ITERS, LR, PLANCHER, CLIP = 4, 3000, 0.02, 0.01, 1e-4
 TAILLES = ((8, 1), (8, 2), (16, 2), (16, 4))
 BRAS = ("additif", "plan_surprise", "plan_fixe", "complete")
 OUT = E.OUT.parent / "diag_kairos_bptt.json"
+MEMOIRES = E.OUT.parent / "memoires_kairos_bptt"  # points de reprise, hors git
+PAS_SAUVE = 100
+
+
+def ecrit_json(chemin, contenu):
+    """Écriture atomique : un arrêt en cours ne tronque pas le fichier."""
+    tmp = chemin.with_suffix(".tmp")
+    tmp.write_text(json.dumps(contenu))
+    os.replace(tmp, chemin)
+
+
+def lit_json(chemin):
+    return json.loads(chemin.read_text()) if chemin.exists() else {}
 
 
 def arbre():
@@ -132,7 +146,8 @@ def perte(probas, W, debut):
     return L / (len(W) - debut)
 
 
-def une_config(cfg):
+def entraine(cfg):
+    """Apprentissage déterministe (un fil, graine fixée) d'une configuration ; aussi utilisé par la lecture E1-E3."""
     torch.set_num_threads(1)
     bras, d, r = cfg
     M = A.mondes()
@@ -144,8 +159,26 @@ def une_config(cfg):
     opt = torch.optim.Adam(mod.parameters(), lr=LR)
     sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, ITERS, eta_min=LR / 20)
     debut = 1 if bras == "additif" else 0
-    histo, t0 = [], time.time()
-    for it in range(ITERS):
+    MEMOIRES.mkdir(exist_ok=True)
+    fichier = MEMOIRES / f"{bras}_{d}_{r}.pt"
+    signature = (bras, d, r, ITERS, LR, N_INIT)
+    histo, debut_it, t0 = [], 0, time.time()
+    if fichier.exists():
+        c = torch.load(fichier, weights_only=False)
+        if c["signature"] == signature:
+            mod.load_state_dict(c["modele"])
+            opt.load_state_dict(c["optimiseur"])
+            sch.load_state_dict(c["pas"])
+            histo, debut_it = c["histo"], c["iterations"]
+            print(f"  {bras} d|r={d}|{r} reprise à l'itération {debut_it}", flush=True)
+
+    def sauve(n):
+        tmp = fichier.with_suffix(".tmp")
+        torch.save({"signature": signature, "modele": mod.state_dict(), "optimiseur": opt.state_dict(),
+                    "pas": sch.state_dict(), "histo": histo, "iterations": n}, tmp)
+        os.replace(tmp, fichier)
+
+    for it in range(debut_it, ITERS):
         _, probas = mod()
         L = perte(probas, W, debut)
         opt.zero_grad()
@@ -153,8 +186,16 @@ def une_config(cfg):
         opt.step()
         sch.step()
         histo.append(float(L.mean()))
+        if (it + 1) % PAS_SAUVE == 0 or it + 1 == ITERS:
+            sauve(it + 1)
         if (it + 1) % 500 == 0:
             print(f"  {bras} d|r={d}|{r} it {it + 1} perte {histo[-1]:.4f} ({time.time() - t0:.0f}s)", flush=True)
+    return mod, M, niveaux, W, histo
+
+
+def une_config(cfg):
+    bras, d, r = cfg
+    mod, M, niveaux, W, histo = entraine(cfg)
     with torch.no_grad():
         _, probas = mod()
         L = perte(probas, W, 1).numpy()  # perte comparable entre bras : contextes non vides
@@ -207,12 +248,12 @@ def plancher():
 def main():
     controles()
     print(f"perte minimale (Bayes) = {plancher():.4f}", flush=True)
-    sorties = {}
+    sorties = lit_json(OUT)
     taches = [(b, d, r) for d, r in TAILLES for b in BRAS]
     with Pool(len(taches)) as pool:
         for cle, res in pool.imap_unordered(une_config, taches):
             sorties[cle] = res
-            OUT.write_text(json.dumps(sorties))
+            ecrit_json(OUT, sorties)
             m = lambda n: np.mean([x[n] for x in res["runs"]])
             print(f"FIN {cle} perte={m('perte'):.4f} calib={m('calib'):.3f} par ordre={m('calib_par_ordre'):.3f} "
                   f"dispersion={m('dispersion_ordre'):.3f}", flush=True)

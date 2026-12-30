@@ -19,3 +19,6 @@ data/
 
 # Secrets (clé API Quandela Cloud)
 .env
+
+# points de reprise des mémoires apprises (volumineux, reproductibles)
+docs/results/memoires_*/
