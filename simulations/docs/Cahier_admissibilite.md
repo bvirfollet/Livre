@@ -763,3 +763,34 @@ c'est la façon de les apprendre qui est à changer. Elles font au moins aussi b
 - **Non séparé** : dans la règle locale, les parts des questions tirées de W, du gradient à un pas et du flux en ligne.
 - E1 à E3 ne sont pas lus sur ces mémoires.
 
+### 10.19 E1 à E3 sur les mémoires calibrées et gelées (2026-12-30, instrument)
+
+`scripts/diag_kairos_bptt_E1E3.py`, `docs/results/diag_kairos_bptt_E1E3.json`. Mémoires du §10.18 réapprises à
+l'identique (écart de calibration nul sur les 16 configurations). 20 mondes × 4 initialisations.
+
+Configurations calibrées (r ≥ 2, quatre bras, trois tailles) :
+
+| Mesure | valeur | requis |
+|---|---|---|
+| E1, cibles en erreur | 0,32 à 0,44 | ≥ 0,80 |
+| E1, témoins sans erreur | 0,82 à 0,89 | ≥ 0,80 |
+| lectures tenant les deux seuils de E1 | 0 à 3 sur 80 | |
+| E2, écart d'ordre médian ; q | 0,038 à 0,053 ; nul (identité) | ≥ 0,05 ; ≤ 0,02 |
+| E3 | 0,03 à 0,08 | ≥ 0,05 |
+| q₁ sur les cibles | 0,13 à 0,16 (P(B \| F, v) : 0,12 ; P(B \| F) : 0,23) | |
+| cos φ cibles / témoins | −0,18 à +0,08 / −0,14 à +0,19 | |
+
+**E1 n'apparaît pas.** Une meilleure calibration ne l'amène pas (rotation complète 16, 4 : erreur 0,006, E1 0,44).
+La projection se comporte près du conditionnement : q₁ est proche de P(B | F, v), et l'erreur de conjonction demande
+q₁ > p/f.
+
+**J.** Entre un tiers et la moitié des erreurs surviennent avec un effet d'ordre inférieur à 0,05. Comme
+conj ≤ P_(F d'abord)(B), leur ampleur est alors elle aussi inférieure à 0,05.
+
+**Repère d'oubli du contexte.** Avec f et p du modèle et q₁ = P(B | F) vraie : cibles 0,56 à 0,62, témoins 0,80 à 0,82.
+Négliger le contexte ne suffit donc pas non plus à tenir 0,80 sur ces mondes (cf. §10.10).
+
+**Portée.** Montré : les solutions calibrées atteintes par gradient ne produisent pas E1 au seuil, avec une lecture par
+projections successives sur un indice statique. Non montré : que toute mémoire calibrée l'exclue. La perte ne fixe pas
+q₁, et une règle locale pourrait atteindre d'autres solutions ; rien ici n'indique qu'elle le ferait dans le bon sens.
+

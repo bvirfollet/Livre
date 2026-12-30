@@ -433,6 +433,8 @@
     interprétés ; cause partielle (questions tirées de W, et états).
   - §10.18 : diagnostic par gradient de bout en bout (`scripts/diag_kairos_bptt.py`) : les rotations à un plan
     portent l'information (erreur 0,020 à 0,036, r ≥ 2) ; **la règle d'apprentissage locale est à changer**.
+  - §10.19 : E1-E3 sur ces mémoires calibrées : **E1 n'apparaît pas** (cibles 0,32-0,44 pour 0,80 requis). Suite à
+    décider avant toute règle locale.
   - Ouvert : critère E5 sur une question non acquise ; première valeur non calibrable ; symbole final non contraint ;
     λ_c et questions en ligne ; valeurs intercalées ; pont vers E1-E3.
 
