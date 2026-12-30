@@ -1195,7 +1195,9 @@ code ; première étape prévue = phase 0 (cartographie, descriptive), puis gard
 des transitions locales (§10.15, `scripts/explo_kairos_E5_etape0.py`, `docs/results/explo_kairos_E5_etape0.json`) ; pont
 vers E1-E3 (§10.16-§10.17, `scripts/explo_kairos_pont_E1E3.py`) : questions simples non calibrées, piste ouverte ; diagnostic de
 bout en bout (§10.18, `scripts/diag_kairos_bptt.py`) : la représentation par rotations suffit, la règle locale non ; lecture de
-E1-E3 sur ces mémoires (§10.19, `scripts/diag_kairos_bptt_E1E3.py`) : E1 non produit.
+E1-E3 sur ces mémoires (§10.19, `scripts/diag_kairos_bptt_E1E3.py`) : E1 non produit. Mesures algébriques (§10.20,
+`scripts/diag_kairos_bptt_algebre.py`) : limite booléenne écartée. Diagnostic du banc (§10.21,
+`scripts/diag_cibles_E1.py`, `scripts/diag_kairos_bptt_E1_filtre.py`) : banc et lecture limitent E1 séparément.
 Aucun préenregistrement.
 
 ### Recherche — Mécanisme A, étape 0 (2026-12-29)

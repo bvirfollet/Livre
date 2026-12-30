@@ -794,3 +794,104 @@ Négliger le contexte ne suffit donc pas non plus à tenir 0,80 sur ces mondes (
 projections successives sur un indice statique. Non montré : que toute mémoire calibrée l'exclue. La perte ne fixe pas
 q₁, et une règle locale pourrait atteindre d'autres solutions ; rien ici n'indique qu'elle le ferait dans le bon sens.
 
+
+### 10.20 Rotations et algèbre de Boole : analyse à la main, avant mesure (2026-12-30)
+
+Deux objets distincts. Les **R_x** (une par valeur observée) composent l'état : elles disent comment des indices
+s'accumulent. Les **Π_j** sont les questions : ce sont elles, les propositions. L'algèbre de Boole porte sur les secondes.
+
+#### Questions
+
+1. Des projecteurs engendrent une algèbre de Boole **si et seulement s'ils commutent**. Alors conjonction, distributivité
+   et probabilité totale tiennent pour tout état : conj ≤ p, **donc pas de E1, quels que soient les A_x et ω**.
+2. Borne. Avec a = Π_Fψ, b = ψ − a, le terme d'interférence vaut I = 2⟨Π_F ψ, [Π_F, Π_B] b⟩. Une erreur (F d'abord) exige
+   I < −‖Π_B b‖², donc **‖[Π_F, Π_B]‖ > ‖Π_B b‖² / (2·√(f(1 − f)))**.
+
+#### Accumulation des indices
+
+3. Un postérieur bayésien est insensible à l'ordre des observations et idempotent (observer deux fois x n'apprend rien).
+   C'est à cela qu'il faut comparer [R_x, R_y], non à la logique des propositions.
+4. **R_x² = R_x entraîne R_x = I** (R_x inversible) : ‖R_x²ψ₀ − R_xψ₀‖ = ‖R_xψ₀ − ψ₀‖ exactement. Cette distance n'est
+   que le déplacement produit par x ; ce qui se mesure est l'effet de la répétition **sur les réponses**.
+5. ω → 0 rend tout commutatif parce que rien ne bouge : les états se confondent avec ψ₀ et l'information disparaît.
+   Ce n'est pas une limite classique utile. Des rotations non petites peuvent commuter (plans orthogonaux).
+6. Le codage additif normalisé est commutatif et, pour une valeur seule répétée, idempotent. Il donne pourtant le même E1
+   que les rotations (§10.19) : la non-commutativité des observations n'est pas la source des erreurs mesurées.
+
+#### Substitution
+
+7. R_z R_y R_x = R_z R_T R_x comme opérateurs entraîne R_y = R_T. Sur l'état, l'égalité de R_zR_yψ et R_zR_Tψ équivaut à
+   celle de R_yψ et R_Tψ (isométrie) ; et deux états égaux le restent après toute suite. Deux états proches donnent des
+   réponses proches. La réciproque est fausse : **des réponses égales à une question n'entraînent rien pour les suivantes**.
+8. **Ces mémoires ne permettent pas de tester une séquence inédite** : la perte du §10.18 parcourt tous les contextes
+   ordonnés jusqu'à quatre valeurs. Le test de substitution décrit la fonction apprise, non sa généralisation.
+9. Avec la surprise, l'angle dépend de l'état : x n'agit plus comme un opérateur fixe, et les points 4 et 7 ne
+   s'appliquent pas à ce bras. Une observation certaine n'y tourne plus rien (idempotence retrouvée dans ce seul cas).
+
+E4 (format en fréquences) n'est pas la même question que la limite booléenne ; des questions qui commutent en seraient un
+mécanisme possible, s'il est déclenché par le format sans changer de paramètres.
+
+#### Résultats (12 configurations calibrées, 20 mondes × 4 initialisations)
+
+`scripts/diag_kairos_bptt_algebre.py`, `docs/results/diag_kairos_bptt_algebre.json`. Médianes sur les 80 mémoires ;
+étendue sur les configurations.
+
+| Mesure | rotations fixes (plan_fixe, complete) | plan_surprise | additif |
+|---|---|---|---|
+| ‖[A_x, A_y]‖ / (‖A_x‖·‖A_y‖) | 0,34–0,47 | 0,37–0,48 | 0 |
+| ‖[Π_F, Π_B]‖ (maximum possible 0,5) | 0,41–0,48 | 0,42–0,48 | 0,42–0,48 |
+| ordre de deux observations : écart des réponses | 0,003–0,014 | 0,014–0,022 | 0 |
+| répétition : écart des réponses | 0,08–0,09 | 0,06–0,07 | 0 |
+| substitution : ‖écart après z − écart avant z‖ | 0 | 0,07 | 0,45–0,47 |
+| substitution : corrélation avec les écarts vrais | 0,98–0,999 | 0,97–0,99 | 0,96–0,99 |
+
+- **Commutateurs.** Les questions sont loin de commuter : pas d'algèbre de Boole sur [Π_F, Π_B]. La borne est respectée
+  sur tous les items en erreur (vérification d'un fait démontré). Le commutateur est plus grand sur les items en erreur
+  que sur les autres de 0,07 au plus, et de 0,004 au plus en taille (16, 4), cibles comme témoins.
+- **Ordre.** Des générateurs non commutatifs donnent un effet d'ordre faible sur les réponses (complete 16, 4 : 0,003 ;
+  calcul bayésien : 0).
+- **Répétition.** Pour les rotations fixes, le déplacement d'état égale exactement celui de x (point 4). Les réponses
+  changent de 0,06 à 0,09 à la seconde occurrence (bayésien : 0) ; la seconde surprise vaut 0,75–0,78 de la première.
+- **Substitution.** Isométrie vérifiée pour les rotations fixes. Les écarts de réponses (0,16–0,17 en moyenne) suivent les
+  écarts vrais (0,17) ; tous ces contextes figuraient dans la perte (point 8).
+
+**Verdict.** La limite booléenne est écartée : sur ces mémoires, l'absence de E1 ne vient pas d'une commutation des
+questions.
+
+### 10.21 Diagnostic du banc E1 : que demandent les cibles ? (2026-12-30, fréquences vraies, sans modèle)
+
+`scripts/diag_cibles_E1.py`, `docs/results/diag_cibles_E1.json`. Cibles actuelles : P(F | v) ≥ 0,7 et P(B | v) ≤ 0,3.
+
+| Critère appliqué à l'item | cibles (20 mondes ; 83 mondes) | témoins |
+|---|---|---|
+| oubli du contexte : f·P(B \| F) > p | 0,64 ; 0,64 | 0,19 ; 0,17 |
+| représentativité : P(v \| F, B) > P(v \| B) | 0,82 ; 0,81 | 0,23 ; 0,26 |
+| les deux | 0,50 ; 0,51 | 0,04 ; 0,04 |
+| F favorise B : P(B \| F) > P(B) | 0,28 ; 0,30 | 0,71 ; 0,70 |
+
+- **Oubli.** Il ne porte que sur les deux tiers des cibles (médiane par monde 0,67, de 0,05 à 0,86 sur 20 mondes) : la
+  référence d'oubli ne peut pas atteindre 0,80 sur ce banc. Filtrer les cibles par cette condition la porte à 1 **par
+  construction** : c'est un contrôle, jamais un succès.
+- **Représentativité.** Au sens de la vraisemblance, v est plus typique de « F et B » que de B sur 0,81 des cibles : la
+  tension de type Linda est présente dans la plupart des items. Lue ainsi, elle tient les deux seuils de 0,80 dans 8
+  mondes sur 20 (24 sur 83). Ce n'est pas la lecture projective.
+- **Taille après filtrage sur l'oubli** (83 mondes) : 75 gardent au moins 5 cibles et 5 témoins sans oubli, 52 au moins 10.
+- **Pour une lecture qui conditionne (q₁ = P(B | F, v)), aucun filtrage n'amène E1** : f·q₁ = P(F et B | v) ≤ p.
+
+#### E1 des mémoires gelées sur les classes du banc
+
+`scripts/diag_kairos_bptt_E1_filtre.py`, `docs/results/diag_kairos_bptt_E1_filtre.json` (12 configurations calibrées,
+points de reprise relus, rien de réappris). Part des items en erreur de conjonction.
+
+| Items | modèle | référence d'oubli (f, p du modèle ; P(B \| F) vraie) |
+|---|---|---|
+| cibles avec oubli | 0,43–0,54 | 0,83–0,99 |
+| cibles sans oubli | 0,13–0,26 | 0,01–0,10 |
+| témoins avec oubli | 0,45–0,66 | 0,79–0,97 |
+| témoins sans oubli | 0,02–0,07 | 0,01–0,04 |
+
+Les deux seuils (cibles avec oubli ≥ 0,80, témoins sans oubli ≥ 0,80) sont tenus par 0 à 9 lectures sur 72.
+
+**Verdict.** Filtrer le banc retire son plafond et ne fait pas apparaître E1 : sur les items où la référence d'oubli
+dépasse 0,80, le modèle reste à 0,43–0,54. Les deux limites sont distinctes, celle du banc et celle de la lecture.
+Les erreurs du modèle suivent la condition d'oubli plus que l'étiquette cible ou témoin.
