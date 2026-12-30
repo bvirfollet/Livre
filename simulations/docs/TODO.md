@@ -431,6 +431,8 @@
   - §10.15 : essai exploratoire, transitions apprises si λ_c assez grand (`scripts/explo_kairos_E5_etape0.py`).
   - §10.16-§10.17 : pont vers E1-E3, **questions simples non calibrées** (0,186 ; marginale 0,199) ; E1-E3 non
     interprétés ; cause partielle (questions tirées de W, et états).
+  - §10.18 : diagnostic par gradient de bout en bout (`scripts/diag_kairos_bptt.py`) : les rotations à un plan
+    portent l'information (erreur 0,020 à 0,036, r ≥ 2) ; **la règle d'apprentissage locale est à changer**.
   - Ouvert : critère E5 sur une question non acquise ; première valeur non calibrable ; symbole final non contraint ;
     λ_c et questions en ligne ; valeurs intercalées ; pont vers E1-E3.
 

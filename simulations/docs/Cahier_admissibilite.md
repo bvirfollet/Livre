@@ -723,3 +723,43 @@ de p d'environ 0,05) ne suffit pas à expliquer l'écart. Les intensités des ro
 l'apprentissage. **Non séparé** : la composition par rotations elle-même, et l'apprentissage à un seul pas. Le
 diagnostic n'a qu'un réglage (pas, rang, un sous-espace par attribut). La piste n'est pas close.
 
+
+### 10.18 Diagnostic : rotations et questions apprises ensemble par gradient (2026-12-29)
+
+**Instrument, non candidat** : perte exacte sur la population (fréquences vraies, tous les ordres), rétropropagation sur
+toute la séquence, Adam ; ni en ligne ni local. Une question par attribut (un sous-espace de rang r), comme le
+mécanisme A. Quatre bras, mêmes mondes, mêmes réglages :
+
+| Bras | État après une suite de valeurs | Rôle |
+|---|---|---|
+| additif | somme normalisée de codes | **contrôle** : doit approcher le mécanisme A, sinon l'instrument est en cause |
+| plan + surprise | un plan par valeur, angle = surprise × intensité | la composition du §10.13 |
+| plan, angle fixe | idem sans surprise | sépare le rôle de la surprise |
+| rotation complète | e^(A_x) antisymétrique quelconque | sépare la restriction à un plan |
+
+Lecture fixée avant l'essai (B. Virfollet) : erreur vers 0,07, les rotations portent l'information et la règle locale est
+à changer ; vers 0,15, le réglage des rotations est en cause.
+
+#### Résultat (20 mondes × 4 initialisations, 3000 itérations)
+
+Erreur moyenne sur P(j = 1 | trois valeurs), réponse moyennée sur les six ordres ; entre parenthèses, la perte sur les
+contextes non vides (minimum exact : 0,4765).
+
+| d, r | additif (contrôle) | plan + surprise | plan, angle fixe | rotation complète |
+|---|---|---|---|---|
+| 8, 1 | 0,239 (0,754) | 0,114 (0,528) | 0,099 (0,530) | 0,237 (0,784) |
+| 8, 2 | 0,048 (0,4809) | 0,036 (0,4798) | 0,033 (0,4787) | 0,022 (0,4777) |
+| 16, 2 | 0,045 (0,4805) | 0,034 (0,4795) | 0,031 (0,4784) | 0,018 (0,4773) |
+| 16, 4 | 0,027 (0,4776) | 0,020 (0,4777) | 0,018 (0,4771) | 0,006 (0,4766) |
+
+**Verdict** (r ≥ 2) : l'erreur descend sous 0,07. **Les rotations à un plan par valeur peuvent porter l'information** ;
+c'est la façon de les apprendre qui est à changer. Elles font au moins aussi bien que les codes additifs.
+
+- Le contrôle additif (0,027 à 0,048) fait mieux que le mécanisme A (0,064 à 0,108) : une part de l'écart de A venait
+  de son apprentissage en ligne, non de ses codes.
+- **r = 1 ne conclut pas** : la rotation complète y échoue alors qu'elle contient le plan, ce qui désigne
+  l'optimisation, non la capacité.
+- La surprise n'apporte rien ici (ordre sans information) et accroît la dépendance à l'ordre.
+- **Non séparé** : dans la règle locale, les parts des questions tirées de W, du gradient à un pas et du flux en ligne.
+- E1 à E3 ne sont pas lus sur ces mémoires.
+
