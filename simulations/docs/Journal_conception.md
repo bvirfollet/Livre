@@ -1514,3 +1514,33 @@ leur structure. Non diagnostiqué : l'écart de S_div entre causes et table.
 
 **Non testé** : E2 (règle de répétition non codée, acquise par construction), E4 (contrôle), E5 (le témoin ne représente
 aucun ordre), origines et valence (flux perçu seul).
+
+## 14. Lectures de E1 sur les fréquences vraies : projection idéalisée et règle à un paramètre (2026-12-31)
+
+`scripts/diag_lectures_E1.py`, `docs/results/diag_lectures_E1.json` ; 200 mondes déjà regardés, sans modèle.
+
+**Projection successive idéalisée** (« oui » si P(F|v)·q₁ > P(B|v), q₁ entre P(B|F,v) et P(B|F)). S_div ≤ 0,50 pour tout λ :
+famille non admissible. Non couvert : un q₁ hors de cet intervalle, que des interférences peuvent produire.
+
+**Règle unique** : score(X) = P(X|v) / P(X)^α, la même pour les deux options, sans retrait de partie commune. Elle répond
+« oui » à la conjonction si c > g^α. α = 0 : probabilité ; α = 1 : confirmation (exacte sur E1, garde-fou nul). C'est la
+famille du §10.22, P(H|v)·P(v|H)^α reparamétrée, relue avec le critère et le banc actuels.
+
+| α | E1 divergents | E1 convergents | garde-fou divergents |
+|---|---|---|---|
+| 0,2 | 0,52 | 0,62 | 0,84 |
+| 0,3 | 0,53 | 0,69 | 0,75 |
+| 0,4 | 0,56 | 0,76 | 0,66 |
+| 0,5 | 0,59 | 0,82 | 0,56 |
+
+Pour α de 0,2 à 0,5, les bornes basses dépassent 0,50 partout (garde-fou convergents : 1,00). À α = 0,1, la marge est
+quasi nulle. E3 : score(B|A)/score(A|B) = [P(B)/P(A)]^(1−α), la non-réciprocité subsiste pour α < 1.
+
+**Correction des §12 et §13.** « Le témoin n'obtient E1 et le garde-fou que par aiguillage » est faux : il peut employer
+cette règle unique. Le théorème du §12 tient (aucune règle de ce type n'est **exacte** sur les deux), mais les seuils ne
+demandent pas l'exactitude. E1 et son garde-fou ne sont donc pas bloquants, et ne séparent pas non plus les structures :
+tout système qui estime P(X|v) et P(X) y accède.
+
+**Limites.** α est un paramètre libre, vu ici sur les fréquences vraies ; il serait à fixer avant une évaluation sur des
+mondes neufs. La marge est faible : quand α monte, E1 s'améliore et le garde-fou se dégrade. Qualité loin de 0,75 sur les
+divergents.
