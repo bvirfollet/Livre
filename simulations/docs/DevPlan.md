@@ -1215,6 +1215,9 @@ Critère E1 et spécification à valence contextuelle validés (§10.27, §10.28
 8 attributs recompté (`scripts/banc_E1_n8.py`, `tests/test_banc_E1_n8.py`) ; étape suivante : règle en ligne.
 Aucun préenregistrement.
 
+Mémoire à phase et mémoire à traces (journal §18-§22, `scripts/explo_phase_*_E5.py`, `explo_kana_ordre_E5.py`,
+`diag_paires_E1.py`, `explo_traces_E1_E5.py`) : exploratoires ; une seule mémoire pour E1 et E5 reste à construire.
+
 Témoins classiques en ligne (journal §13, `scripts/temoin_causes_E1.py`, `tests/test_temoin_causes_E1.py`) : faits,
 exploratoires.
 

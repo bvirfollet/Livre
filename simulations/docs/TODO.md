@@ -473,6 +473,9 @@
     garde-fou ; témoins en ligne faits (`scripts/temoin_causes_E1.py`, exploratoire) : causes meilleures sur les
     combinaisons jamais observées en début de flux, **aucun avantage de la surprise**. **Suite** : détecteur de
     changement à décider ; lecture par projections.
+  - §18-§22 (2026-12-31, exploratoire) : mémoire hermitienne à phase (ordre, E5) ; paires seules insuffisantes pour E1 ;
+    traces + similarité : E1 et E5 avec le même β, mais deux objets. **Suite** : mémoire de Hopfield moderne avec liens à
+    phase entre traces, oubli commun, rappel qui évolue.
   - §10.29 (validé) : causes cachées dans W, questions qui modifient l'état ; E2 reste bloquant (contrôle pour cette
     solution, r et q déclarés). Banc à 8 attributs recompté (`scripts/banc_E1_n8.py`) : viable. **Suite** : règle
     d'apprentissage en ligne et comparateur log-linéaire d'ordre 3.

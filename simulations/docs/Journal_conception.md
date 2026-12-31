@@ -1762,3 +1762,31 @@ qui ne suivrait pas ce principe ; des unités d'ordre supérieur.
 
 **Piste.** Une mémoire qui garde les **observations entières** comme traces (§8, §10.28 ; Hopfield moderne hermitien) porte
 les conjonctions d'ordre élevé, et la phase peut lier les traces successives. À éprouver : E1 et E5 sur la même mémoire.
+
+## 22. Mémoire à traces sur E1 et E5 avec le même β (2026-12-31, exploratoire)
+
+`scripts/explo_traces_E1_E5.py`, `docs/results/explo_traces_E1_E5.json`. Traces = observations entières, activées avec le
+poids e^(β·accords). E1 : moyenne sur les traces activées, règle du §14 (40 mondes, 41001-41040). E5 : lecture du §19, les
+éléments étant des motifs de 8 bits que la ressemblance mélange (400 mondes, σ = 2, 200 contacts).
+
+**Ce que c'est.** Une mémoire consultée, équivalente à **un pas** de Hopfield moderne : ni itération, ni énergie, ni
+attracteur. Les comptes sont tenus sur les 256 situations (table globale). La phase n'est pas dans les traces : elle est
+dans une matrice hermitienne entre éléments. E1 et E5 partagent β, **pas un même objet**.
+
+**Résultats** (α = 0,3 ; E1 divergents / convergents ; 2000 traces).
+
+| β | E1 | E5 d = 1 | E5 d = 4 | cycle |
+|---|---|---|---|---|
+| 0,5 | 0,50 / 0,50 | 0,65 | 0,83 | 0,73 |
+| 2 | 0,51 / 0,53 | 0,79 | 0,94 | 0,84 |
+| 5 | 0,55 / 0,67 | 0,81 | 0,94 | 0,85 |
+| 50 | 0,56 / 0,69 | 0,81 | 0,95 | 0,85 |
+
+- β ≥ 2 convient aux deux : pas de tension entre E1 et E5 sur ce paramètre.
+- À β grand la mémoire **est** la table des fréquences ; le passage d'E1 y est celui du §14, prévisible à la main.
+- Avec 20 traces (environ ce que laisse l'oubli η = 0,1 utilisé sur E5 ; tirage à poids égaux, pas un oubli réel) : E1
+  passe encore pour β = 2 et 3, de justesse (bornes basses 0,50 à 0,51).
+- **Faiblesse du critère** : à β = 1, des scores de 0,50 des deux côtés franchissent « borne basse > 0,50 » (0,501). Une
+  réponse presque constante peut passer.
+
+**Non fait.** Rappel itératif ; liens à phase entre traces ; oubli réel avec résidu dans la même mémoire.
