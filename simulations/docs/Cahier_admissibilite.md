@@ -97,6 +97,8 @@ supposant les éléments successifs (§8) : la relation composée n'est jamais �
 | Sans lien | paires prises dans deux chaînes différentes | contrôle | aucune préférence |
 | **Distance** | paires intérieures de la chaîne à 7 éléments : part de réponses justes aux distances 3 et 4, moins celle à la distance 2 | **critère bloquant** | borne basse à 95 % de la différence > 0 (rééchantillonnage des mondes), **le cycle restant conservé** avec les mêmes paramètres |
 
+La distance ne récompense pas l'erreur : elle demande que la sûreté du jugement dépende du parcours vécu (§10).
+
 ## 4. Critère en attente : J, conjonction sans effet d'ordre
 
 Pour des questions dont chaque réponse restreint l'état sans rien ajouter d'autre : P(F oui puis B oui) ≤
@@ -199,7 +201,7 @@ origines depuis un contexte.
 | 2026-12-31 | banc à 8 attributs, K inconnu, dépendances, changement | 5 attributs, 4 causes indépendantes | à 5 attributs, générateur identique au témoin à causes |
 | 2026-12-31 | E2 : paramètres propres déclarés ; reste bloquant | — | E2 acquis par construction par le témoin à causes |
 | 2026-12-31 | E4 : format en fréquences défini, erreur d'inclusion ; E1 limité au format standard | « l'erreur E1 diminue en fréquences » | tension apparente entre E4 et la référence de confirmation |
-| 2026-12-31 | E1 à E4 mesurés à la fin de la phase stable | non précisé | banc à changement de monde |
+| 2026-12-31 | E1 à E4 énoncés sur une distribution stationnaire (§2) ; sur le banc, mesurés juste avant le changement de monde (§7) | non précisé | banc à changement de monde |
 | 2026-12-31 | E1 : garde-fou sur les comparaisons sans inclusion | E1 sur la seule question de conjonction | le témoin à causes n'obtient la conjonction que par une règle déclarée |
 | 2026-12-31 | E5 : composition établie à la lecture ; chaîne et cycle en contrôles ; critère = effet de distance avec cycle conservé | « juste sur ≥ 80 % des chaînes (provisoire, lecture à définir) » | une table des successions avec recherche de chemin passe chaîne et cycle (journal §15) ; une règle candidate existe pour la distance, non testée |
 | 2026-12-31 | §6 : un témoin classique qui tient la liste est admissible | « un critère discriminant est alors à ajouter » | les témoins en ligne (journal §13-§14) |
@@ -207,8 +209,10 @@ origines depuis un contexte.
 
 ## 10. Points ouverts
 
-- **E5** : le critère de distance suppose des réponses parfois fausses ; un système toujours juste ne montre aucun effet
-  et ne le passe pas. Le seuil et cette conséquence sont **à relire**.
+- **E5, effet de distance** : le critère ne demande pas au système d'être imparfait ni d'imiter l'erreur pour elle-même ;
+  il reflète qu'un jugement situé, construit depuis le seul parcours d'observations vécu (sans oracle global), n'a
+  d'autre jauge que l'histoire parcourue. Un système infaillible n'échoue pas par manque d'erreur, mais parce qu'il se
+  comporte comme un oracle hors sol plutôt que comme une cognition ancrée dans son flux. Le seuil reste **à relire**.
 - **E2** : « cibles » est entendu comme celles de E1 ; la réplicabilité d'une réponse n'est pas dans la liste.
 - **Valence** : la façon dont elle module une réponse située n'est pas spécifiée.
 - **Sources** du §3 et du §4 : textes intégraux à vérifier.

@@ -1577,3 +1577,55 @@ bruit non examinés pour D.
 
 **Proposition pour le Cahier** (à valider) : E5 composition = lecture par suppositions successives, sans écriture ;
 chaîne et cycle en contrôles ; critère = effet de distance sur la chaîne de 7 **avec** le cycle conservé.
+
+## 16. Que fait chaque effet quand K_ana monte ? (2026-12-31, à la main)
+
+K_ana (manuscrit, §5) est la pression qui pousse à trancher : très faible, rien ne se cristallise ; très forte, les
+catégories se figent. **Identification proposée** (Strate 2) : à chaque pas de supposition, on tranche au lieu de
+continuer avec une probabilité qui croît avec K_ana. Le γ du §15 est la probabilité de continuer : γ = e^(−K_ana).
+
+**E5 : la direction se déduit.** Choix lu comme la part S(x, y) / [S(x, y) + S(y, x)].
+
+| K_ana | γ | cycle x → y → z → x | embranchements, bruit | effet de distance (D, §15) |
+|---|---|---|---|---|
+| très faible | → 1 | part 1/(1 + γ) → 1/2 : **on ne tranche plus** | un détour peut renverser une précédence vécue (γ > p) | présent |
+| intermédiaire | ε < γ < p | précédences conservées | précédences conservées | présent tant que γ^(m+1) > 1 − γ |
+| très fort | ≤ ε | net | le bruit à un pas l'emporte sur la chaîne : **plus de composition** | disparaît |
+
+Les deux extrêmes du manuscrit se retrouvent, avec la fenêtre ε < γ < p du §15. Prédiction : sous pression, l'effet de
+distance diminue avant que les précédences directes ne soient touchées.
+
+**E1 et E3 : couplés par α, sans lien déduit avec K_ana.** Avec la règle du §14, score(B|A)/score(A|B) =
+[P(B)/P(A)]^(1−α). Quand α monte, les erreurs de conjonction augmentent **et** l'asymétrie entre P(B|A) et P(A|B)
+diminue. Prédiction falsifiable quelle que soit la cause qui déplace α. Le sens dans lequel K_ana déplace α n'est pas
+déduit : il dépend de ce qu'on tient pour la lecture par défaut (la probabilité ou la ressemblance).
+
+**E2.** Une reprise plus forte de la réponse précédente (r) sous pression agrandirait l'effet d'ordre en gardant QQ :
+**posé**, non déduit. **E4** : rien de déduit.
+
+**État du test « un seul paramètre ».** Il n'est pas encore formulable : K_ana ne commande par déduction que E5. Il manque un
+lien entre α et γ. Sans lui, la perturbation d'état demanderait au moins deux paramètres.
+
+**Limites.** Identification γ = e^(−K_ana) choisie, non démontrée ; D est la règle candidate du §15 ; « temps limité »
+comme moyen de monter K_ana est une hypothèse expérimentale de plus.
+
+## 17. Revenir ou non sur sa réponse : une habitude qui s'écrit elle-même (2026-12-31, strate 3)
+
+**Idée** (B. Virfollet). La tendance à maintenir sa réponse quand on repose la question s'apprend tôt, par l'observation
+des autres puis par sa propre pratique ; elle n'est pas un paramètre ajouté.
+
+**Démonstration.** p = tendance à maintenir. À chaque nouvelle question, on maintient avec la probabilité p (x = 1, sinon
+0), puis l'acte vécu est appris : p ← p + η (x − p). E[p′ | p] = p ; p est borné, donc converge ; la variance du pas,
+η² p(1 − p), doit s'annuler : la limite est 0 ou 1, et la probabilité de 1 est la valeur de départ. Sans cette boucle,
+une trace ancienne s'efface en (1 − η)^t (0,2 % après 200 observations à η = 0,03).
+
+**Condition.** Les actes propres doivent dominer ce qu'on continue d'observer chez les autres ; sinon p reste entre les
+deux et l'habitude reste révisable.
+
+**Portée.** Mathématique pour la règle ; rien de nouveau dans le système (apprentissage en ligne, événement « observer »).
+Le récit de l'enfance et son application aux personnes sont à confronter à l'observation (profils adultes tranchés et
+stables attendus).
+
+**Liste d'admissibilité.** La réplicabilité n'est pas retenue (B. Virfollet) : répéter ou non dépend de l'histoire de la
+personne. À noter : les modèles quantiques usuels ne tiennent pas ensemble effet d'ordre et réplicabilité (§10.29) ; ne
+pas l'exiger lève donc une difficulté possible pour un modèle hermitien.
