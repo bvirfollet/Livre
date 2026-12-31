@@ -43,7 +43,7 @@ questions posées.
 
 | Code | Exigence | Ce que le système doit montrer | Critère | Source |
 |---|---|---|---|---|
-| E5 | Consolidation séquentielle (hétéro → auto) | apprendre d'un flux séquentiel : M capte les transitions et l'ordre temporel ; des invariants en sont extraits et consolidés dans W, sans que W soit rempli directement par des observations statiques indépendantes | deux niveaux, §10.14 (contrôle sur les faits ; critère bloquant sur la composition) ; seuils provisoires | exigence du projet |
+| E5 | Apprendre d'un flux vécu (révisé le 2026-12-30, §10.26) | rien ne s'inscrit dans W sans son origine (physique, émotionnelle, intellectuelle) ; une croyance n'y porte jamais la marque du perçu | §10.14 (contrôle sur les faits ; critère bloquant sur la composition), plus invariance des traces perçues sous supposition ; seuils provisoires | exigence du projet |
 
 E5 est une exigence d'architecture, non un effet tiré de la littérature ; il est bloquant comme E1-E4. Les seuils
 chiffrés sont des choix de ce cahier, pas des valeurs tirées de la littérature.
@@ -51,7 +51,7 @@ chiffrés sont des choix de ce cahier, pas des valeurs tirées de la littératur
 À fixer avec son critère :
 
 - ce qu'est un invariant (stable à travers quels contextes et quelles durées) ;
-- le monde séquentiel et la règle de consolidation de M vers W ;
+- le monde séquentiel et la règle d'écriture dans W (§10.26 ; remplace la consolidation de M vers W) ;
 - un témoin classique à armes égales (comptage de transitions) ;
 - **une condition que la moyenne statique ne remplit pas** : si W consolidé n'est que la moyenne temporelle des ψψ†
   du flux, il est égal au W appris directement sur les mêmes observations, quel que soit leur ordre. Le critère doit
@@ -975,6 +975,9 @@ description de Linda est construite représentative de F et non représentative 
 - Ni les effectifs ni les taux de passage de cette proposition n'ont été calculés.
 - Avec la lecture projective, les témoins à P(F | v) ≤ P(B | v) ne peuvent pas être en erreur (B est lue d'abord).
 
+**Défaut constaté après essai (§10.24).** Ignorer B (P(F | v) comparé à P(F)) donne 1,00 et 1,00 par construction : les
+taux E1 bruts sur ces items ne montrent pas qu'une lecture conditionne sur B.
+
 ### 10.23 E1 sur les items révisés, mémoires gelées (2026-12-30)
 
 Définition du §10.22 validée par Bertrand avec κ = 1,5, figée avant tout calcul. Rien de réappris.
@@ -1016,4 +1019,186 @@ mémoires, items et règle ; B est supposé en appliquant sa rotation apprise au
   La perte du §10.18 ne contraint que les réponses après observation, jamais un état projeté.
 - **Portée.** Choisi après coup : c'est un diagnostic, non un résultat de E1. Les états v puis B figuraient dans la perte :
   il lit une fréquence apprise, sans généralisation. La lecture par rotation n'est plus l'opération de E2 et E3.
+
+### 10.24 Projeter ou simuler : analyse à la main (2026-12-30, sans code)
+
+#### Défaut du banc révisé
+
+Ignorer B, c'est-à-dire comparer c = P(F | v) à g = P(F), donne 1,00 sur les cibles et 1,00 sur les témoins **par
+construction** (cible : P(F | v) ≥ 1,5·P(F) ; témoin : P(F | v) ≤ P(F)). C'est mieux que la référence exacte
+(0,92–0,93 ; 0,80–0,82). La définition proposée au §10.22 contient un séparateur marginal : un taux E1 élevé sur ce
+banc ne montre pas qu'une lecture conditionne sur B. Seuls les items **discriminants** le montrent (cibles où c ≤ g,
+environ 0,07 ; témoins où c > g, environ 0,20) : ignorer B y obtient 0.
+
+#### Trois opérations
+
+| Opération | déclencheur | modifie l'état | propriété |
+|---|---|---|---|
+| lire ‖Π_j ψ‖² | évaluation sans réponse | non | |
+| répondre : ψ → Π_j ψ normé | question posée et répondue | oui | idempotente |
+| observer ou supposer : ψ → R_x ψ | information donnée | oui | réversible, non idempotente |
+
+#### Conséquences de la distinction
+
+- **E1.** La conjonction écrite avec R vaut p·‖Π_F R_B ψ‖² ≤ p : **jamais d'erreur**. Avec Π : 0,17–0,32. E1 ne vient ni
+  de Π ni de R, mais de la règle de décision c > g (§10.22), troisième ingrédient, qui choisit de supposer B.
+- **E2.** QQ est une identité de deux projecteurs : conservée tant que répondre est Π. Si Π conditionnait exactement,
+  P_{F d'abord}(B) = P(F)·P(B | F) + P(¬F)·P(B | ¬F) = P(B) : l'écart d'ordre serait nul. **E2 exige que Π ne conditionne
+  pas.** Remplacer Π par R après une réponse, avec un R calibré, supprime E2 et ne garantit plus QQ hors calibration.
+  L'erreur de 0,23–0,30 n'est donc pas à corriger sur Π.
+- **E3.** Lu sur W par Π : inchangé. Lu sur R_B ψ₀ : il devient la non-réciprocité bayésienne (taux de base inégaux), que
+  donne toute table de fréquences. La référence g (W ou R_B ψ₀) est à figer.
+- **E5.** L'enchaînement (§10.14, contrôle) est déjà la composition : une lecture choisit le symbole, R l'applique. La
+  distinction ne change ni le critère ni la lecture des questions tirées de W.
+- **Unité.** La règle « question → Π, information → R » est unique et déclenchée par la tâche pour E2, E3 et E5. Pour E1
+  elle ne suffit pas : B n'est pas donné dans la question.
+- **Comparateur.** Table de fréquences et règle c > g : 0,93 ; 0,80. Par cette voie, les projecteurs n'ajoutent rien à
+  E1 ; leur apport propre reste E2 et QQ.
+
+#### Pourquoi 0,94–0,97 et 0,79–0,86
+
+- Sur les 15 mondes des mémoires, la référence exacte tient les deux seuils dans 9 (36 lectures sur 60) ; les 29 sur 55
+  portent sur d'autres graines.
+- La mieux calibrée (complete 16, 4 ; erreur sur c 0,026) coïncide presque avec la référence : 0,95 ; 0,82 ; 36/60.
+- Des configurations moins bien calibrées la dépassent (jusqu'à 44/60). Un bruit symétrique rapprocherait les deux taux
+  de 0,5 ; les voir monter indique un écart orienté. **Hypothèse non vérifiée** : un conditionnement incomplet sur B tire c
+  vers P(F | v), donc vers l'étiquette de l'item. Ce dépassement ne serait pas un mérite.
+
+#### Test proposé (non lancé)
+
+Question ouverte : R_B conditionne-t-elle dans des contextes jamais appris ?
+
+- **Retrait.** Mémoires neuves (les gelées restent intactes). Pour chaque monde, des ensembles {v, B} tirés d'avance sont
+  retirés de la perte au niveau 4. Correction (§10.25) : la case (v, B, F) reste observée par d'autres contextes.
+- **Lecture figée.** c = ‖Π_F R_B ψ_v‖², g = ‖Π_F R_B ψ₀‖² ; la projection est lue à côté.
+- **Comparateurs à information égale.** Maximum d'entropie ajusté sur les fréquences vues (il n'ignore que l'interaction
+  d'ordre 5) ; « ignorer B », c = P(F | v).
+- **Critères.** Erreur |c − P(F | v, B)| sur les ensembles retirés ; accord avec la référence **sur les items
+  discriminants**. Les taux E1 bruts sont rapportés, non retenus comme critère.
+- **Mondes.** Graines retenues non encore utilisées (40 des 55), régime exploratoire ; seuils figés au préenregistrement
+  seulement ensuite.
+- **Ce que la structure impose déjà.** ψ(v, B) = R_B ψ_v : la réponse sur un ensemble retiré est fixée par une rotation
+  apprise ailleurs. Une isométrie ne peut ni rapprocher ni écarter les états selon v, ce qu'un conditionnement fait en
+  général : la réussite n'est pas acquise.
+
+### 10.25 R_B hors apprentissage : protocole (écrit avant tout calcul)
+
+Validé par Bertrand. `scripts/diag_kairos_horsdist.py`. Régime exploratoire.
+
+**Correction du §10.24.** Retirer le contexte {v, B} ne retire pas P(F | v, B) : la case (v, B, F) est observée par
+d'autres contextes de 4 valeurs (v et F, question sur B). Le maximum d'entropie y vaut alors la valeur exacte. D'où deux
+régimes :
+
+| Régime | retiré de la perte | ce que le test demande | maximum d'entropie |
+|---|---|---|---|
+| partiel (validé) | 20 des 80 ensembles de 4 valeurs, tirés par monde (graine 10 000 + monde) | composer R_B avec un contexte jamais présenté | exact |
+| total (ajouté) | tous les contextes de 4 valeurs | extrapoler à une 4ᵉ observation ; aucune case d'ordre 5 n'est vue | interaction d'ordre 5 nulle |
+
+- **Mondes** : les 40 graines retenues par les items révisés et non encore utilisées, 2 initialisations ; les 12
+  configurations calibrées.
+- **Lecture figée** : c = ‖Π_F ψ‖² après v (6 ordres, moyenne) puis B ; g = ‖Π_F R_B ψ₀‖² ; « F et B » si c > g.
+  Contrôle : c et g par projection (§10.22).
+- **Comparateurs** : maximum d'entropie sur les mêmes fréquences (IPF) ; ignorer B.
+- **Critères** : erreur |c − P(F | v, B)| sur les combinaisons retirées ; accord avec la référence sur les seuls items
+  divergents (ignorer B y vaut 0, le hasard 0,5, la référence 1). Piste viable si l'accord dépasse nettement 0,5 sur les
+  cibles **et** sur les témoins. Les taux E1 bruts sont informatifs.
+
+#### Cadre « réorientation réversible » et prédictions (écrit pendant le calcul, avant lecture des résultats)
+
+- **Isométrie, précision du §10.24.** c(v) = ⟨ψ_v, R_Bᵀ Π_F R_B ψ_v⟩ est la lecture d'un autre projecteur : les écarts
+  lus peuvent différer des écarts de P(F | v). La contrainte est la borne |c(v) − c(v′)| ≤ (1 − ⟨ψ_v, ψ_v′⟩²)^½ ; des
+  états assez séparés la satisfont. L'isométrie seule n'interdit pas le conditionnement sur un nombre fini de contextes.
+- **Mélanges.** Sur ρ = Σ w_v ψ_v ψ_vᵀ, la lecture après R_B donne Σ w_v c(v) ; conditionner donne
+  Σ w_v P(B | v) c(v) / Σ w_v P(B | v). Une rotation ne repondère pas les composantes : elle ne sélectionne pas.
+- **Rang.** Pour une rotation d'un seul plan, R_Bᵀ Π_F R_B − Π_F est de rang au plus 4. La rotation complète n'a pas cette
+  limite. Sur les contextes appris (§10.23, taille 16, 4) : erreur sur c 0,026 (complète), 0,062 (plan).
+- **Prédictions.** (1) partiel : erreur sur les retirés proche de celle des appris ; (2) total : erreur plus grande ;
+  (3) rotation complète meilleure que plan ; (4) le bras additif, qui n'est pas une rotation, est le témoin du cadre :
+  s'il fait aussi bien, la réversibilité n'est pas ce qui produit le résultat.
+- **Comparateur à classes cachées (ajouté à la demande de Bertrand, défini avant lecture des résultats ; lancé après le
+  run).** `scripts/diag_kairos_horsdist_classes.py` : mélange de K classes ajusté sur les mêmes fréquences que le maximum
+  d'entropie. K = 4 connaît la forme du monde (borne, non comparateur à information égale) ; K = 8 ignore le nombre de
+  classes.
+
+### 10.26 E5 révisé : ce qui écrit dans W (2026-12-30, formulation validée par Bertrand, critère non figé)
+
+**Formulation antérieure** (2026-12-29) : « M capte les transitions et l'ordre temporel ; des invariants en sont extraits
+et consolidés dans W, sans que W soit rempli directement par des observations statiques indépendantes. » Elle laissait
+une déduction écrire des faits.
+
+**Formulation retenue** (révisée le 2026-12-30). Apprendre d'un flux vécu. **Rien ne s'inscrit dans W sans son origine**,
+physique, émotionnelle ou intellectuelle. Une croyance peut s'y inscrire, mais **jamais sous la marque de ce qui a été
+perçu**. **M** porte les transitions et les invariants supposés.
+
+**Formulation validée plus tôt le même jour, remplacée** : « W n'enregistre que ce qui est arrivé. M porte les transitions
+et les invariants supposés, que l'intelligence peut enrichir hors du vécu. Aucune supposition n'écrit dans W. »
+
+| Régime | poids d'écriture dans W |
+|---|---|
+| 1. supposition, récit (R aller-retour) | jamais sous la marque « perçu » ; inscription possible sous la marque « intellectuelle », poids à fixer |
+| 2. vécu et attendu (surprise ≈ 0) | poids de base w₀ |
+| 3. vécu et surprenant | w₀ + β·s, s = −log P |
+
+Les poids des régimes 2 et 3 portent sur les traces perçues. Le rejeu (sommeil) conserve la marque d'origine de la trace.
+
+**Critères.** Niveau 1 (faits, contrôle) et niveau 2 (paire (b, d), lue sans écrire, bloquant) : §10.14, lecture du niveau 2
+toujours à corriger. Ajout : **test unitaire**, une suite quelconque de suppositions laisse les traces perçues
+inchangées (à écrire avec la règle d'écriture, qui n'est pas encore implémentée).
+
+**Deux conséquences, établies à la main.**
+
+- Avec β > 0, W ne donne plus exactement les fréquences : elle surpondère le rare. Pour une observation de probabilité
+  0,9, avec β = w₀, la fréquence écrite est 0,75. E3 et les questions tirées de W lisent cette W. β/w₀ est à fixer
+  avant essai, sans regarder E1-E4.
+- Dans un monde stationnaire, une fois les prédictions stables, s ne dépend plus que de la fréquence : le poids de l'ordre
+  sur W s'efface avec la longueur du flux. Il pèse pendant l'apprentissage et après un changement du monde.
+
+**À fixer** : β/w₀ ; au rejeu, poids repris du moment vécu (non recalculé) et nombre de rejeux ; poids des croyances
+(confiance accordée au récit, besoin touché) ; ce que lisent E3 et les questions (traces perçues seules, ou tout W).
+
+#### Critique ouverte (B. Virfollet) : la valence manque
+
+s = −log P n'a pas de signe : déception et bonne surprise de même probabilité écrivent le même poids. Un poids signé
+w = w₀ + β₊·s (mieux qu'attendu) ou w₀ + β₋·s (pire qu'attendu) demande une **valeur** des issues, que la description du
+monde ne donne pas. La littérature n'oriente pas le signe de façon uniforme : négativité de l'impact (Baumeister et al.
+2001, *Rev. Gen. Psychol.* 5) ; mise à jour plus forte pour les nouvelles favorables sur soi (Sharot, Korn et Dolan 2011,
+*Nat. Neurosci.* 14) et pour les résultats meilleurs qu'attendu dans une tâche de choix (Lefebvre et al. 2017, *Nat. Hum.
+Behav.* 1). Références identifiées, textes non relus. Deux places possibles : dans l'écriture de W (les fréquences crues
+sont alors déformées) ou dans la décision (fréquences intactes, choix déplacés). Non tranché ; β₊ et β₋ à ne pas régler
+sur un effet visé.
+
+#### Résultats (2026-12-30)
+
+`docs/results/diag_kairos_horsdist.json` (24 entraînements : 12 configurations × 2 régimes, 40 mondes neufs, 2
+initialisations) et `diag_kairos_horsdist_classes.json`. Divergents : accord avec la référence, cibles / témoins.
+
+| Lecture (régime total) | erreur sur c | divergents |
+|---|---|---|
+| classes cachées, K = 4 (borne) | 0,005 | 0,94 / 0,97 |
+| classes cachées, K = 8 | 0,010 | 0,89 / 0,97 |
+| maximum d'entropie | 0,022 | 0,91 / 0,91 |
+| rotation complète (16, 4) | 0,066 | 0,69 / 0,64 |
+| rotation complète (16, 2) ; (8, 2) | 0,087 ; 0,085 | 0,73 / 0,50 ; 0,64 / 0,59 |
+| rotation d'un plan (6 configurations) | 0,075–0,125 | 0,41–0,61 / 0,44–0,61 |
+| additif (3 configurations) | 0,085–0,119 | 0,26–0,39 / 0,59–0,60 |
+| ignorer B | 0,171 | 0 / 0 |
+| projection (12 configurations) | 0,26–0,31 | 0,35–0,62 |
+
+- **Critère.** Rotation complète (16, 4), moyenne des deux côtés 0,67 (intervalle à 95 % par rééchantillonnage des
+  mondes : 0,57–0,76) ; (16, 2) 0,62 ; (8, 2) 0,61 ; plan_surprise (16, 4) 0,51 ; additif 0,49. « Nettement au-dessus de
+  0,5 » n'était pas chiffré : signal réel et modeste, piste non validée. La moyenne et les intervalles sont ajoutés après
+  coup ; 12 configurations lues, sans correction de multiplicité.
+- **Régime partiel** (rotation complète 16, 4) : erreur sur c 0,028 sur les combinaisons apprises, 0,050 sur les
+  retirées ; divergents retirés 0,61 / 0,76 (18 et 80 items seulement). Maximum d'entropie exact ; classes cachées
+  0,001–0,002.
+- **Prédictions.** Erreur plus grande en régime total : tenue. Complète meilleure que plan : tenue, de peu. Erreur sur les
+  retirés proche de celle des appris : non tenue pour la meilleure configuration. Additif : proche en erreur, au hasard
+  sur les divergents ; la rotation complète fait ce que l'addition ne fait pas.
+- **E1 bruts** (information) : 0,89–0,97 / 0,80–0,91 pour les rotations et l'additif, contre 1,00 / 1,00 pour
+  « ignorer B ».
+- **Instrument.** La première perte du comparateur à classes cachées était biaisée en régime partiel (cases retenues
+  comptées en nombre inégal ; écart d'ajustement 0,027). Corrigée et régime partiel relancé ; le régime total n'était pas
+  touché.
+- **Lecture.** Le bon invariant retrouve ce qui n'a jamais été observé (0,005) : l'information est dans les fréquences
+  d'ordre 4. R_B en tire une partie, non l'essentiel.
 

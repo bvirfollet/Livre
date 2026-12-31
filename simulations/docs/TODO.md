@@ -444,6 +444,13 @@
   - §10.23 : items révisés (κ = 1,5) : confirmation par projection 0,56-0,70 / 0,58-0,74 ; référence exacte tenant les
     deux seuils dans 29 mondes sur 55 (critère 22/30 non atteint même exactement). Cause côté modèle : **la projection ne
     conditionne pas item par item**. E4 non décidé.
+  - §10.24 (à la main) : E2 exige que la projection ne conditionne pas ; **le banc révisé contient un séparateur
+    marginal** (ignorer B donne 1,00 / 1,00). Test hors apprentissage de R_B proposé, **à valider**.
+  - §10.25 : R_B hors apprentissage : seule la rotation complète conditionne en partie (divergents 0,69 / 0,64 en
+    (16, 4) ; maximum d'entropie 0,91 ; classes cachées 0,94-0,97). Additif au hasard. Piste non validée.
+  - §10.26 : **E5 révisé et validé** (W garde l'origine de chaque trace ; une croyance n'y passe jamais pour du perçu ;
+    perçu : poids w₀ + β·surprise). À fixer : β/w₀, rejeu, lecture
+    du niveau 2 ; test unitaire à écrire avec la règle d'écriture.
   - Ouvert : critère E5 sur une question non acquise ; première valeur non calibrable ; symbole final non contraint ;
     λ_c et questions en ligne ; valeurs intercalées ; pont vers E1-E3.
 
