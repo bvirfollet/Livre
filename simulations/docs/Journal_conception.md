@@ -1696,3 +1696,39 @@ système à résidu passe le critère de distance au début puis le perd : l'âg
 
 **Non fait.** K_ana (transition dissipatif / cohérent) n'intervient pas ; un nœud par élément ; diagonalisation et
 normalisation globales.
+
+## 20. K_ana et la lecture de l'ordre dans la mémoire à phase (2026-12-31, exploratoire)
+
+`scripts/explo_kana_ordre_E5.py`, `docs/results/explo_kana_ordre_E5.json`. K_ana règle la dissipation de l'état (manuscrit,
+H_eff) : ψ(T) ∝ e^((K − i)HT) ψ₀, T = 5, mémoire fixée. Trois départs : indice (les deux éléments demandés), uniforme,
+spontané (aléatoire). 400 mondes ; bruit de phase σ = 2, 200 contacts par paire, sans résidu.
+
+**Traces bruitées, départ spontané.**
+
+| K | d = 1 | d = 2 | d = 3 | d = 4 | cycle |
+|---|---|---|---|---|---|
+| 0 | 0,52 | 0,49 | 0,49 | 0,51 | 0,51 |
+| 0,1 | 0,68 | 0,56 | 0,53 | 0,50 | 0,75 |
+| 0,4 | 0,79 | 0,76 | 0,72 | 0,67 | 0,83 |
+| 0,8 | 0,80 | 0,85 | 0,85 | 0,85 | 0,83 |
+| 6,4 | 0,83 | 0,91 | 0,95 | 0,98 | 0,83 |
+
+**Constats.**
+- K nul : au hasard depuis un état spontané, **on ne tranche pas** (manuscrit, K_ana très faible). Avec un indice, les
+  paires adjacentes restent lisibles (0,67), les plus lointaines non (0,48).
+- K faible à moyen : l'exactitude **décroît** avec la distance. K grand : elle **croît**. Le basculement se fait vers K = 0,8,
+  comparable à l'écart spectral de la chaîne (0,43 × T = 2).
+- Traces exactes : mêmes erreurs à K faible (relaxation inachevée), aucune à K grand. La relaxation inachevée est une
+  seconde source d'erreurs, mais elle donne l'effet inverse : elle ne remplace pas la gigue de phase.
+- La courbe en cloche du manuscrit n'apparaît que d'un côté : un K très grand ne dégrade rien ici. Une dynamique linéaire
+  n'a pas de quoi « figer les catégories ».
+
+**Prédiction.** Moins de temps (T plus court, ce qui réduit K·T) : les paires lointaines se perdent les premières, les
+paires adjacentes résistent ; l'effet de distance s'atténue puis s'inverse.
+
+**Contradiction avec le §16, à noter.** Au §16 (lecture par suppositions successives), un K_ana fort empêchait de composer.
+Ici, un K_ana fort achève la relaxation et compose mieux. Les deux modèles s'accordent sur l'effet d'un temps court, non
+sur le sens de K_ana : le §16 posait γ = e^(−K_ana) par choix, et ce choix ne vaut pas pour la mémoire à phase.
+
+**Non testé.** K_ana à l'écriture (rôle de couplage plastique) ; dynamique non linéaire ; durée T autre que 5 ;
+diagonalisation globale.
