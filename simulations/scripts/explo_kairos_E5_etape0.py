@@ -1,6 +1,6 @@
 """Étape 0 exploratoire : la règle du §10.13 apprend-elle les transitions locales d'une chaîne et d'un cycle ?
 
-Analyse préalable et prédictions : docs/Cahier_admissibilite.md §10.15. Graines jetables, sans seuil.
+Analyse préalable et prédictions : docs/Journal_conception.md §10.15. Graines jetables, sans seuil.
 Mémoire : un plan (a, b) et une intensité par symbole ; W par symbole ; surprise -log(P + PLANCHER), kappa = 1
 (absorbé par l'intensité apprise).
 *Approximation numérique provisoire* : les questions sont tirées par diagonalisation exacte de D_v.

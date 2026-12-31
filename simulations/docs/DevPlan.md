@@ -1195,7 +1195,10 @@ code ; première étape prévue = phase 0 (cartographie, descriptive), puis gard
 
 ### Recherche — Kairos et E5 (2026-12-29)
 
-`docs/Cahier_admissibilite.md` §10.9 à §10.15. Équivalence projection / conditionnement et interférence cibles-témoins
+*Depuis le 2026-12-31 : exigences dans `docs/Cahier_admissibilite.md` ; les §10.x cités ci-dessous sont ceux de
+`docs/Journal_conception.md`.*
+
+`docs/Journal_conception.md` §10.9 à §10.15. Équivalence projection / conditionnement et interférence cibles-témoins
 (§10.9-§10.10, `scripts/diag_mecanisme_A_etape0.py`) ; Kairos à un générateur écarté pour la séparation de E1
 (§10.11-§10.12) ; un générateur par valeur observée et critère E5 (§10.13-§10.14, critère non figé) ; essai exploratoire
 des transitions locales (§10.15, `scripts/explo_kairos_E5_etape0.py`, `docs/results/explo_kairos_E5_etape0.json`) ; pont
@@ -1208,18 +1211,19 @@ Comparaison des options et renormalisation locale (§10.22, sans code) ; items r
 gelées (§10.23, `scripts/diag_kairos_bptt_E1_confirmation.py`, `..._E1_conditionnement.py`).
 Analyse Π contre R (§10.24, sans code) ; R_B hors apprentissage (§10.25, `scripts/diag_kairos_horsdist.py`,
 `..._horsdist_classes.py`) : signal modeste pour la seule rotation complète ; E5 révisé (§10.26).
-Critère E1 et spécification à valence contextuelle validés (§10.27, §10.28) ; étape suivante : règle locale.
+Critère E1 et spécification à valence contextuelle validés (§10.27, §10.28). Étape 3 spécifiée (§10.29) ; banc à
+8 attributs recompté (`scripts/banc_E1_n8.py`, `tests/test_banc_E1_n8.py`) ; étape suivante : règle en ligne.
 Aucun préenregistrement.
 
 ### Recherche — Mécanisme A, étape 0 (2026-12-29)
 
 Étape 0 du mécanisme A, réel (`scripts/explo_mecanisme_A_etape0.py`, `scripts/diag_mecanisme_A_etape0.py`) : E1 non
-produit (0/160 à la perte la plus basse) ; piste non close. Détail : `docs/Cahier_admissibilite.md`, §10.7 et §10.8.
+produit (0/160 à la perte la plus basse) ; piste non close. Détail : `docs/Journal_conception.md`, §10.7 et §10.8.
 
 ### Recherche — Composant E1-E3, étape 0 (2026-12-29)
 
 Test de composant statique E1-E3 (`scripts/explo_composant_E1E3_etape0.py`, graines jetables 1-200) : résultat
-négatif, 0 à 2 mondes sur 83 pour L2, 8 pour C. Détail : `docs/Cahier_admissibilite.md`, §10.6.
+négatif, 0 à 2 mondes sur 83 pour L2, 8 pour C. Détail : `docs/Journal_conception.md`, §10.6.
 
 ### Recherche — Grande dimension, duel à lecture unique (2026-12-29)
 

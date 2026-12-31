@@ -1,4 +1,4 @@
-"""Étape 0 exploratoire du test de composant statique E1-E3 (docs/Cahier_admissibilite.md, §10).
+"""Étape 0 exploratoire du test de composant statique E1-E3 (docs/Journal_conception.md, §10).
 
 Graines jetables 1-200, aucun seuil figé. Les seuils du §3 ne servent qu'à décrire les résultats.
 """

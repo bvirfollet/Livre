@@ -1,4 +1,9 @@
-# Cahier d'admissibilité cognitive (version 1)
+# Journal de conception (architectures candidates, diagnostics, résultats)
+
+> **Séparé le 2026-12-31** de `Cahier_admissibilite.md`, qui porte désormais seul les exigences et les seuils. Ce journal
+> garde le texte d'origine et sa numérotation : un renvoi « Cahier §10.x » (scripts, `TODO.md`, `DevPlan.md`) se lit ici.
+> Les §1 à §6 ci-dessous sont la version 1 du cadre, **conservée pour mémoire : elle n'est plus en vigueur**.
+> Les décisions du jour de la séparation sont au §11.
 
 > **Revue du 2026-12-29** (`Revue_protocoles_2026-12-29.md`) : témoin C à préciser ; les identités sont des contrôles.
 
@@ -150,7 +155,7 @@ Faits démontrés (vérifiés numériquement ; à placer en tests avant tout cod
 
 | | Invariant | Raison |
 |---|---|---|
-| I1 | poids de Hebb symétriques, positifs, de trace 1 | ρ est un état ; aucune divergence |
+| I1 | poids de Hebb hermitiens (symétriques dans le cas réel), semi-définis positifs, de trace 1 | ρ est un état ; aucune divergence |
 | I2 | mise à jour linéaire en ψψ†, sans itération exponentielle | la limite est le second moment, pas son seul vecteur dominant |
 | I3 | les questions viennent de la mémoire apprise (§2) | aucun angle réglé à la main |
 | I4 | mêmes hyperparamètres pour tous les attributs, effets et mondes | §1 |
@@ -1246,6 +1251,9 @@ reformuler à son étape.
 
 ### 10.28 Spécification minimale du §10.26 : valence contextuelle (2026-12-31, validée)
 
+*Depuis le 2026-12-31 : la pondération β·s est la variante « surprise-trace » (§11.3) ; β unique pour tous les effets
+(§11.2), ce qui annule « E1 évalué avec β = 0 » ci-dessous.*
+
 **Mémoire.** Chaque trace garde son observation x, son origine, son contexte d'écriture C et son poids. Le rejeu conserve
 les quatre. Une relecture ne réécrit jamais une trace.
 
@@ -1266,8 +1274,8 @@ contexte à consignes données. Par défaut β₊ = β₋ ; variante séparée �
 **Lecture.** Factuelle (A, défaut) : traces p, sans valence. Située (B, depuis C') : p + e + i avec δ_C'. La façon dont
 δ_C' module la réponse, et le rôle de la valence comme signal d'erreur sur i (troisième facteur), relèvent de l'étape 3.
 
-**Fréquences.** Avec β > 0, p apprend q ∝ p·(w₀ + β·s) et non les fréquences du monde. E1 (§10.27) est évalué avec
-β = 0 ; β > 0 est une variante rapportée.
+**Fréquences.** Avec β > 0, p apprend q ∝ p·(w₀ + β·s) et non les fréquences du monde. ~~E1 (§10.27) est évalué avec
+β = 0 ; β > 0 est une variante rapportée.~~ *(Annulé le 2026-12-31 : un seul β pour E1 à E5, §11.2.)*
 
 **Deux erreurs distinctes.** L'écart à la prédiction dit que le réel dit non ; la valence dit que le point de vue présent
 n'est pas servi. Les deux peuvent orienter la recherche ; seule la première juge de la justesse.
@@ -1287,7 +1295,11 @@ séparées. Le critère ouvert de E5 reste le niveau 2 (§10.14), à figer avec 
 **Contrainte transmise à l'étape 3.** La structure lue en A est apprise sur p seul, y compris si des causes cachées sont
 partagées entre origines.
 
-### 10.29 Étape 3 : causes cachées, questions qui modifient l'état (2026-12-31, PROPOSÉ, à valider)
+### 10.29 Témoin classique : causes cachées et questions qui modifient l'état (2026-12-31)
+
+*Reclassé le 2026-12-31 (§11.4) : ce modèle est un **témoin classique**, non le modèle candidat. Sa modulation de η par
+la surprise est la variante « surprise-pas » (§11.3). Le « R » de cette section est la lecture sans écriture, non la
+supposition (§11.1).*
 
 #### Ce qui produit E2, à la main
 
@@ -1352,3 +1364,94 @@ Les effectifs d'items divergents sont à recompter sur ces mondes avant tout app
 3. Après le changement : η modulé par la surprise récupère en moins d'observations qu'un η constant réglé.
 
 Une table de fréquences avec oubli est rapportée comme repère (connaissance globale, hors modèle).
+
+#### Recompte du banc à 8 attributs (2026-12-31, fréquences vraies, sans modèle)
+
+`scripts/banc_E1_n8.py`, `docs/results/banc_E1_n8.json`, 200 mondes (graines 30001-30200), 0,3 s pour les effectifs.
+Dépendances : dans chaque cause, 2 paires disjointes, marginales conservées, intensité uniforme entre 0,3 et 0,8 de la
+borne, signe tiré au sort. Ces valeurs sont des choix de ce banc.
+
+| Items | total | médiane par monde | min – max |
+|---|---|---|---|
+| cibles divergentes | 5 237 | 18 | 0 – 184 |
+| cibles convergentes | 55 839 | 252 | 12 – 1 011 |
+| témoins divergents | 40 545 | 194 | 15 – 448 |
+| témoins convergents | 156 362 | 762 | 208 – 1 982 |
+
+Les 200 mondes sont retenus (≥ 10 cibles et ≥ 10 témoins) ; 181 ont au moins un divergent de chaque côté. Le minimum de
+100 divergents par côté est atteint dès 4 mondes : le nombre de mondes sera fixé par la précision du rééchantillonnage
+et non par ce minimum.
+
+| Raccourci | S_div | S_conv |
+|---|---|---|
+| P(F\|v) > P(B\|v) | 0,41 | 0,67 |
+| P(F\|v) > P(F\|B) | 0,14 | 0,97 |
+| P(F\|v) > 0,5 | 0,23 | 0,82 |
+| toujours oui | 0,50 | 0,50 |
+
+Aucun ne dépasse 0,50 des deux côtés. Ces graines ont été regardées : l'évaluation se fera sur d'autres. Le changement
+de monde en cours de flux n'intervient pas dans ce recompte.
+
+## 11. Décisions de la séparation (2026-12-31, validées)
+
+### 11.1 Six événements
+
+| Événement | État courant | Écriture en mémoire |
+|---|---|---|
+| lire | inchangé | aucune |
+| supposer | copie hypothétique, jetée | aucune |
+| répondre | réponse ajoutée, marquée « répondue » | aucune |
+| adopter | inchangé | origine intellectuelle |
+| observer (vécu) | observation ajoutée | perçu, et émotionnel si la valence n'est pas nulle |
+| rejouer | inchangé | origine conservée |
+
+Correction de vocabulaire : au §10.24, « observer ou supposer » réunit sous R deux événements distincts ; au §10.29,
+« R » désigne « lire ». Le mot « Kairos » a trois sens (§10.11 : phase atteinte à l'événement ; §10.13 : angle
+proportionnel à la surprise ; §10.29 : écriture d'une observation vécue). Le Cahier ne l'emploie pas.
+
+### 11.2 Un seul β
+
+La pondération par la surprise, quand un modèle en a une, a la même valeur pour E1 à E5. Son coût éventuel sur E1 fait
+partie du résultat.
+
+### 11.3 Deux variantes de la surprise
+
+| Variante | Où agit la surprise s | Ce qui reste | Sections |
+|---|---|---|---|
+| **surprise-trace** | poids de la trace, w₀ + β·s | le poids est gardé avec la trace et repris au rejeu | §10.26, §10.28 |
+| **surprise-pas** | pas d'apprentissage η(s) de l'observation courante | rien n'est gardé avec la trace | §10.29 |
+
+Les deux déforment les fréquences apprises d'un monde stationnaire : à l'équilibre, chaque observation compte en
+proportion de p·f(s).
+
+**Antécédents** (recherche dans les autres branches et dans ce journal).
+
+- Branche **locale** `dev/k-ana-faible-transfert-unitaire` (non poussée), `scripts/spike_holographic_novelty.py`, commits
+  `b495dba` et `664b9ac` (2026-10-28) : écriture η = max(η_min, (1 − F)^p), F = recouvrement entre la prédiction de la
+  mémoire et l'observation (proposition de Gémini). C'est une variante surprise-pas. Sur une trajectoire à un rebond :
+  le maximum de η localise le rebond ; **sans plancher η_min le régime stable cesse d'être écrit** (fidélité en vol libre
+  tardif −0,05 et 0,46, contre 0,78 et 0,76 avec η_min = 0,01) ; une mémoire muette au point de lecture avait été comptée
+  comme surprise maximale (corrigé). La nouveauté comptée par répétition (poids 1/compteur) échoue : elle privilégie le
+  premier instant de chaque régime.
+- Même branche, 2026-10-29 : la surprise en marche avant ne permet pas de choisir un pivot de rétrodiction.
+- §10.12 : une mémoire pondérée par la surprise définit une loi g·P cohérente, sans erreur de conjonction.
+- §10.19 et §10.25 : sur des mondes stationnaires où l'ordre n'informe pas, un angle piloté par la surprise n'apporte
+  rien.
+
+### 11.4 Statut du §10.29
+
+Témoin classique. Il ne contient ni mémoire spatio-temporelle M, ni dynamique unitaire ou dissipative. S'il passe toute la
+liste E1 à E5, la liste ne distingue pas un modèle hermitien d'un modèle classique, et un critère qui les distingue sera à
+ajouter par révision datée.
+
+### 11.5 Portée des énoncés sur les phases
+
+- §10.0 : « les phases ne jouent aucun rôle » vaut pour le codage additif à codes orthonormés, statique.
+- §10.10 et §10.11 : des projecteurs, la règle de Born et une évolution unitaire en ℂ^d se réécrivent dans ℝ^{2d} : à
+  dimension doublée, le complexe n'ajoute rien de représentable. Cela ne dit rien d'une comparaison à nombre de paramètres
+  égal, de ce que l'apprentissage trouve sous contrainte de structure, ni de la partie dissipative de M, que A = −Aᵀ ne
+  contient pas.
+
+### 11.6 Invariants I1 à I5
+
+Ils contraignent la famille à projecteurs du §10 et restent dans ce journal. I1 a été reformulé en poids hermitiens.

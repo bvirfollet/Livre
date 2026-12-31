@@ -1,6 +1,6 @@
 """Étape 0 exploratoire : après apprentissage sur le flux (§10.13), mémoire gelée, lecture de E1 à E3.
 
-Analyse préalable : docs/Cahier_admissibilite.md §10.16. Graines jetables, aucun seuil ajusté.
+Analyse préalable : docs/Journal_conception.md §10.16. Graines jetables, aucun seuil ajusté.
 *Approximations numériques provisoires* : diagonalisation exacte, questions rafraîchies tous les RAFRAICHI pas,
 d et r fixés ; fréquences vraies pour les items et l'évaluation.
 

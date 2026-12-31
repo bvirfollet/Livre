@@ -424,7 +424,8 @@
 - [x] **Revue corrective des protocoles (2026-12-29)**, `docs/Revue_protocoles_2026-12-29.md` : elle prime sur les
   lectures ci-dessous (C4 et veto de la v2 vides ; H1 et H2 du graphe sont des contrôles ; voie A en exploration).
 
-- [ ] **Kairos et E5 (2026-12-29)**, `docs/Cahier_admissibilite.md` §10.9 à §10.15.
+- [ ] **Kairos et E5 (2026-12-29)**, `docs/Journal_conception.md` §10.9 à §10.15. *Exigences et seuils en vigueur :
+  `docs/Cahier_admissibilite.md` (version 2, 2026-12-31) ; les renvois « §10.x » désignent le journal.*
   - §10.9-§10.10 : mécanisme A, géométrie de E1 ; interférence presque identique sur cibles et témoins à (8, 4).
   - §10.11-§10.12 : Kairos en réel (un générateur, pulsation par la surprise) : ne sépare pas cibles et témoins.
   - §10.13-§10.14 : un générateur par valeur ; critère E5 (chaîne, cycle) **non figé** ; enchaînement = contrôle.
@@ -455,14 +456,17 @@
     admissibilité : borne basse > 0,50 des deux côtés ; qualité mesurée en continu.
   - §10.28 (validé) : trace = observation, origine, contexte, poids ; valence lue depuis un contexte ; tests unitaires à
     écrire avec la règle. **Étape 3** : règle locale à causes cachées et troisième facteur, à concevoir.
+  - §10.29 (validé) : causes cachées dans W, questions qui modifient l'état ; E2 reste bloquant (contrôle pour cette
+    solution, r et q déclarés). Banc à 8 attributs recompté (`scripts/banc_E1_n8.py`) : viable. **Suite** : règle
+    d'apprentissage en ligne et comparateur log-linéaire d'ordre 3.
   - Ouvert : critère E5 sur une question non acquise ; première valeur non calibrable ; symbole final non contraint ;
     λ_c et questions en ligne ; valeurs intercalées ; pont vers E1-E3.
 
 - [x] **Étape 0 du mécanisme A (2026-12-29)**. Étape 0 du mécanisme A, réel (`scripts/explo_mecanisme_A_etape0.py`, `scripts/diag_mecanisme_A_etape0.py`) : E1 non
-  produit (0/160 à la perte la plus basse) ; piste non close. Détail : `docs/Cahier_admissibilite.md`, §10.7 et §10.8.
+  produit (0/160 à la perte la plus basse) ; piste non close. Détail : `docs/Journal_conception.md`, §10.7 et §10.8.
 
 - [x] **Étape 0 du composant E1-E3 (2026-12-29)**. Test de composant statique E1-E3 (`scripts/explo_composant_E1E3_etape0.py`, graines jetables 1-200) : résultat
-  négatif, 0 à 2 mondes sur 83 pour L2, 8 pour C. Détail : `docs/Cahier_admissibilite.md`, §10.6.
+  négatif, 0 à 2 mondes sur 83 pour L2, 8 pour C. Détail : `docs/Journal_conception.md`, §10.6.
 
 - [x] **Grande dimension, duel à lecture unique (2026-12-29)**. Étape 0 exploratoire (`scripts/explo_grande_dim_etape0.py`, `docs/results/explo_grande_dim_etape0.*`, graines
   jetables 1-5) : unitaire e^(−iH₀t) contre diffusif e^(−H₀t), lecture unique. Clos sans préenregistrement ; piste
