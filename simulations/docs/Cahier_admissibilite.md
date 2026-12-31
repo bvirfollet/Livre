@@ -1202,3 +1202,87 @@ initialisations) et `diag_kairos_horsdist_classes.json`. Divergents : accord ave
 - **Lecture.** Le bon invariant retrouve ce qui n'a jamais été observé (0,005) : l'information est dans les fréquences
   d'ordre 4. R_B en tire une partie, non l'essentiel.
 
+
+### 10.27 Critère E1 sur les items divergents (2026-12-31, validé)
+
+**Définitions.** Référence exacte : oui si c = P(F|B,v) > g = P(F|B). « Ignorer B » : oui si P(F|v) > P(F). Un item est
+**divergent** si les deux réponses diffèrent, **convergent** sinon. S_div : moyenne des taux d'accord avec la référence
+sur les cibles divergentes et sur les témoins divergents. S_conv : même moyenne sur les convergents.
+
+**Admissibilité (seuil bloquant).** Borne basse à 95 % (rééchantillonnage des mondes) > 0,50 pour S_div **et** pour
+S_conv : le mécanisme bat le hasard des deux côtés, ce qu'aucun recopiage ou inversion d'« ignorer B » ne permet.
+
+**Qualité (mesure continue, non bloquante).** Les scores eux-mêmes, situés face à 0,75 (mi-chemin), au maximum d'entropie
+et aux classes cachées.
+
+La condition sur les convergents est nécessaire : la règle inverse d'« ignorer B » obtient 1,00 sur les divergents. Toute
+règle qui ne fait que recopier ou inverser « ignorer B » a S_div = 1 − S_conv et ne peut pas tenir les deux.
+
+| Contrôle obligatoire (fréquences vraies, 40 mondes du §10.25) | S_div | S_conv |
+|---|---|---|
+| référence exacte | 1,00 | 1,00 |
+| ignorer B | 0,00 | 1,00 |
+| inverse d'ignorer B | 1,00 | 0,00 |
+| toujours oui ; hasard | 0,50 | 0,50 |
+| P(F\|v) > P(F\|B) | 0,25 | 0,98 |
+| P(F\|v) > 0,5 | 0,27 | 0,85 |
+| P(F\|v) > P(B\|v) | 0,42 | 0,71 |
+
+Un contrôle qui ne redonne pas sa valeur signale un défaut de l'instrument.
+
+**Effectifs.** Les 40 mondes donnent 47 cibles divergentes (médiane 1 par monde, 23 mondes avec au moins une de chaque
+côté) et 168 témoins divergents : un score par monde n'est pas exploitable. Les items sont donc **mis en commun**, avec
+au moins 100 divergents de chaque côté (environ 85 mondes retenus). Pour E1, cela remplace la règle « 22 graines sur 30 ».
+
+**Information seulement** : E1 brut (signe cibles / témoins), erreur sur c.
+
+**Connu au moment du choix** (S_div du §10.25 : classes cachées 0,96, maximum d'entropie 0,91, rotation complète 0,67 ;
+S_conv non calculé sur les modèles). L'évaluation se fait sur des mondes neufs, avec une configuration principale désignée
+avant le run.
+
+**Portée.** Le critère prend la confirmation pour comportement cible, contre la représentativité ; le monde étant
+synthétique, aucune donnée humaine ne porte sur ces items. E4, défini comme une réduction de l'erreur E1, sera à
+reformuler à son étape.
+
+### 10.28 Spécification minimale du §10.26 : valence contextuelle (2026-12-31, validée)
+
+**Mémoire.** Chaque trace garde son observation x, son origine, son contexte d'écriture C et son poids. Le rejeu conserve
+les quatre. Une relecture ne réécrit jamais une trace.
+
+| Origine | Ce qui s'y inscrit | Poids écrit |
+|---|---|---|
+| p, perçu (physique) | l'observation vécue | w₀ + β·s, s = −log P |
+| e, émotionnel | x vécu, quand δ_C(x) ≠ 0 | β₊·max(δ_C, 0) + β₋·max(−δ_C, 0) |
+| i, intellectuel | une supposition ou une inférence **adoptée** | w_b |
+
+Une supposition non adoptée n'écrit rien.
+
+**Valence.** Elle n'est pas une propriété de la trace : c'est la lecture de x depuis un contexte, sur **toutes** les
+mémoires. Un contexte désigne des attributs avec une valeur voulue et un niveau exigé a_C ; r_C(x) est la fraction
+satisfaite ; δ_C(x) = r_C(x) − a_C. Relire sous un autre contexte C' produit une seconde lecture δ_C'(x), à côté de la
+première. Le contexte est donné dans les tests ; son apprentissage (l'ego mobile) est laissé ouvert. Le corps est un
+contexte à consignes données. Par défaut β₊ = β₋ ; variante séparée β₋ > β₊.
+
+**Lecture.** Factuelle (A, défaut) : traces p, sans valence. Située (B, depuis C') : p + e + i avec δ_C'. La façon dont
+δ_C' module la réponse, et le rôle de la valence comme signal d'erreur sur i (troisième facteur), relèvent de l'étape 3.
+
+**Fréquences.** Avec β > 0, p apprend q ∝ p·(w₀ + β·s) et non les fréquences du monde. E1 (§10.27) est évalué avec
+β = 0 ; β > 0 est une variante rapportée.
+
+**Deux erreurs distinctes.** L'écart à la prédiction dit que le réel dit non ; la valence dit que le point de vue présent
+n'est pas servi. Les deux peuvent orienter la recherche ; seule la première juge de la justesse.
+
+**Tests unitaires (contrôles, jamais comptés comme succès).**
+
+1. *Invariance* : après des suppositions et des écritures d'origine e ou i, la lecture A est identique au bit près.
+2. *Non-vacuité* : une observation vécue change A ; une croyance adoptée change B et pas A ; une supposition non adoptée
+   ne change ni A ni B.
+3. *Rejeu* : une trace rejouée garde son origine, son contexte et son poids.
+4. *Neutralité* : avec β = 0, w_b = 0, β₊ = β₋, un seul attribut voulu et a = 0,5, B donne les mêmes fréquences que A.
+5. *Relecture* : il existe x, C, C' tels que δ_C(x) > 0 > δ_C'(x) ; après relecture sous C', les traces sont inchangées.
+
+**Critère.** Les tests 1 et 5 sont des exigences bloquantes d'architecture, acquises par construction si les origines sont
+séparées. Le critère ouvert de E5 reste le niveau 2 (§10.14), à figer avec la règle d'apprentissage.
+
+**Contrainte transmise à l'étape 3.** La structure lue en A est apprise sur p seul, y compris si des causes cachées sont
+partagées entre origines.

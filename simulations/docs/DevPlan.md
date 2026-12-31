@@ -1208,6 +1208,7 @@ Comparaison des options et renormalisation locale (§10.22, sans code) ; items r
 gelées (§10.23, `scripts/diag_kairos_bptt_E1_confirmation.py`, `..._E1_conditionnement.py`).
 Analyse Π contre R (§10.24, sans code) ; R_B hors apprentissage (§10.25, `scripts/diag_kairos_horsdist.py`,
 `..._horsdist_classes.py`) : signal modeste pour la seule rotation complète ; E5 révisé (§10.26).
+Critère E1 et spécification à valence contextuelle validés (§10.27, §10.28) ; étape suivante : règle locale.
 Aucun préenregistrement.
 
 ### Recherche — Mécanisme A, étape 0 (2026-12-29)

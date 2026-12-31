@@ -451,6 +451,10 @@
   - §10.26 : **E5 révisé et validé** (W garde l'origine de chaque trace ; une croyance n'y passe jamais pour du perçu ;
     perçu : poids w₀ + β·surprise). À fixer : β/w₀, rejeu, lecture
     du niveau 2 ; test unitaire à écrire avec la règle d'écriture.
+  - §10.27 (validé) : E1 sur items divergents et convergents mis en commun (≥ 100 divergents par côté) ;
+    admissibilité : borne basse > 0,50 des deux côtés ; qualité mesurée en continu.
+  - §10.28 (validé) : trace = observation, origine, contexte, poids ; valence lue depuis un contexte ; tests unitaires à
+    écrire avec la règle. **Étape 3** : règle locale à causes cachées et troisième facteur, à concevoir.
   - Ouvert : critère E5 sur une question non acquise ; première valeur non calibrable ; symbole final non contraint ;
     λ_c et questions en ligne ; valeurs intercalées ; pont vers E1-E3.
 
