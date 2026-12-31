@@ -1629,3 +1629,70 @@ stables attendus).
 **Liste d'admissibilité.** La réplicabilité n'est pas retenue (B. Virfollet) : répéter ou non dépend de l'histoire de la
 personne. À noter : les modèles quantiques usuels ne tiennent pas ensemble effet d'ordre et réplicabilité (§10.29) ; ne
 pas l'exiger lève donc une difficulté possible pour un modèle hermitien.
+
+## 18. E5 : l'ordre vécu dans la phase d'une mémoire hermitienne (2026-12-31, exploratoire)
+
+`scripts/explo_phase_ordre_E5.py`. Traces exactes, sans apprentissage ni bruit.
+
+**Mémoire.** Chaque paire vécue « x puis y » ajoute e^(iθ) en H[x, y] et son conjugué en H[y, x] : la partie réelle dit que
+x et y sont liés, la partie imaginaire dans quel ordre. ψ = vecteur propre dominant de H (l'état où la mémoire se
+relâche ; ici calculé globalement, approximation provisoire).
+
+**Lecture.** R(x, y) = Im[ψ_x* (H[x, y] − 1) ψ_y] ; « x avant y » si R > 0. Elle réunit un **courant** (le long d'un lien
+vécu, non nul dans une boucle) et un **écart de phase** (entre éléments même jamais liés).
+- *Chaîne* (à la main) : sans boucle, la phase se lit comme une position, ψ_x = r_x e^(−ixθ) ; courant nul,
+  R(x, x+k) = r_x r_(x+k) sin kθ : la composition vient de la phase, rien n'est écrit entre éléments non liés.
+- *Cycle pur* : à θ petit, phases égales ; l'ordre est porté par le courant.
+
+**Constats** (θ de 10° à 45°). Précédences vécues conservées sur la chaîne, les cycles de 3 et 5, cycle avec queue et
+raccourci. Renversée dans un cycle où un lien pèse 0,2 contre 1 (le lien faible).
+Marge moyenne par distance, chaîne de 7, paires intérieures (distances 2, 3, 4) : 0,065 / 0,082 / 0,080 à 10° ;
+0,121 / 0,141 / 0,123 à 20° ; 0,164 / 0,163 / 0,108 à 30°. Les distances 3 et 4 dépassent la distance 2 à 10° et 20°, non
+à 30° ni 45°.
+
+**Portée.** La marge n'est pas encore une part de réponses justes : il faut les fluctuations d'un apprentissage en ligne.
+θ est un paramètre ; la fenêtre dépend de la longueur de la chaîne (sin kθ doit croître). La formule de R a été choisie en
+cherchant à réunir les deux cas. Antécédents probables, de mémoire et à vérifier : adjacence hermitienne et laplacien
+magnétique des graphes orientés, synchronisation angulaire, HodgeRank (décomposition d'un classement en gradient et
+rotation).
+
+## 19. E5 en ligne : mémoire à phase, trace rapide et résidu (2026-12-31, exploratoire)
+
+`scripts/explo_phase_ligne_E5.py`, `docs/results/explo_phase_ligne_E5.json`. Cadre fixé par B. Virfollet : la phase de I
+porte l'ordre vécu ; valence et interprétation viennent du contexte de lecture ; la trace s'efface vite et laisse un
+résidu (manuscrit, K_mém ; ici une part ρ de chaque contact persiste, le reste décroît avec les contacts suivants).
+
+**Antécédents dans le projet** (la règle du §18 n'est pas nouvelle).
+- Avenant v5, §4 (`contributions/claude/`) : R symétrique, I antisymétrique ; « le sillon d'une onde en avance d'un quart
+  de tour sur l'autre s'inscrit dans I ». Le script en annexe du manuscrit prend bien I antisymétrique ; le texte du §4 ne
+  l'énonce pas et sa boussole dit « non hermitiennes » (correction déjà notée dans `methodologie/`).
+- Branche `dev/k-ana-faible-transfert-unitaire` (2026-10-10 et 11) : **rejouer** une séquence dans l'ordre. Générateur
+  hermitien chiral en évolution unitaire : non concluant ; dynamique linéaire dissipative : un seul attracteur ; verrouillage
+  K_ana : une traversée puis errance. Ici on ne rejoue pas : on lit l'ordre dans l'état relâché.
+
+**À la main.**
+- Sur une chaîne (sans boucle), le signe de R(x, x+k) est celui de la somme des k phases écrites : les poids ne le changent
+  pas. **Des phases exactes ne donnent donc aucune erreur**, quelle que soit la fluctuation de l'apprentissage.
+- Avec θ = ω·Δt et Δt variable, la somme de k phases indépendantes a un rapport signal sur bruit en √k : **l'exactitude
+  monte avec la distance**, les paires adjacentes étant les plus faibles. Ce résultat vaut pour toute estimation de
+  position à pas bruités, hermitienne ou non.
+- Le résidu moyenne le bruit : avec l'expérience les erreurs, et l'effet de distance, **disparaissent**.
+
+**Essai** (400 mondes, θ moyen 15°, η = 0,1 ; σ = écart-type de la phase en unités de θ ; réglages choisis par moi).
+
+| ρ | σ | contacts par paire | d = 1 | d = 2 | d = 3 | d = 4 | cycle |
+|---|---|---|---|---|---|---|---|
+| 0 | 2 | 5 | 0,79 | 0,86 | 0,90 | 0,92 | 0,77 |
+| 0 | 2 | 200 | 0,84 | 0,92 | 0,95 | 0,97 | 0,84 |
+| 0 | 4 | 200 | 0,69 | 0,73 | 0,75 | 0,73 | 0,66 |
+| 0,3 | 2 | 5 | 0,82 | 0,91 | 0,93 | 0,95 | 0,79 |
+| 0,3 | 2 | 200 | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 |
+
+Moyennes sans intervalle. σ = 2 signifie qu'environ 31 % des contacts sont écrits avec une phase de signe contraire.
+
+**Ce que cela met en cause dans le Cahier** (à décider, rien changé). Le cycle doit conserver « les trois précédences » :
+un système qui se trompe n'y parvient pas à tout coup (part par lien 0,66 à 0,93, proche des paires adjacentes). Et un
+système à résidu passe le critère de distance au début puis le perd : l'âge de la mémoire au moment du test doit être fixé.
+
+**Non fait.** K_ana (transition dissipatif / cohérent) n'intervient pas ; un nœud par élément ; diagonalisation et
+normalisation globales.
