@@ -14,6 +14,19 @@
 
 ## Priorité normale
 
+- [ ] **Se mesurer à la psyché : expérience humaine et perturbation d'état (noté le 2026-12-31, non démarré)**, scope
+  `triade`. Cible : l'étendue des réponses humaines sous un même mécanisme, non une moyenne ni un oracle.
+  - Participants apprenant un petit monde synthétique par un flux enregistré ; le système reçoit le même flux et les mêmes
+    items. Comparaison personne par personne (un seul réglage pour tous les effets) puis répartition sur la population ;
+    repère : à quel point les humains se prédisent entre eux. Items répétés, données de réglage séparées des données de
+    jugement.
+  - **Même personne, même mémoire, calme puis pression** (temps limité, seconde tâche) : le déplacement de tous les effets
+    doit s'obtenir en ne modifiant qu'un paramètre, candidat K_ana.
+  - **D'abord à la main** : dans quel sens chaque effet (E1 à E5) doit-il bouger quand ce paramètre monte ? Avant tout
+    participant.
+  - À prévoir : consentement, protocole fixé d'avance, effectif. Données publiées (conjonction, ordre, fréquences,
+    inférence transitive) à vérifier sur texte intégral.
+
 - [ ] **Recherche séparée, neuve — triade de résonateurs bicausaux
   (2026-10-31)**, branche `dev/triade-bicausale`, scope `triade`. Suite
   explicite du fil « oracle à deux segments » gelé (cf. Historique,
