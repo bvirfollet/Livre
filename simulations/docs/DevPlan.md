@@ -1215,6 +1215,9 @@ Critère E1 et spécification à valence contextuelle validés (§10.27, §10.28
 8 attributs recompté (`scripts/banc_E1_n8.py`, `tests/test_banc_E1_n8.py`) ; étape suivante : règle en ligne.
 Aucun préenregistrement.
 
+Témoins classiques en ligne (journal §13, `scripts/temoin_causes_E1.py`, `tests/test_temoin_causes_E1.py`) : faits,
+exploratoires.
+
 ### Recherche — Mécanisme A, étape 0 (2026-12-29)
 
 Étape 0 du mécanisme A, réel (`scripts/explo_mecanisme_A_etape0.py`, `scripts/diag_mecanisme_A_etape0.py`) : E1 non

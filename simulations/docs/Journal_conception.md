@@ -1455,3 +1455,62 @@ ajouter par révision datée.
 ### 11.6 Invariants I1 à I5
 
 Ils contraignent la famille à projecteurs du §10 et restent dans ce journal. I1 a été reformulé en poids hermitiens.
+
+## 12. Une règle de lecture unique pour E1 et son garde-fou ? (2026-12-31, à la main)
+
+**Question.** Une règle répond « oui » à « X plus probable que Y ? » si s(X′) > s(Y′), où X′ et Y′ sont les options privées
+de leur partie commune C. Le score s d'un reste Z ne dépend que de P(Z | C, v) = p et de P(Z | C) = π ; un reste vide a un
+score fixe τ. Cette règle peut-elle être exacte à la fois sur la conjonction (confirmation) et sur le garde-fou
+(probabilité) ?
+
+**Non.** Garde-fou (B contre F, C vide) : s(p, π_B) > s(q, π_F) équivaut à p > q quels que soient π_B et π_F ; donc s ne
+dépend que de p : s = h(p), h croissante. Conjonction (F et B contre B, C = B) : il faut h(p) > τ si et seulement si
+p > π. Le membre de gauche ne dépend pas de π : contradiction.
+
+**Portée.**
+- Montré : aucun score calculé option par option à partir des deux fréquences n'est exact sur les deux références.
+- Conditions : reste vide à score fixe ; s fonction de (p, π) seuls.
+- Non couvert : (a) un niveau de comparaison qui dépend de l'autre option, c'est-à-dire un aiguillage selon l'inclusion,
+  donc un contrôle au sens du §3 ; (b) un score qui dépend de tout l'état, par exemple la projection successive
+  ‖Π_B Π_F ψ_v‖² contre ‖Π_B ψ_v‖², qui est une règle unique mais n'est pas tenue d'être exacte. Les seuils du Cahier
+  (> 0,50) n'exigent pas l'exactitude.
+
+**Conséquence.** Le témoin à causes cachées n'obtient E1 et le garde-fou que par aiguillage : contrôle. Pour une famille
+à projections, la question reste ouverte et se mesure : marginales calibrées, le garde-fou est presque acquis, et E1 dépend
+de ce que la projection successive fait de B (le défaut « ignorer B », §10.24).
+
+## 13. Témoins classiques en ligne sur le banc à 8 attributs (2026-12-31, exploratoire)
+
+`scripts/temoin_causes_E1.py` ; `docs/results/temoin_causes_{calibrage,evaluation}.jsonl`, `temoin_causes_resume.json`.
+Deux phases de 20 000 observations (le second monde est entièrement retiré au sort). Réglages choisis par modèle sur les
+mondes 40001-40010 (KL moyenne sur tout le flux) ; mesures sur les mondes 41001-41040, graines jetables. Lecture de E1 et
+du garde-fou par aiguillage : **contrôle** (§12), seule la précision des estimations est lue.
+
+**Fin de la phase stable** (items mis en commun ; entre crochets, borne basse à 95 %).
+
+| Modèle | KL | erreur sur c | S_div | S_conv | garde-fou div / conv | E3 |
+|---|---|---|---|---|---|---|
+| causes (107) | 0,079 | 0,077 | 0,67 [0,62] | 0,94 | 0,89 / 0,93 | 0,189 |
+| causes, pas modulé par la surprise | 0,082 | 0,075 | 0,68 [0,62] | 0,94 | 0,89 / 0,93 | 0,184 |
+| log-linéaire d'ordre 3 (92) | 0,068 | 0,081 | 0,50 [0,44] | 0,96 | 0,92 / 0,95 | 0,189 |
+| table avec oubli (repère) | 0,095 | 0,079 | 0,79 [0,75] | 0,90 | 0,92 / 0,96 | 0,199 |
+
+**Critère 2, combinaisons jamais observées** (v et B jamais vus ensemble ; définition fixée ici). Erreur sur c, causes
+moins log-linéaire, par monde : à 500 observations −0,015 [−0,028 ; −0,003] ; à 2 000, −0,045 [−0,068 ; −0,022] ; à
+20 000, −0,011 [−0,085 ; +0,062], 6 mondes seulement en ont encore. Les causes généralisent mieux tôt dans le flux, alors
+que le log-linéaire a la plus petite KL globale à la fin.
+
+**Critère 3, surprise : pas d'avantage.** KL moyenne après le changement, surprise moins constant : +0,002
+[−0,006 ; +0,013] ; récupération 28/40 contre 29/40.
+- *Cause.* La surprise, rapportée à sa moyenne glissante, vaut 1,29 sur les 100 premières observations du nouveau monde,
+  puis 1,08 et 1,03 ; d'une observation à l'autre, elle varie de 0,33. Avec le γ = 0,25 retenu, le gain du pas vaut au plus
+  quelques pour cent ; un γ plus grand amplifie davantage le bruit que le signal.
+- *Portée.* Vaut pour cette formule (une observation contre une moyenne sur environ 100). Non testé : un détecteur qui
+  compare une moyenne courte à une moyenne longue.
+
+**E1.** Les causes et la table passent le seuil, le log-linéaire non ; la table, la plus simple, estime le mieux les
+divergents. Avec une règle de lecture déclarée, E1 mesure la précision d'estimation et ne distingue pas les modèles par
+leur structure. Non diagnostiqué : l'écart de S_div entre causes et table.
+
+**Non testé** : E2 (règle de répétition non codée, acquise par construction), E4 (contrôle), E5 (le témoin ne représente
+aucun ordre), origines et valence (flux perçu seul).

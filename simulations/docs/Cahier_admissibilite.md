@@ -64,6 +64,13 @@ v est la description (les attributs connus), F et B les deux attributs de la que
   borne obtenue par rééchantillonnage des mondes.
 - **Qualité**, non bloquante : les scores eux-mêmes, situés face à 0,75 et aux témoins du §6.
 
+**Garde-fou de E1 : comparaisons sans inclusion** (bloquant). La règle qui répond à la question de conjonction répond aussi,
+avec la même mémoire et les mêmes paramètres, à « B est-il plus probable que F ? ». Là, la référence est la probabilité :
+« oui » si P(B \| v) > P(F \| v). Un item est divergent si la comparaison des confirmations, P(B \| v)/P(B) >
+P(F \| v)/P(F), donne l'autre réponse, convergent sinon. Même seuil que E1 : borne basse à 95 % > 0,50 sur les accords
+des divergents **et** des convergents. Un aiguillage selon la forme de la question est déclaré, et le garde-fou obtenu par
+lui seul est un contrôle.
+
 ### E4 : les deux formats
 
 Même description v, même mémoire, mêmes paramètres ; seule la question change.
@@ -186,6 +193,7 @@ origines depuis un contexte.
 | 2026-12-31 | E2 : paramètres propres déclarés ; reste bloquant | — | E2 acquis par construction par le témoin à causes |
 | 2026-12-31 | E4 : format en fréquences défini, erreur d'inclusion ; E1 limité au format standard | « l'erreur E1 diminue en fréquences » | tension apparente entre E4 et la référence de confirmation |
 | 2026-12-31 | E1 à E4 mesurés à la fin de la phase stable | non précisé | banc à changement de monde |
+| 2026-12-31 | E1 : garde-fou sur les comparaisons sans inclusion | E1 sur la seule question de conjonction | le témoin à causes n'obtient la conjonction que par une règle déclarée |
 | 2026-12-31 | séparation exigences / conception ; E4 et E2-E3 reformulés sans terme d'architecture (**à relire**) | version 1 | — |
 
 ## 10. Points ouverts

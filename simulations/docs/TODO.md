@@ -456,6 +456,10 @@
     admissibilité : borne basse > 0,50 des deux côtés ; qualité mesurée en continu.
   - §10.28 (validé) : trace = observation, origine, contexte, poids ; valence lue depuis un contexte ; tests unitaires à
     écrire avec la règle. **Étape 3** : règle locale à causes cachées et troisième facteur, à concevoir.
+  - §11-§13 (2026-12-31) : un seul β, deux variantes de surprise ; pas de score option par option exact sur E1 et son
+    garde-fou ; témoins en ligne faits (`scripts/temoin_causes_E1.py`, exploratoire) : causes meilleures sur les
+    combinaisons jamais observées en début de flux, **aucun avantage de la surprise**. **Suite** : détecteur de
+    changement à décider ; lecture par projections.
   - §10.29 (validé) : causes cachées dans W, questions qui modifient l'état ; E2 reste bloquant (contrôle pour cette
     solution, r et q déclarés). Banc à 8 attributs recompté (`scripts/banc_E1_n8.py`) : viable. **Suite** : règle
     d'apprentissage en ligne et comparateur log-linéaire d'ordre 3.
