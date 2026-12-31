@@ -1059,9 +1059,15 @@ parties.
 *globale* de l'empilement plutôt que de monotonie stricte pas-à-pas —
 si des bassins locaux se créent par accumulation de couches, ce serait
 un problème mineur tant que la barrière séparant les bassins reste
-faible devant le bruit du signal d'entrée (régime `K_ana` fort) ou
-franchissable par un mécanisme de type effet tunnel (régime `K_ana`
-faible).
+faible devant le bruit du signal d'entrée (régime classique) ou
+franchissable par un mécanisme de type effet tunnel (régime cohérent,
+`K_ana` faible).
+
+*Correction de vocabulaire (2026-12-31)* : cette note écrivait « régime
+`K_ana` fort » pour le régime classique avec bruit d'entrée. La mobilité
+entre bassins mesurée ici vient de ce bruit ; `K_ana` (la pression qui
+tranche, manuscrit §5 : très élevée, elle fige) n'a pas été varié. Ce sont
+deux paramètres distincts. Résultats inchangés.
 
 **1) Les violations mesurées ne sont pas une barrière entre bassins.**
 Inspection directe des deux trajectoires violantes (seeds 4 et 14) :
@@ -1110,7 +1116,7 @@ inter-bassins mesurés au point 2 (0,5 à 3 unités).** En-dessous de
 `σ≈0,02`, le bruit ne suffit pas à changer de bassin.
 
 **Conclusion, sans sur-interpréter** : l'hypothèse de Bertrand est
-confirmée quantitativement pour le régime `K_ana` fort — un bruit
+confirmée quantitativement pour le régime classique avec bruit d'entrée — un bruit
 d'entrée d'une magnitude réaliste (quelques % du signal) produit une
 exploration entre bassins voisins de l'ordre de grandeur mesuré,
 cohérent avec l'idée qu'une évolution énergique n'y reste pas piégée.

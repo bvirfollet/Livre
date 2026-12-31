@@ -519,8 +519,8 @@
   uniquement sur `Q_global` cette fois) et/ou à d'autres `nN` si jugé utile.
 - [ ] **Régime `K_ana` faible — tunnel quantique sur le paysage d'énergie**
   (posé par Bertrand, 2026-09-20, cf. `docs/DevPlan.md` pour l'explicatif
-  complet) : sous-projet neuf, non démarré — distinct du régime `K_ana`
-  fort (bruit classique, déjà quantifié). Nécessite (1) réduire le
+  complet) : sous-projet neuf, non démarré — distinct du régime
+  classique avec bruit d'entrée (déjà quantifié ; `K_ana` non varié). Nécessite (1) réduire le
   paysage à un profil 1D entre deux bassins voisins déjà identifiés,
   (2) définir une masse/`ħ_eff` effectifs (Strate 2/3, interprétatifs),
   (3) calculer l'amplitude WKB sur ce profil, (4) comparer au taux de
@@ -622,8 +622,8 @@
   normale), pas un franchissement de barrière ; un même paysage produit
   bien une structure multi-bassins réelle (17 bassins/60 tirages, écarts
   0,5-3 unités), et un bruit d'entrée de 5-10% du signal suffit à
-  produire un étalement du même ordre — confirme quantitativement le
-  régime `K_ana` fort. Régime `K_ana` faible/tunnel explicitement hors
+  produire un étalement du même ordre — confirme quantitativement la
+  mobilité par bruit d'entrée en régime classique (`K_ana` non varié). Régime `K_ana` faible/tunnel explicitement hors
   de portée du système classique actuel, noté en piste séparée
   ci-dessus. Conséquence pour le manuscrit : toute affirmation Strate 1
   citant « Hopfield » pour BERT réel doit se limiter à l'équivalence de
