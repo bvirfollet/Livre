@@ -12,6 +12,11 @@ hermitien (couches complexes, attention Q K†, spectre de cohérence) et
 d'en démontrer l'équivalence avec un pas de mise à jour d'un réseau de
 Hopfield complexe.
 
+## Contributions
+
+Les travaux de ce dossier ont été effectués sur la base des efforts
+respectifs de Bertrand, de Claude et de Gémini.
+
 ## Objectifs
 
 - Implémenter et valider (TU) les briques mathématiques de l'extension
