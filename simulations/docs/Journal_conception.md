@@ -1544,3 +1544,36 @@ tout système qui estime P(X|v) et P(X) y accède.
 **Limites.** α est un paramètre libre, vu ici sur les fréquences vraies ; il serait à fixer avant une évaluation sur des
 mondes neufs. La marge est faible : quand α monte, E1 s'améliore et le garde-fou se dégrade. Qualité loin de 0,75 sur les
 divergents.
+
+## 15. E5 : comment lire « b précède d » ? (2026-12-31, à la main)
+
+**Contraintes.** E5 exige que rien ne s'inscrive sans son origine : une relation composée ne s'écrit donc pas en
+mémoire, elle se calcule à la lecture. Une lecture du pas immédiat ne compose rien (§10.14 : 0 contre 0).
+
+**Lecture.** Partant de b, supposer l'élément suivant, puis le suivant (événement « supposer » : copie jetée, rien
+d'écrit) : S(b, d) = Σ_k γ^k · P(d au k-ième pas | b), 0 < γ < 1. « b précède d » si S(b, d) > S(d, b). Avec un T
+attesté (compté ; zéro pour le jamais vu) :
+- **chaîne** : S(b, d) = γ² et S(d, b) = 0 : juste pour tout γ ;
+- **cycle** x → y → z → x : S(x, y) / S(y, x) = 1/γ : les trois précédences sont conservées ;
+- **chaînes sans lien** : 0 et 0, aucune préférence ;
+- **embranchements inégaux** (x → y avec probabilité p, sinon ailleurs ; y → z → x) : S(x, y)/S(y, x) = p/γ. La
+  précédence attestée est **renversée si γ > p** ;
+- **mémoire bruitée** (transition résiduelle ε entre éléments jamais liés) : il faut γ > ε, sinon le bruit à un pas
+  l'emporte sur la chaîne à deux pas.
+
+**Conséquence.** Sur la chaîne et le cycle, cette lecture réussit avec toute mémoire qui compte les transitions : c'est la
+table avec recherche de chemin du §10.14. La composition seule est un **contrôle**, non un critère discriminant.
+
+**Ce qui peut discriminer : l'effet de distance.** Dans l'inférence transitive, l'exactitude monte en général avec la
+distance entre les deux éléments (revue : Jensen, Terrace et Ferrera 2019, *Frontiers in Neuroscience* 13 ; lue en
+résumé, à vérifier). La recherche de chemin prédit l'inverse (γ^k décroît). Un score par valeur le produit mais échoue au
+cycle. Exiger **ensemble** l'effet de distance (chaîne de 7, paires intérieures) et le cycle écarte les deux témoins.
+
+**Existence d'une règle unique** (candidate, non testée). V(x) = Σ_y S(x, y), et
+D(b, d) = [S(b, d) − S(d, b)] + [V(b) − V(d)]. Sur la chaîne, avec m successeurs après d et k = distance,
+D = γ^k + γ^(m+1) + … + γ^(m+k), qui croît avec k si γ^(m+1) > 1 − γ. Sur le cycle pur, les V sont égaux et D garde
+l'ordre attesté. γ est un paramètre libre ; la somme des deux termes est un choix posé pour ce besoin ; embranchements et
+bruit non examinés pour D.
+
+**Proposition pour le Cahier** (à valider) : E5 composition = lecture par suppositions successives, sans écriture ;
+chaîne et cycle en contrôles ; critère = effet de distance sur la chaîne de 7 **avec** le cycle conservé.

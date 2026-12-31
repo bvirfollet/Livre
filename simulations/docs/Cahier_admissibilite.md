@@ -42,9 +42,9 @@ posées.
 | E2 | Effet d'ordre et égalité QQ | l'ordre de deux questions change les réponses, avec q = [p(AoBn)+p(AnBo)] − [p(BoAn)+p(BnAo)] = 0 | médiane sur les cibles de l'écart de marginale ≥ 0,05 ; \|q\| moyen ≤ 0,02 | Wang et al. 2014, *PNAS* 111 |
 | E3 | Non-réciprocité | P(B\|A) ≠ P(A\|B) | écart médian sur toutes les paires, sans indice, ≥ 0,05 | Boyer-Kassem et al. 2016, *Math. Soc. Sci.* 80 |
 | E4 | Raisonnement correct quand le format s'y prête | posée en fréquences, la question reçoit une réponse qui respecte l'inclusion | erreur d'inclusion sur les cibles réduite d'au moins moitié par rapport au format standard, sans changer de paramètres | Hertwig & Gigerenzer 1999, *J. Behav. Decis. Mak.* 12 |
-| E5 | Apprendre d'un flux vécu | rien ne s'inscrit sans son origine ; une croyance ne porte jamais la marque du perçu ; une relation composée est retrouvée | exigences du §8 ; composition : juste sur ≥ 80 % des chaînes (**provisoire, lecture à définir**) | exigence du projet |
+| E5 | Apprendre d'un flux vécu | rien ne s'inscrit sans son origine ; une croyance ne porte jamais la marque du perçu ; une relation composée est établie à la lecture, mieux quand les éléments sont éloignés | exigences du §8 ; effet de distance avec cycle conservé (§3, E5) | exigence du projet ; inférence transitive (Jensen, Terrace & Ferrera 2019, *Front. Neurosci.* 13) |
 
-E5 est une exigence d'architecture, non un effet de la littérature. Les seuils chiffrés sont des choix de ce cahier.
+E5 réunit une exigence du projet (les origines) et un effet de la littérature (la distance). Les seuils chiffrés sont des choix de ce cahier.
 
 ### E1 : items, référence et scores
 
@@ -87,9 +87,15 @@ deux nombres sur les mêmes cas, l'erreur est nulle par construction : E4 est al
 
 ### E5 : composition
 
-Monde en chaîne a < b < c < d < e, seules les paires adjacentes étant vécues. Le système doit répondre que b précède d,
-sans que cette relation ait été écrite. Sur un monde à cycle vécu, les trois précédences sont conservées. La manière de
-lire « précède » reste à définir : la lecture essayée ne testait rien (journal §10.14).
+Des éléments ordonnés, dont seules les paires adjacentes sont vécues. « x précède y ? » s'établit **à la lecture**, en
+supposant les éléments successifs (§8) : la relation composée n'est jamais écrite en mémoire.
+
+| | Énoncé | Nature | Exigence |
+|---|---|---|---|
+| Chaîne | a < b < … < g ; « b précède d » sur les paires intérieures non adjacentes | contrôle | juste sur au moins 80 % des chaînes ; requis pour lire le critère |
+| Cycle | monde séparé, x avant y, y avant z, z avant x | contrôle | les trois précédences vécues sont conservées |
+| Sans lien | paires prises dans deux chaînes différentes | contrôle | aucune préférence |
+| **Distance** | paires intérieures de la chaîne à 7 éléments : part de réponses justes aux distances 3 et 4, moins celle à la distance 2 | **critère bloquant** | borne basse à 95 % de la différence > 0 (rééchantillonnage des mondes), **le cycle restant conservé** avec les mêmes paramètres |
 
 ## 4. Critère en attente : J, conjonction sans effet d'ordre
 
@@ -109,8 +115,9 @@ bloquant ; il est toujours mesuré et rapporté.
 
 ## 6. Témoins
 
-Un témoin dispose des mêmes observations et du même budget que le système, sans la structure qu'on veut éprouver. Si un
-témoin classique tient toute la liste, la tenir ne distingue rien : un critère discriminant est alors à ajouter.
+Un témoin dispose des mêmes observations et du même budget que le système, sans la structure qu'on veut éprouver. Un
+témoin classique qui tient toute la liste est **admissible au même titre**. Le choix entre systèmes admissibles se fait
+alors sur des mesures rapportées : budget de paramètres, apprentissage local en ligne, combinaisons jamais observées.
 
 | Témoin | Information | Sert à |
 |---|---|---|
@@ -194,11 +201,14 @@ origines depuis un contexte.
 | 2026-12-31 | E4 : format en fréquences défini, erreur d'inclusion ; E1 limité au format standard | « l'erreur E1 diminue en fréquences » | tension apparente entre E4 et la référence de confirmation |
 | 2026-12-31 | E1 à E4 mesurés à la fin de la phase stable | non précisé | banc à changement de monde |
 | 2026-12-31 | E1 : garde-fou sur les comparaisons sans inclusion | E1 sur la seule question de conjonction | le témoin à causes n'obtient la conjonction que par une règle déclarée |
+| 2026-12-31 | E5 : composition établie à la lecture ; chaîne et cycle en contrôles ; critère = effet de distance avec cycle conservé | « juste sur ≥ 80 % des chaînes (provisoire, lecture à définir) » | une table des successions avec recherche de chemin passe chaîne et cycle (journal §15) ; une règle candidate existe pour la distance, non testée |
+| 2026-12-31 | §6 : un témoin classique qui tient la liste est admissible | « un critère discriminant est alors à ajouter » | les témoins en ligne (journal §13-§14) |
 | 2026-12-31 | séparation exigences / conception ; E4 et E2-E3 reformulés sans terme d'architecture (**à relire**) | version 1 | — |
 
 ## 10. Points ouverts
 
-- **E5** : lecture de la composition et seuil à figer.
+- **E5** : le critère de distance suppose des réponses parfois fausses ; un système toujours juste ne montre aucun effet
+  et ne le passe pas. Le seuil et cette conséquence sont **à relire**.
 - **E2** : « cibles » est entendu comme celles de E1 ; la réplicabilité d'une réponse n'est pas dans la liste.
 - **Valence** : la façon dont elle module une réponse située n'est pas spécifiée.
 - **Sources** du §3 et du §4 : textes intégraux à vérifier.
