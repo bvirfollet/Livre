@@ -1286,3 +1286,69 @@ séparées. Le critère ouvert de E5 reste le niveau 2 (§10.14), à figer avec 
 
 **Contrainte transmise à l'étape 3.** La structure lue en A est apprise sur p seul, y compris si des causes cachées sont
 partagées entre origines.
+
+### 10.29 Étape 3 : causes cachées, questions qui modifient l'état (2026-12-31, PROPOSÉ, à valider)
+
+#### Ce qui produit E2, à la main
+
+L'acte d'interroger modifie l'état. **Toute modification ne convient pas** : si la réponse est seulement ajoutée aux
+indices par conditionnement de Bayes sur les causes, P(A puis B) = P(B puis A) = P(A, B) et l'ordre ne change rien.
+
+Il faut un terme qui ne soit pas un conditionnement : la trace de la réponse précédente dans le contexte. Pour la seconde
+question (distincte de la première), avec une probabilité r on reprend la réponse précédente, avec une probabilité q on
+prend son opposé, sinon on lit les causes conditionnées par la première réponse. Avec p_A, p_B les marginales :
+
+- effet d'ordre sur B : r·(p_A − p_B) + q·(1 − p_A − p_B), non nul en général ;
+- désaccord P(Ao Bn) + P(An Bo) = (1 − r − q)·[P(A¬B) + P(¬AB)] + q, symétrique en A et B : **égalité QQ exacte**, si r et
+  q ne dépendent pas de l'ordre de la paire ;
+- A, B, puis A de nouveau : la réponse à A est dans les indices, elle est redonnée (**réplicabilité**).
+
+Antécédents : des modèles classiques à répétition de choix donnent l'égalité QQ sans paramètre ajusté (Kellen et al.
+2018, *Decision*) ; les modèles quantiques usuels ne tiennent pas ensemble effet d'ordre et réplicabilité (Khrennikov,
+Basieva, Dzhafarov et Busemeyer 2014, *PLoS ONE* 9). Les deux lus en résumé.
+
+**Statut.** E2 **reste un critère d'acceptation** (§3, bloquant) : la solution doit le tenir, écart de marginale et
+égalité QQ compris. Pour la solution étudiée ici, il est acquis par construction : c'est un contrôle, qui ne compte pas
+comme résultat scientifique. r et q ne sont contraints par aucune fréquence du monde ; leurs valeurs sont déclarées, et
+l'écart obtenu en dépend. Piste : les déduire de la mémoire (proximité des profils de A et B sur les causes) et les
+confronter à des données humaines.
+
+#### Architecture
+
+| Élément | Contenu | Modifié par |
+|---|---|---|
+| W, structure | θ_kj = P(x_j = 1 \| cause k) | les observations perçues seules |
+| W, poids par origine | π_k^p, π_k^e, π_k^i | les traces de chaque origine |
+| état courant | indices établis, contexte C, dernière réponse | chaque question posée (Π) |
+
+- **Π (se poser la question)** : répondre, puis ajouter la réponse aux indices et à la trace du contexte. N'écrit pas dans p.
+- **R (supposer)** : lire sans rien ajouter. Ni effet d'ordre, ni trace.
+- **Kairos** : écrit dans W une observation vécue, avec son origine et son contexte (§10.28).
+- **E1** : c = P(F \| B, v) contre g = P(F \| B), lus sur les causes ; r et q n'y entrent pas.
+
+#### Règle d'apprentissage
+
+K_max = 12 causes, au-dessus du K du monde ; les causes inutiles gardent un poids proche de 0. Pour chaque
+observation : r_k ∝ π_k·P(x \| θ_k) (compétition), θ_kj ← θ_kj + η·r_k·(x_j − θ_kj), π_k ← π_k + η·(r_k − π_k). Apprentissage
+en ligne, sans table ni spectre. Troisième facteur : la surprise module η sur le perçu ; la valence sur π^e et π^i.
+
+#### Mondes
+
+n = **8** attributs (au lieu de 5) : à n = 5, une table de 32 fréquences suffit et coûte moins de paramètres que les
+causes. K tiré entre 3 et 8, inconnu de la règle ; quelques paires d'attributs dépendantes à l'intérieur des causes ;
+changement de monde au milieu du flux.
+Les items E1 gardent leur forme : v désigne 3 attributs connus parmi les 6 autres, les 3 restants sont inconnus (moyennés).
+Les effectifs d'items divergents sont à recompter sur ces mondes avant tout apprentissage.
+
+#### Contrôles et critères
+
+*Contrôles* : égalité QQ, réplicabilité, tests du §10.28, récupération d'un monde de la forme exacte de la règle.
+
+*Critères* (η réglé sur des mondes de calibrage) :
+
+1. E1 après la phase stable : admissibilité et qualité du §10.27.
+2. Combinaisons jamais observées : erreur sur c plus faible qu'un modèle log-linéaire d'ordre 3 appris en ligne sur le
+   même flux (92 paramètres, contre 107 pour les causes).
+3. Après le changement : η modulé par la surprise récupère en moins d'observations qu'un η constant réglé.
+
+Une table de fréquences avec oubli est rapportée comme repère (connaissance globale, hors modèle).
