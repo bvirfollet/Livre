@@ -1732,3 +1732,33 @@ sur le sens de K_ana : le §16 posait γ = e^(−K_ana) par choix, et ce choix n
 
 **Non testé.** K_ana à l'écriture (rôle de couplage plastique) ; dynamique non linéaire ; durée T autre que 5 ;
 diagonalisation globale.
+
+**Correction du §20 (2026-12-31).** La formule essayée, (K − i)H, n'est **pas** celle du manuscrit. Celui-ci écrit
+H_eff = H₀ − iλK_ana. Si λK_ana est un nombre, e^(−iH_eff t) = e^(−λK t) e^(−iH₀t) : toute l'amplitude décroît de la même
+façon et l'état normalisé ne change pas. **Ce terme seul ne produit aucun choix** ; il faut que la dissipation soit un
+opérateur, qui distingue des états. (K − i)H est l'un de ces choix, le mien. Les résultats du §20 valent pour lui.
+
+## 21. Une mémoire par paires peut-elle tenir E1 ? (2026-12-31, exploratoire)
+
+`scripts/diag_paires_E1.py`, `docs/results/diag_paires_E1.json`. **Pourquoi.** Règle d'unité : la mémoire essayée sur E5
+doit aussi tenir E1 à E4. Sur le banc à 8 attributs, les attributs d'un individu sont observés ensemble : aucun ordre, donc
+I = 0, et la mémoire à phase se réduit à des liens par paires.
+
+**Essai.** Loi d'entropie maximale ajustée aux marginales et paires vraies de chaque monde (36 paramètres, 200 mondes),
+règle du §14.
+
+| α | E1 divergents | E1 convergents | garde-fou divergents |
+|---|---|---|---|
+| 0 | 0,50 | 0,50 | 0,89 |
+| 0,2 | 0,48 | 0,58 | 0,81 |
+| 0,5 | 0,37 | 0,79 | 0,61 |
+| 1 | 0,26 | 0,92 | 0,19 |
+
+S_div ≤ 0,50 pour tout α : **non admissible sur E1** (avec les fréquences vraies, α de 0,2 à 0,5 passait, §14). Erreur
+médiane sur c : 0,120. E3 reste présent (0,185).
+
+**Portée.** Montré pour la lecture d'entropie maximale des paires, sans apprentissage. Non couvert : une lecture par paires
+qui ne suivrait pas ce principe ; des unités d'ordre supérieur.
+
+**Piste.** Une mémoire qui garde les **observations entières** comme traces (§8, §10.28 ; Hopfield moderne hermitien) porte
+les conjonctions d'ordre élevé, et la phase peut lier les traces successives. À éprouver : E1 et E5 sur la même mémoire.
