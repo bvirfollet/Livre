@@ -2783,3 +2783,54 @@ hasard en laisse manquer, et le système hésite sur ces triplets. Rapprochement
 **Portée.** Montré : une même réserve, avec oubli, donne E1 et E5 aux mêmes réglages (m = 1 ou 2, T ≥ 800, une trace par
 candidat). Conditions : scènes et suites ne témoignent pas l'une pour l'autre ; à T = 800 l'oubli retire peu (125 traces
 contre 147). Non testé : mémoire associative (§62), origines de E5, témoins à armes égales, mondes plus grands.
+
+## 64. Rappel pas à pas pour l'ordre, à la main (2027-01-01 ; avant tout balayage)
+
+**Synapse.** Une cellule de paire porte w = c + i·(après − avant) : la partie réelle compte la présence commune, la partie
+imaginaire le **solde** d'ordre. Écrire avec un déphasage de π/2 garde les deux comptes séparés : les scènes ne tirent pas
+la phase de l'ordre (avec un autre angle, trois comptes tiendraient dans deux réels). Le rappel d'ordre lit le signe de la
+partie imaginaire ; son angle de rotation θ est un paramètre **de lecture**, distinct de l'écriture.
+
+**Rappel local.** Le contexte est tenu à la phase 0. À chaque pas, chaque élément additionne son état et les messages de
+ses voisins (tournés de +θ vers l'aval, −θ vers l'amont), puis garde la phase seule. « x avant y » : x de plus petite
+phase ; un seul atteint : lui ; aucun : hésitation.
+
+**Cycle à quatre a → b → c → d → a, depuis a, θ = 0,85.** Pas 1 : b = 0,85 ; d = −0,85. Pas 2 : c reçoit 1,70 de b et
+−1,70 de d, de somme réelle négative : c = π. Ensuite b reçoit 0,85 de a et π − 0,85 de c : b = π/2 ; de même d = 3π/2.
+Depuis a : c (π) avant d (3π/2). Juste, et par symétrie depuis les quatre contextes.
+
+**Bornes** (vérifiées par un calcul de quelques lignes, non commité).
+- Cycle de N : juste si π/N < θ < 3π/N ; au-dessous, b, c, d retombent sur la phase 0 ou π et la lecture s'abstient ou
+  confond.
+- Chaîne de L : phases exactes k·θ, ordre conservé si θ < 2π/(L − 1).
+- Cycle à 4 et chaîne de 8 ensemble : 0,785 < θ < 0,898. Chaîne de 9 : aucun θ unique. Il faudrait plusieurs vitesses
+  de lecture.
+
+**Effet de distance : un confondant.** Avec j pas, seuls les éléments à moins de j du contexte sont atteints. Dans les
+questions « depuis le début », les paires éloignées ont un x plus proche (d = 2 : x à 2-5 ; d = 4 : x à 2-3). À j = 3 :
+proches 0,75, éloignés 0,90, **sans qu'aucune distance soit comparée**. Le critère E5 tel qu'écrit peut donc passer par la
+position ; il faut comparer à x égal. Non vérifié : si l'effet du §56 en dépend.
+
+**Câblage.** L'ordre n'emploie que des paires (N²). Les triplets de E1 peuvent être recrutés à la première co-activation et
+coupés par l'oubli : leur nombre est borné par le vécu (56 par scène de 8 éléments), non par N³. Non essayé.
+
+## 65. Contrôle à x égal, séquences imbriquées, croissance des cellules (2027-01-01)
+
+**Contrôle du confondant sur le §56** (`scripts/controle_x_egal_E5.py`, mêmes mondes et tirages ; écart au §56 : 1e-15).
+Réglages où la distance passe, sur toutes les questions / à x = 2 ou 3 seulement : j = 1 : 6 / 6 ; j = 2 : 12 / 12 ;
+j = 3 : 13 / 13 (sur 18). **L'effet du §56 tient à x égal** : il ne vient pas de la position. Le confondant du §64 vise le
+rappel pas à pas, non la comparaison par grains.
+
+**Séquences imbriquées** (proposé par Bertrand ; à la main, non codé). Des suites d'au plus quatre places, chacune devenant
+un symbole placé dans une suite supérieure. Neuf éléments : S1 = (a b c), S2 = (d e f), S3 = (g h i), T = (S1 S2 S3).
+Avec θ = π/2, une seule vitesse suffit : suites de 4 au plus (θ < 2π/3) et cycle de 4 (π/4 < θ < 3π/4). « b avant h ? » se
+lit dans T (S1 avant S3) ; « e avant f ? » dans S2. La limite de quatre vient du tour de phase. Ouvert : qui ferme une
+suite (quatre places, pause, surprise), le lien d'appartenance, et l'effet d'une frontière à distance égale.
+
+**Croissance des cellules** (proposition, non essayée). Création à la première co-activation ; renfort à chaque retour ;
+coupure par l'oubli ; un groupe souvent renforcé devient un symbole, qui compte pour un élément dans de nouvelles
+conjonctions (la profondeur croît, l'ordre des cellules reste 3). Borne : avec s éléments actifs par instant, γ = 0,5 et
+seuil 0,3, la force totale après un oubli est au plus C(s,3)·T, donc les cellules vivantes sont au plus
+C(s,3)·T/0,3, plus C(s,3)·T créées avant l'oubli suivant : environ 4,3·T·C(s,3), **indépendamment de la taille du monde**.
+s = 8 : 56 triplets par instant ; s = 4 : 4. L'attention (s petit) et les symboles limitent la croissance ; leur effet sur
+E1 n'est pas mesuré.
