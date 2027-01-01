@@ -2193,3 +2193,24 @@ revécu, il s'oublie vite devant les paires vécues. **Remplace** la règle « j
 priorité posée au vécu : la priorité vient des poids (trace vécue forte, symbole composé faible). Les pics de x dans s
 restent fondus s'il n'y a qu'une somme : interrogé par s seul, on hésite ; les paires vécues répondent d'abord. Cohérent
 avec le §19 (trace rapide, résidu) et le §28 (répéter entretient).
+
+## 36. Question située : « depuis c, x ou y d'abord ? » (2027-01-01, B. Virfollet)
+
+La question d'ordre demande un contexte, qui fixe le point de départ valable dans la suite ; les deux sens d'un cycle ne
+se contredisent plus. Essai (`scripts/couture_E5_contexte.py`) : paires vécues gardées telles quelles (répondent d'abord) et
+suites cousues ; sinon lecture en avant depuis le contexte, avec un pas vécu quand rien n'est devant. Chaîne de 9,
+distances 2 contre 3-4 sans voisinage avec le contexte. Le cycle à trois est tenu par construction : le critère porte sur
+un **cycle à quatre** (depuis a, c avant d), jamais vécu. Critères fixés avant lancement : borne basse du gain à distance
+> 0 **et** cycle à quatre > 0,9 **et** chaînes sans lien < 0,05, au même réglage.
+
+**Résultat (200 mondes par réglage, `docs/results/couture_E5_contexte.json`) : aucun réglage ne tient
+les trois conditions.** Rangs nets : cycle à quatre 1,00 (n ≥ 128, w = 2), distance nulle. Rangs flous, n = 1024,
+w = 0,15 : distance +0,041 [+0,020], chaînes étrangères 0 %, mais cycle à quatre 0,46 et 16 places pour 9. Cause
+probable, comme au §33 : les deux places d'un élément répété se brouillent dans le flou.
+
+## 37. Souvenirs séparés, chaque occurrence avec son contexte (2027-01-01 ; essai, réglages fixés avant lancement)
+
+Chaque place posée garde sa trace : contenu √ρ·x + √(1−ρ)·c, c contexte tiré au hasard à cet instant. Interrogé par x,
+on retrouve les traces qui lui ressemblent (ressemblance > 0,3), puis chacune est située par son contenu entier, à son
+seul meilleur rang. Mêmes règles de couture, même lecture et **mêmes trois conditions** qu'au §36. Balayage :
+ρ ∈ {0,1 ; 0,25 ; 0,5 ; 0,75 ; 1} (1 = occurrences identiques, contrôle), n ∈ {128, 256, 1024}, mêmes w.
