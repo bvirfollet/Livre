@@ -2625,3 +2625,83 @@ ce ne sont pas des fréquences apprises par flux.
 **la même** mémoire et les mêmes réglages donnent-ils E1 (rappel depuis le candidat), E4 (comptage quand on a des pas) et
 E5 ? Garde-fou de remplacement à définir sur une observation, non sur la commodité : par exemple, le passage à l'inclusion
 respectée quand le comptage est permis (E4, déjà au Cahier).
+
+## 59. Protocole conjoint E1 + E4 + E5, posé à la main (2027-01-01 ; aucun code)
+
+**Mémoire.** Une **trace** par instant vécu : des éléments (vecteurs de phases), chacun à une place, et le contexte. Une
+scène de E1 = éléments à la même place ; une paire de E5 = deux places successives. Seuls des éléments à places différentes
+sont cousus en suites (§53, reprise §55). Capacité C comptée en places, partagée entre traces et suites ; quand elle est
+pleine, une trace tirée au hasard est remplacée. Un seul flux par monde, scènes et paires mêlées.
+
+**Lectures.**
+- **E1** (standard) : pour chaque candidat (« F et B », « B »), on réveille des traces qui le contiennent et on regarde si
+  la description v y est ; le plus de v l'emporte ; égalité : on continue, puis au hasard.
+- **E4** (fréquences) : parmi les traces contenant v, on compte B, puis F et B.
+- **E5** : comparaison du gros au fin avec reprise (§55).
+
+**Passage à la main.** 12 scènes. 6 contiennent B, dont 1 contient v ; parmi elles, 3 contiennent F, dont celle qui
+contient v. « F et B » : 1/3 ; « B » : 1/6 → **oui**. Référence : P(F | B, v) = 1/1 > P(F | B) = 3/6 → oui. En fréquences,
+sur les traces contenant v : F et B ≤ B, **par construction**.
+
+**Ce qui est déductible.**
+- E4 est un **contrôle** pour ce système (Cahier, E4) ; le choix du sens de rappel par le format est un aiguillage déclaré.
+  Le garde-fou de E1 ne mord donc pas ici.
+- E1 sur mémoire illimitée et comparaison exacte : 1,00 partout (identité de Bayes). Mémoire bornée : un estimateur bruité
+  mais orienté dépasse 0,50 ; attendu dès que quelques traces contiennent v (prédiction, non calculée).
+- E1 ne lit que les traces, E5 que les suites. Avec la seule capacité en commun, le test conjoint **juxtapose** deux essais.
+
+**Couplage proposé.** La même règle de lecture : **m battements = m places examinées** par trace. En E5, m places par
+événement ; en E1, m des trois attributs de v comparés par trace réveillée. À m = 3, comparaison exacte ; à m = 1, elle se
+réduit aux fréquences attribut par attribut, qui diffèrent de la référence dès que les attributs dépendent. Question
+ouverte : existe-t-il un m (et un C) qui tienne E1 et E5 ? La part E1 à mémoire illimitée se **calcule** avant tout code.
+
+**Critères, séparés.**
+| Effet | Réussite | Statut |
+|---|---|---|
+| E1 | quatre scores, borne basse > 0,50, au moins 100 items chacun | critère |
+| E4 | erreur d'inclusion sur les cibles réduite d'au moins moitié | contrôle |
+| E5 chaîne, cycle, sans lien | chaîne ≥ 80 %, trois précédences du cycle, aucune préférence sans lien | contrôles |
+| E5 distance | différence (d = 3, 4 moins d = 2), borne basse > 0, cycle conservé | critère |
+| E5 origines | non essayé | manquant |
+
+Réglage admis : les trois effets avec le **même** (C, m). Graines neuves (60001 et suivantes). Exploratoire.
+
+## 60. Une seule réserve de traces, une seule lecture (2027-01-01, exploratoire)
+
+E4 réussi par construction en comptant les mêmes traces : propriété du modèle (l'inclusion y est respectée), non une
+faiblesse du Cahier. Le problème ouvert est l'unification.
+
+**Mécanisme.** Une réserve ; une trace = des éléments à des places. Scène : tous à la même place. Paire vécue : deux places.
+La couture **écrit dans la même réserve** une trace plus longue. Lecture unique, pour deux candidats à départager :
+réveiller les traces qui contiennent les éléments du candidat ; dans chacune, examiner m places et dire si la condition
+tient (E1 : la description y est ; E5 : l'ordre demandé) ; tant qu'elles ne départagent pas, continuer.
+
+**Passage à la main.** Réserve : six scènes (présence de a, b, c de la description v) et les paires x y, y z.
+
+| trace | contient | a b c |
+|---|---|---|
+| 1 | F, B | 1 1 1 |
+| 2 | F, B | 1 1 0 |
+| 3 | F, B | 0 0 1 |
+| 4 | B | 1 0 0 |
+| 5 | B | 0 1 0 |
+| 6 | B | 0 0 0 |
+
+| m | « F et B » | « B » | réponse | « oui » avec une trace par candidat |
+|---|---|---|---|---|
+| 1 | 2/3 | 4/9 | oui | 0,71 |
+| 2 | 4/9 | 2/9 | oui | 0,74 |
+| 3 | 1/3 | 1/6 | oui | 0,71 |
+
+E5, « x avant z ? » : avant couture, aucune trace ne contient x et z, donc hésitation. La couture de x y et y z écrit
+x y z ; le même réveil la trouve et les places donnent x avant z.
+
+**Calcul exact sur E1** (`scripts/explo_m_places_E1.py`, mondes 30001-30200, mémoire illimitée) : les quatre scores
+dépassent 0,50 pour m = 1, 2, 3, avec une trace par candidat (0,52 à 0,70) comme à la limite de nombreuses traces (0,71 à
+1,00). Témoins (B ignoré, « F et B » évoqué, P(F | v) > 0,5, toujours oui) : chacun a un score au plus égal à 0,24.
+
+**Portée.** Montré : l'examen partiel de la description garde E1. Conditions : fréquences exactes, réveil par le candidat
+gratuit et entier, m appliqué à la description seule. Non testé : mémoire bornée et partagée ; E5 avec la couture écrite
+comme trace (les essais §54-§56 avaient des suites à part, et m = 1, 2, 4, non 3) ; un monde où les mêmes éléments sont à
+la fois co-présents et successifs. E1 passant à tout m, ce paramètre ne départage rien : l'unification se joue sur la
+réserve commune.

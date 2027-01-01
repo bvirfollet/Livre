@@ -71,8 +71,8 @@ v est la description (les attributs connus), F et B les deux attributs de la que
 interrogés en fréquences, respectent l'inclusion. L'ancien garde-fou sur les comparaisons sans inclusion est retiré : il
 demandait à **une même lecture statique**, posée dans les mêmes conditions que E1, de répondre par la confirmation à la
 question de conjonction et par la probabilité à « B est-il plus probable que F ? ». Ces deux références correspondent à
-deux sens de rappel (du candidat vers la description, de la description vers le candidat) ; seul un aiguillage selon la
-forme de la question les réunit, et le présent cahier le compte comme un contrôle (journal §57, §58).
+deux sens de rappel (du candidat vers la description, de la description vers le candidat) ; aucune règle essayée ne les
+réunit sans un aiguillage selon la forme de la question, que le présent cahier compte comme un contrôle (journal §57, §58).
 *Contexte* : Tversky et Kahneman (1983, p. 298-299) rapportent des rangs de probabilité et de ressemblance corrélés à 0,96
 et 0,98, énoncés non emboîtés compris.
 

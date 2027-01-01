@@ -1224,6 +1224,9 @@ négative ; un seul réglage de finesse des rangs ne tient pas distance et cycle
 Comparaison du gros grain au fin (journal §48-§54, `scripts/comparaison_deux_grains.py`, `couture_E5_grains.py`) :
 exploratoire ; proche de la lecture fine répétée à moindre coût ; sur la couture, seul le cycle à quatre manque.
 
+Réserve unique de traces pour E1, E4 et E5 (journal §57-§60, `scripts/explo_m_places_E1.py`) : mécanisme posé et E1
+calculé ; code à faire (oubli périodique, mêmes éléments pour E1 et E5).
+
 Témoins classiques en ligne (journal §13, `scripts/temoin_causes_E1.py`, `tests/test_temoin_causes_E1.py`) : faits,
 exploratoires.
 
