@@ -2834,3 +2834,22 @@ seuil 0,3, la force totale après un oubli est au plus C(s,3)·T, donc les cellu
 C(s,3)·T/0,3, plus C(s,3)·T créées avant l'oubli suivant : environ 4,3·T·C(s,3), **indépendamment de la taille du monde**.
 s = 8 : 56 triplets par instant ; s = 4 : 4. L'attention (s petit) et les symboles limitent la croissance ; leur effet sur
 E1 n'est pas mesuré.
+
+## 66. Rappel à une vitesse sur suites imbriquées : codé (2027-01-01)
+
+`scripts/rappel_imbrique.py`, `tests/test_rappel_imbrique.py`. **Règle de formation**, paire par paire, sans liste : deux
+membres libres font une suite ; un membre libre rejoint la suite de l'autre s'il reste une place, sinon il en ouvre une
+neuve, reliée au niveau au-dessus ; deux suites fusionnent si elles tiennent à quatre, sinon elles sont reliées au-dessus.
+**Lecture** : on compare au premier niveau commun, depuis le membre qui contient le contexte, θ = π/2.
+
+**Contrôles** (issue démontrable : chaque suite est un segment d'un seul tenant) : chaînes de 3 à 40, tous ordres de vécu
+tirés, toutes paires justes ; cycle à quatre juste depuis tout contexte ; chaînes étrangères sans réponse.
+
+**Nombre de pas limité** (chaîne de 8, 300 ordres). Un seul pas suffit presque : 0,99 / 1,00 (proches / éloignés), aussi à
+x égal. **Pas d'effet de distance** : l'imbrication rapproche tout, et seuls les pas du niveau de comparaison sont
+comptés (monter et descendre sont gratuits, choix de cet essai). Effet de frontière à d = 1 et un pas : même suite 0,89,
+suites différentes 0,99.
+
+**Portée.** Montré : des suites de quatre, une vitesse, une règle locale de formation composent des chaînes longues et le
+cycle. Non représenté : vecteurs bruités, oubli, présence commune (E1), coût du changement de niveau. L'effet de distance
+de E5, obtenu par les grains (§56, §65), **n'est pas** reproduit par ce rappel.
