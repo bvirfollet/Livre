@@ -1790,3 +1790,128 @@ dans une matrice hermitienne entre éléments. E1 et E5 partagent β, **pas un m
   réponse presque constante peut passer.
 
 **Non fait.** Rappel itératif ; liens à phase entre traces ; oubli réel avec résidu dans la même mémoire.
+
+## 23. Anticiper dans le flux : règle posée à la main (2027-01-01, aucun code)
+
+**Point de départ** (B. Virfollet). Au piano, l'harmonie est sentie avant d'être jouée ; cela s'acquiert par le travail et
+demande de ne pas revenir sur le choix. La mémoire n'est pas seule : le réel répond.
+
+**La matrice du §18 ne suffit pas pour jouer.** Avec des liens entre éléments, la lecture « que vient-il après x ? » vaut
+Im H[x,y] = (n(x→y) − n(y→x))·sin θ. Dans « do ré do ré », les deux sens sont aussi fréquents : le lien s'annule, alors que
+la suite est parfaitement prévisible. Même défaut pour une note répétée, et pour un accord dont la suite dépend de ce qui
+précède.
+
+**Proposition.** La trace est la scène entière, le passé récent y résonnant encore, plus faible et plus tourné à mesure qu'il
+s'éloigne : z_t = Σ_k λ^k e^(ikθ) e(x_(t−k)). Écriture : garder z_t (Hebb hermitien ordinaire, sans lien orienté séparé ;
+l'ordre est dans les phases du contenu). Anticipation : l'indice est le passé vieilli d'un cran, la place du présent vide ;
+la mémoire la complète. Activation d'une trace μ : a_μ = w_μ e^(β s_μ), s_μ = Re⟨passé_μ, indice⟩.
+
+**Ce qui se déduit.**
+- Même élément au même rang k : contribution λ^(2k). Aux rangs j et k différents : λ^(j+k)·cos((k−j)θ), crédit partiel.
+  **θ règle la finesse de l'ordre** (θ = 0 : un sac de souvenirs récents). Les confusions attendues sont entre rangs voisins.
+- Premier rappel (la trace la plus active) avec λ² < 1/2, hors termes croisés : le passé proche l'emporte sur tout le
+  lointain ; on retrouve la suite du contexte commun le plus long. C'est une chaîne de Markov d'ordre variable.
+- « Deux passages identiques sur m pas » ne sont départagés que par λ^(2(m+1)) : la portée de l'anticipation est bornée par λ.
+- Le travail fait le flow : l'anticipation n'est juste que pour les contextes déjà rencontrés.
+- Trois usages de la même mémoire : un rappel et l'on joue (flow) ; rappels enchaînés sans le monde (entendre en avance,
+  ou composer des suppositions, §16) ; revenir et comparer (travail).
+- La fausse note est écrite comme le reste, avec sa correction : le réel fournit la trace suivante.
+
+**Antécédents probables** (cités de mémoire, à vérifier) : modèle du contexte temporel (Howard et Kahana, 2002), mémoires
+associatives à phaseurs (Frady et Sommer), attente musicale par chaînes d'ordre variable (Pearce, IDyOM ; Huron, *Sweet
+Anticipation*).
+
+**Ouvert, donc à essayer.**
+- Un même (β, λ, θ) tient-il l'anticipation, E5 et E1 ?
+- E5 en paires isolées : les traces seules ne composent pas b et e ; il faut des rappels enchaînés. En flux continu, elles
+  cohabitent dans une même scène. Les deux bancs ne donneront pas le même effet de distance.
+- E1 avec un seul rappel : la réponse dépend de la dernière scène semblable ; non calculé.
+- Les erreurs sont-elles des transpositions entre voisins, comme dans le rappel sériel humain ?
+- Comparateur : chaîne d'ordre variable à mémoire égale. L'anticipation juste est un contrôle, non un critère.
+
+Le calcul de toutes les activations à la fois est une approximation numérique provisoire.
+
+## 24. Lier un contenu à un rôle par la phase (2027-01-01, à la main)
+
+Éléments et rôles : vecteurs de n phases tirées au hasard. Composé : s = Σ_(i=1..k) r_i ⊙ x_i (⊙ : produit composante par
+composante, les phases s'ajoutent). Lire le rôle q : conj(r_q) ⊙ s = x_q + bruit, puis reconnaître parmi M contenus connus.
+Antécédents : représentations holographiques réduites (Plate), architectures vectorielles symboliques (cités de mémoire).
+
+**Capacité.** Score du bon contenu : 1 + bruit de variance (k−1)/2n ; d'un autre : variance k/2n. Borne sur M−1 rivaux
+(approximation) : pour une erreur ε, k ≈ n/z² + 1/2, avec z = Φ⁻¹(1 − ε/(M−1)). Linéaire en n, faible dépendance en M.
+
+| n (ε = 1 %) | M = 100 | M = 1000 |
+|---|---|---|
+| 100 | 7 | 5 |
+| 256 | 19 | 14 |
+
+Contrôle numérique (400 essais) : erreur de 0 à 0,75 % à ces k, de 9 à 17 % au double.
+
+**Conséquences.**
+- Le composé a la taille de ses parties : aucune énumération des associations. Le coût de lecture est linéaire en M.
+- La combinatoire ne disparaît pas : elle devient du brouillage, borné par k. D'où la **session** : la fermer en un symbole
+  neuf (vecteur propre à lui), dont la mémoire garde le contenu. Avec nettoyage à chaque niveau, L niveaux portent de
+  l'ordre de k^L feuilles, pour L lectures. Sans symbole intermédiaire, les bruits se cumulent et la borne reste sur le
+  nombre total de feuilles.
+- **Correction du §23** : une phase θ unique par rang ne sépare pas le même élément à deux rangs (les phaseurs
+  s'additionnent en un seul). Il faut des phases propres à chaque composante. La ressemblance entre rangs devient la
+  moyenne de cos(θ_j·Δrang) : c'est la dispersion des θ_j qui règle la finesse de l'ordre.
+
+**Ne résout pas** : d'où viennent les rôles (la position est donnée par le flux ; « croissance », « déclin » seraient à
+apprendre) ; quand fermer une session ; quoi composer.
+
+## 25. Point d'étape : ce qui s'accorde, ce qui diverge (2027-01-01)
+
+Demandé par B. Virfollet, avant d'ajouter autre chose. Sections §18 à §24 et échanges du jour.
+
+### 25.1 Objets essayés : ils ne font pas une mémoire
+
+| Objet | Sections | Tient | Ne tient pas, ou non essayé |
+|---|---|---|---|
+| causes cachées (témoin classique) | §10.29, §13 | E1 et son garde-fou avec la règle à α ; E2 par construction | E5 |
+| matrice hermitienne entre éléments | §18-§20 | ordre et distance sur une chaîne, avec phase bruitée | E1 (§21) ; anticiper une suite qui revient (§23) |
+| mémoire à traces | §22 | E1 (à β grand : la table des fréquences) | l'ordre reste dans une matrice à part |
+| scènes avec passé résonant | §23 | posé | aucun essai ; corrigé au §24 |
+| liaison rôle × contenu, symboles | §24 | capacité calculée | aucune mémoire construite |
+
+La **règle d'unité** (Cahier §1) n'est remplie par aucun objet hermitien.
+
+### 25.2 Ce qui s'accorde
+
+- **La trace est une scène**, pas une paire (§21, §22, échanges du jour).
+- **La phase porte l'ordre, le contexte porte l'interprétation** (cadre du §19) ; la liaison de rôle l'étend : la phase
+  porte la place dans la session.
+- **Deux niveaux** : verbes puis phrases (spécification v4 de la triade, non codée), symboles puis suites de symboles
+  (§24), et la structure de SAIMS (parties fixes et variables, croissance, affinage ; projet antérieur de B. Virfollet).
+- **Composer à la lecture** (§10.14, Cahier E5) et rappels enchaînés sans le monde (§23).
+- **La fausse note explore** : l'erreur est écrite avec sa correction, sans bruit ajouté (cohérent avec §17).
+- **Le réel ferme la boucle** : il agit sur l'écriture, les croyances sur la lecture (Cahier §8).
+
+### 25.3 Ce qui diverge
+
+| | Tension | Détail | Piste, à décider |
+|---|---|---|---|
+| D1 | **Symbole de session** contre **E5 du Cahier** | « une relation composée n'est jamais écrite » ; fermer a, b, c, d en un symbole écrit une composition | le symbole s'écrit avec l'origine **intellectuelle** (événement « adopter »), jamais perçue |
+| D2 | **Superposition** contre **origines** (Cahier §8, test 1) | des origines dans un même vecteur se brouillent : la lecture factuelle ne serait plus identique au bit près | mémoires séparées par origine ; le rôle ne suffit pas |
+| D3 | **Quatre rôles de K_ana** | probabilité de s'arrêter de composer (§16) ; dissipation à la lecture (§20) ; couplage plastique à l'écriture (cadre du §19) ; temps ou nombre de rappels (§23, échanges) | en choisir un à partir du manuscrit ; les §16 et §20 se contredisent sur son sens |
+| D4 | **Le terme −iλK_ana du manuscrit** | s'il est un nombre, il ne produit aucun choix (§20) | à reprendre au §5 du livre |
+| D5 | **Trois rôles de la surprise** | poids de la trace, pas d'apprentissage (§11.3), frontière de session (jour) | distinguer mesure (une seule) et usages ; garder un plancher d'écriture (b495dba) |
+| D6 | **Frontière : surprise ou résolution** | une cadence ferme au moment le moins surprenant ; elle s'apprend (B. Virfollet) | la surprise découvre, puis le signal de fin devient un symbole ; non posé |
+| D7 | **Quatre explications de la distance** | somme γ^k (§15), phase bruitée (§19), relaxation (§20), rappels enchaînés (§23) ; prédictions différentes | choisir par ce qu'elles prédisent sous pression de temps |
+| D8 | **E1 en flow** | avec un seul rappel, E1 n'est pas calculé ; « la scène plus vive vient d'abord » est une hypothèse, non un résultat | à poser à la main |
+| D9 | **E2 et valence** | aucun objet des §18-§24 ne les porte | à ne pas perdre de vue |
+
+### 25.4 Strates
+
+- **Établi** (à la main ou contrôle) : §21 (pour la lecture d'entropie maximale), capacité du §24, annulation des deux sens
+  (§23).
+- **Exploratoire** : §18-§20, §22.
+- **Hypothèses** : sessions et symboles, flow, anticipation.
+- **Strate 3** : étapes de vie comme rôles, rapprochement avec le tirage de tarot, attracteurs culturels en musique.
+
+### 25.5 Ordre proposé
+
+1. Décider **D1 et D2** : ils disent ce qu'un symbole a le droit d'écrire, et dans quelle mémoire.
+2. Poser à la main **une** mémoire : scènes, rôles par phase, symboles ; vérifier E5 puis E1 sur le papier (D8).
+3. Fixer le rôle de K_ana (D3, D4), puis seulement la surprise et les frontières (D5, D6).
+4. Coder ensuite, contre une chaîne d'ordre variable et le témoin à causes.
