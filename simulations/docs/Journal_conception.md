@@ -2246,3 +2246,49 @@ reconnaissance (0,3) touche la ressemblance attendue (√0,1 = 0,316) ; le 0,74 
 **Le même bruit de rang produit l'effet de distance et les fausses surprises.** Piste (à la main d'abord) : l'attention à
 l'écriture, paramètre à part (§30) : des rangs portés par des composantes lentes et rapides, la couture lisant les rapides,
 la réponse d'instinct les lentes. Un seul code, deux lectures : à confronter à la règle d'unité du Cahier (§1).
+
+## 39. Deux sortes de rangs, une attention à l'écriture (2027-01-01)
+
+**À la main.** Les composantes ne se mélangent jamais (la somme se fait composante par composante) : des rangs rapides et
+lents ne se gênent pas, ils coûtent seulement de la dimension. Coudre en lisant les rapides donne donc la structure exacte
+des rangs nets (§38 : 9 places). Répondre en lisant les lents, deux occurrences distantes de Δ, de parts 1 et ρ, donnent
+sans bruit un seul pic déplacé de ρΔ/(1+ρ) : 0,8 rang pour Δ = 4 et ρ = 0,25 ; 2 rangs pour ρ = 1. **Ouvert** : sous le
+bruit des rangs lents, le cycle à quatre composé tient-il avec l'effet de distance ?
+
+**Essai, fixé avant lancement** (`scripts/couture_E5_attention.py`) : moitié des composantes rapides (w = 2), moitié
+lentes (w ∈ {0,15 ; 0,3 ; 0,6}) ; ρ ∈ {0,25 ; 0,5 ; 1} (0,1 écarté : seuil de reconnaissance, §38) ; n ∈ {256, 1024,
+2048} ; mêmes trois conditions qu'au §36.
+
+**Résultat (27 réglages, `docs/results/couture_E5_attention.json`) : aucun admis.** La structure est exacte partout (9 places,
+aucun lien étranger) : la couture attentive corrige le §38. Restent deux régimes disjoints : distance quand la réponse est
+floue (n = 1024, w = 0,15, ρ = 0,25 : +0,074, cycle à quatre 0,53) ; cycle à quatre quand elle est plus nette (n = 2048,
+w = 0,6, ρ = 0,25 : 0,97, distance nulle, réponses au plafond). À noter : un gain d'exactitude ne peut pas se voir quand les
+distances courtes sont déjà à 1,00. **Question ouverte** : le critère doit-il exiger les deux du même mode de réponse ?
+
+## 40. L'attention, continuum propre à l'individu et modulé par le risque (2027-01-01, B. Virfollet ; hypothèse)
+
+Réglage de base individuel ; la sensation de risque (amygdale, surrénales) le pousse vers un maximum d'urgence. Le niveau
+n'est alors plus choisi après coup pour réussir un test : il est fixé par la personne et son état, et tous les effets
+doivent se déplacer ensemble (TODO, « calme puis pression »).
+
+**À la main : mélanger les deux profils ne fait pas un continuum.** Lire (1 − a)·lent + a·rapide : la courbure du pic
+croît comme w², soit (2/0,15)² ≈ 180 fois plus pour les rapides ; dès a ≈ 0,006 elles fixent le rang lu (sans bruit).
+Il faut un autre porteur du continu, par exemple le nombre de composantes lues, ou le temps passé à dérouler.
+
+**À trancher** : netteté de la lecture et nombre de pas déroulés sont deux grandeurs. L'urgence peut accroître la première
+et réduire la seconde.
+
+## 41. L'attention est le nombre de pas ; la netteté vient de l'étude (2027-01-01, B. Virfollet ; hypothèse)
+
+L'attention n'est pas la netteté : c'est le **nombre de pas** qu'on déroule (la chute, où le temps paraît ralentir ;
+Chronos et Kairos). La netteté vient du nombre de pas **passés à étudier** la chose.
+
+**Dans le modèle.** Netteté : les répétitions devraient réduire le bruit des rangs (traces cumulées, erreur en 1/√N) ;
+**absent du code**, une paire revue ne renforce rien. Attention : pas de rappel enchaînés avant de répondre. Lecture
+directe : la distance aide ; déroulement : le nombre de pas croît avec la distance. Le cycle à quatre déroulé sur les
+paires vécues est juste **par construction** ; ouvert : quand le système décide de dérouler, sans seuil posé.
+
+**Littérature (résumés de recherche, texte intégral à lire).** Stetson, Fiesta et Eagleman 2007 (PLoS ONE, chute libre de
+31 m) : pas de résolution perceptive accrue, durée de sa propre chute jugée 36 % plus longue après coup ; lecture des
+auteurs : mémoire plus dense. N'écarte pas des pas d'association plus nombreux. Friedman 1983 (mois de l'année) : une
+liste verbale que l'on déroule et une représentation analogique, selon la question.
