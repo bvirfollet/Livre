@@ -1974,3 +1974,46 @@ sans mouvement (comme en yoga nidra).
 - un symbole se redéploie bloc par bloc, selon ce que l'indice appelle (réponse partielle au point dur du §24) ;
 - activer n'est pas agir : il faut une **porte de sortie** distincte de la mémoire ; supposer serait activer porte fermée.
   Imagerie motrice et entraînement mental (Jeannerod ; Pascual-Leone 1995), cités de mémoire.
+
+## 29. Le fixe et le variable ; vers l'alignement (2027-01-01, à la main, aucun code)
+
+### 29.1 Émergence par accumulation
+
+Occurrences d'une suite, **supposées alignées** : s_t = Σ_i r_i ⊙ x_i(t) (§24). Accumulation locale :
+s̄ ← (1 − η)·s̄ + η·s_t. Lecture du rôle q pour un contenu c : score = Re⟨x_c, conj(r_q) ⊙ s̄⟩ / n.
+
+- score(c, q) ≈ p_c(q), la fréquence (récente) de c dans le rôle q, à un brouillage près d'écart-type au plus
+  √((k−1)/2n) (0,13 pour k = 10, n = 256).
+- **Fixe** : un contenu à p ≈ 1. **Variable** : m contenus à p ≈ 1/m, donc une amplitude qui s'affaisse. C'est un continu,
+  mesuré par Σ_c p_c², sans opération de découpe ni seuil dans l'écriture.
+- **Ce que la moyenne perd** : les dépendances entre rôles variables (tel contenu ici va avec tel autre là). Le symbole
+  (prototype) ne remplace pas les traces : E1 a besoin d'elles (§21, §22). Extraction de prototype connue (Plate).
+
+### 29.2 L'alignement comme rotation
+
+Avec des rôles de rang r_i = r^i (phases θ_j propres à chaque composante), une fenêtre commencée δ rangs trop tôt donne
+s' = r^δ ⊙ s. **Décaler, c'est tourner.** Pour un symbole connu : δ* = argmax_δ Re⟨s̄, conj(r^δ) ⊙ s'⟩. Coût linéaire en
+nombre de décalages et de symboles ; aucune énumération des découpes. Un mauvais δ dilue aussi le fixe : la netteté de s̄
+juge l'alignement. Compter les rangs en événements (et non en temps d'horloge) rend la suite insensible au tempo.
+
+**Limite** : une note ajoutée ou omise ne décale que la suite après elle ; une rotation globale ne la rattrape pas.
+
+### 29.3 D'où vient le premier repère
+
+| Source | Principe | Quand |
+|---|---|---|
+| symbole connu | rotation du §29.2 | après apprentissage |
+| répétition | deux passages du flux qui résonnent à un décalage donné : le symbole naît à la reconnaissance (§26) | première formation |
+| rupture de prédiction | la suite devient incertaine (cf. probabilités de transition, Saffran et al. 1996, cité de mémoire) | terra incognita |
+| signal partagé | cadence, pause, mot de l'autre (§27) | apprentissage entre individus |
+
+### 29.4 Antécédents dans le projet (branche `dev/k-ana-faible-transfert-unitaire`)
+
+- 2026-10-10 : « tokenisation dynamique » (proposition Gémini) : le mot comme orbite d'une rotation continue, qui
+  s'effondre sur l'attracteur reconnu. Montré sur des formes en pixels seulement.
+- 2026-10-14 : jetons de début et de fin ajoutés à une chaîne : plus de connexions, le raccourci relationnel demeure.
+- 2026-10-29 : la surprise locale en marche avant ne suffit pas à choisir un pivot de découpage ; réouverture conditionnée
+  à un autre fondement. **La reconnaissance (§26) est un candidat**, non éprouvé.
+
+**Ouvert** : fenêtre et taille de session ; insertions et omissions (alignement élastique, ou observateurs à la SAIMS) ;
+critère de « même » sans seuil posé (l'usage, §27).
