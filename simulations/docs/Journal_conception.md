@@ -2226,3 +2226,23 @@ En rangs flous, le cycle à quatre composé monte quand les occurrences se diff�
 Le plus proche des trois conditions : n = 128, w = 0,6, ρ = 0,25 (distance +0,016 [+0,008], cycle 0,84, liens 0,00) ; choisi
 après coup parmi 75, donc optimiste. **Reste non isolé** : en rangs flous la chaîne porte 11 à 20 places pour 9, y compris
 sans liens étrangers. Cause à chercher dans la couture (test d'ordre sous flou ?) avant tout nouveau réglage.
+
+## 38. D'où viennent les places en trop (2027-01-01, diagnostic, `scripts/diag_couture_places.py`)
+
+Chaîne de 9, 200 mondes, le contenu réel des suites tenu à côté. Ajouts fautifs par chaîne :
+
+| n, w, ρ | places | ordre jugé contraire à tort | élément non retrouvé | autres | rang lu à plus de 0,5 du vrai |
+|---|---|---|---|---|---|
+| 128, 0,6, 0,25 | 10,4 | 1,35 | 0,04 | 0,03 | 16 % |
+| 256, 0,3, 0,25 | 12,0 | 2,95 | 0,01 | 0,09 | 31 % |
+| 1024, 0,15, 0,1 | 15,3 | 3,37 | 2,85 | 1,05 | 35 % |
+| 1024, 0,15, 1 | 14,9 | 5,78 | 0 | 0,14 | 41 % |
+| 1024, 2,0, 0,25 | 9,0 | 0 | 0 | 0 | 0 % |
+
+**Cause principale établie : le test d'ordre.** Dans le flou, le profil est presque plat (w = 0,15 : K(1) = 0,996), le rang
+lu est faux, et le mécanisme prend son erreur de lecture pour une surprise. **Seconde cause, à ρ = 0,1** : mon seuil de
+reconnaissance (0,3) touche la ressemblance attendue (√0,1 = 0,316) ; le 0,74 du §37 à ρ = 0,1 en est entaché.
+
+**Le même bruit de rang produit l'effet de distance et les fausses surprises.** Piste (à la main d'abord) : l'attention à
+l'écriture, paramètre à part (§30) : des rangs portés par des composantes lentes et rapides, la couture lisant les rapides,
+la réponse d'instinct les lentes. Un seul code, deux lectures : à confronter à la règle d'unité du Cahier (§1).
