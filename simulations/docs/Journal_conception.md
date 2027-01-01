@@ -2065,3 +2065,59 @@ la personne. Faible : il passe inaperçu. Forte : tout est noté, au risque de s
 
 **Paramètre à part** (B. Virfollet) : l'attention à l'écriture est distincte de K_ana. Note symbolique (strate 3, sans rôle
 dans le modèle ni dans le Cahier) : à rapprocher peut-être de Jupiter ou de Saturne en Vierge, pour le chapitre 6 du livre.
+
+## 31. Qualia et ressenti (2027-01-01, B. Virfollet)
+
+**Définition retenue.** Le ressenti est la perception du qualia par le système lui-même : le qualia relu déclenche des
+rappels d'autres symboles, événements, séquences. « Rouge » est un attracteur commun ; son ressenti dépend de l'histoire
+de chacun. (Remplace la réserve formulée en séance : « le modèle ne dit rien du ressenti ».)
+
+**Traduction** (hypothèses).
+- Qualia : contenu des blocs sensoriels et émotionnels ; ressenti : la suite de rappels qu'il déclenche dans **cette**
+  mémoire.
+- Commun et personnel : entre individus, le mot et le contenu partagé sont la part fixe, les rappels la part variable
+  (même forme que le §29.1, appliquée à une population ; cf. §27).
+- « Perçu par le système lui-même » demande une boucle : ce qui est rappelé redevient un indice, et peut à son tour être
+  retenu (surprise puis adopter, §30.4). Sans cette boucle, il n'y a qu'une consultation.
+
+**Conséquence de la définition** : tout système qui relit ainsi ses contenus ressent, en ce sens. Savoir si ce sens
+épuise l'expérience vécue est la question philosophique ouverte ; le modèle ne la tranche pas et n'en dépend pas.
+
+## 32. La mémoire unique sur le papier : ce qui échoue, ce qu'il vaut la peine d'essayer (2027-01-01)
+
+### 32.1 E1 avec un seul rappel : écarté (calcul exact, `scripts/explo_un_rappel_E1.py`)
+
+Une scène compatible avec l'indice est rendue avec sa probabilité ; la réponse se lit sur elle. Mondes 30001-30200.
+
+| | divergents [borne basse] | convergents [borne basse] |
+|---|---|---|
+| E1 | 0,538 [0,535] | 0,521 [0,518] |
+| garde-fou | 0,431 [0,420] | 0,654 [0,649] |
+
+Le garde-fou échoue : **non admissible**. E1 franchit le seuil à la lettre, en répondant presque toujours « non »
+(cibles 0,97, témoins 0,11 sur les divergents) : la faiblesse du critère notée au §22 se confirme. Il faut donc plusieurs
+rappels, ou la lecture moyennée du §22 : « répondre d'instinct » ne suffit pas à ce critère.
+
+### 32.2 E5, une scène par paire vécue : échoue sur la distance (à la main)
+
+Les paires adjacentes étant vécues séparément, enchaîner les rappels revient à la table des successions avec recherche de
+chemin (§15) : chaîne et cycle tenus, sûreté **décroissante** avec la distance.
+
+### 32.3 Candidat à essayer : la couture par rotation
+
+Deux fragments qui partagent un élément sont alignés par rotation (§29.2) et réunis en une suite **adoptée**, à rangs.
+« x précède y ? » compare les rangs des occurrences **les plus proches** (choix posé).
+
+- Chaîne : une ligne a(1)…g(7). Sans lien : aucun élément commun, aucun rang commun, aucune préférence.
+- Cycle : x(1) y(2) z(3) x(4) ; les trois précédences vécues sont conservées.
+- Distance : si les rangs voisins se ressemblent (dispersion des θ_j étroite) et que la mémoire est bruitée, les éléments
+  éloignés se comparent mieux. Toute estimation bruitée de position en fait autant (§19) : l'effet seul ne prouve rien.
+
+**Ce qui n'est pas déductible, donc l'objet de l'essai.** Avec **les mêmes réglages et la même règle** : le critère de
+distance du Cahier (borne basse > 0) **et** le cycle conservé, la couture se faisant en ligne, paires présentées au
+hasard, en dimension finie. Points durs : l'accumulation des erreurs d'alignement ; quand un élément retrouvé est le même
+rang ou une seconde occurrence (c'est ce qui distingue chaîne et cycle).
+**Témoins** : score unique par élément (réussit la chaîne, échoue au cycle) ; table avec recherche de chemin (l'inverse).
+
+**Tension à garder** : le Cahier dit qu'une relation composée n'est jamais écrite ; la suite cousue en écrit une, comme
+adoptée (§26). Aucune révision avant résultat.
