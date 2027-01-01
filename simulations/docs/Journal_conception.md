@@ -1915,3 +1915,62 @@ La **règle d'unité** (Cahier §1) n'est remplie par aucun objet hermitien.
 2. Poser à la main **une** mémoire : scènes, rôles par phase, symboles ; vérifier E5 puis E1 sur le papier (D8).
 3. Fixer le rôle de K_ana (D3, D4), puis seulement la surprise et les frontières (D5, D6).
 4. Coder ensuite, contre une chaîne d'ordre variable et le témoin à causes.
+
+## 26. D1 tranchée : le symbole est adopté (2027-01-01, B. Virfollet)
+
+**Décision.** Le symbole d'une session s'inscrit comme **adopté** (origine intellectuelle), jamais comme perçu.
+
+**Deux voies de convergence avec le vécu.**
+- **Jouer ce qu'on a envisagé** au travail : l'exécution est vécue et écrit une trace perçue. Le symbole reste adopté ; à
+  côté de lui naît un vécu. Précision proposée : marquer la trace **produite par soi**. La répéter atteste qu'on sait la
+  jouer, non que le monde la produit de lui-même (cf. §17, l'habitude qui s'écrit) ; la réponse du monde à l'exécution
+  (l'oreille) est perçue.
+- **La reconnaissance** : l'instant où la suite est reconnue comme telle dans la mémoire la **cristallise** en un élément
+  (Kairos). Les occurrences sont perçues ; le symbole qui les réunit est adopté. Un symbole ne naît donc pas à la première
+  rencontre, mais à la première reconnaissance.
+
+**Effet sur D6.** La frontière peut venir de la reconnaissance, y compris à un moment peu surprenant (cadence).
+
+**E5.** Sur le banc, seules des paires adjacentes sont vécues : la relation composée passe par les rappels enchaînés, ne
+s'écrit qu'adoptée, et n'entre dans le perçu que si elle est ensuite jouée.
+
+**Ouvert.** Quel critère fait une reconnaissance, sans seuil posé à la main ; si la cristallisation est un septième
+événement à côté des six du Cahier §8 (aucune révision du Cahier à ce stade).
+
+## 27. L'origine portée par la mémoire ; symboles entre individus (2027-01-01, échange, hypothèses)
+
+**Origine sans étiquette** (B. Virfollet). Le marquage artificiel de l'origine ne ressemble pas à la biologie : la zone qui
+porte l'association dit d'où elle vient. **Traduction proposée** : trace en blocs (sensations, geste, émotion, langage et
+raisonnement), matrice par blocs ; l'origine se lit au profil des blocs actifs. Des blocs juxtaposés ne se brouillent pas,
+au contraire d'une superposition. À confronter : l'origine se juge aussi à la relecture et se trompe (« source
+monitoring », Johnson et al. 1993 ; faux souvenirs après imagination), cité de mémoire. Si le rappel réactive le bloc
+sensoriel, la séparation n'est plus au bit près (Cahier §8, test 1) : **D2 ouverte**, aucune révision du Cahier.
+
+**Symboles** (B. Virfollet). Reconnaître, c'est ne plus être surpris ; les mots naissent d'un accord entre individus puis se
+transmettent. « La même suite » : tant que le mot reste compris (seuil fixé par l'usage et non à la main). Antécédent dans
+le projet : vocabulaire partagé appris entre deux agents (triade, E4/R3, objets immobiles).
+
+**Deux modes** (B. Virfollet). Rejouer le passé (chercher la plus longue suite connue) ou vivre chaque instant comme neuf ;
+le réel est entre les deux. Traduction : le gain de ressemblance β (grand : on complète vers le connu ; nul : rien ne
+résonne). **Candidat pour D3** : K_ana, dont les deux extrêmes du manuscrit (figer, ne rien cristalliser) ont cette forme.
+Analogue biologique cité de mémoire : complétion et séparation de motifs (hippocampe).
+
+## 28. Confusion par recouvrement ; le geste, le motif, l'imagination (2027-01-01, échange)
+
+**D2, piste retenue** (B. Virfollet). « Au bit près » est une approximation du premier ordre : la confusion entre traces
+vient de leur proximité ou des dimensions partagées, comme dans un réseau de Hebb. La séparation des origines n'est alors
+pas une règle mais une **conséquence graduée du recouvrement** entre blocs (nulle pour des blocs disjoints, §24 pour le
+brouillage). Le test 1 du Cahier §8 deviendrait une mesure ; **aucune révision tant que ce n'est pas construit et confronté**.
+
+**D3** (K_ana comme vitesse d'effondrement sur un souvenir) : à mûrir, non tranché.
+
+**Observation** (B. Virfollet, pianiste). Sur un morceau connu, les mains jouent seules et la conscience s'occupe de
+l'émotion et des nuances. En y pensant, le motif vient d'abord ; le geste s'imagine si on l'évoque, jusqu'à la sensation
+sans mouvement (comme en yoga nidra).
+
+**Ce que cela suggère** (hypothèses) :
+- la suite se déroule dans le bloc du geste pendant qu'un autre bloc module l'exécution sans changer la suite : c'est
+  « la phase porte l'ordre, le contexte porte l'interprétation » (§19), en acte ;
+- un symbole se redéploie bloc par bloc, selon ce que l'indice appelle (réponse partielle au point dur du §24) ;
+- activer n'est pas agir : il faut une **porte de sortie** distincte de la mémoire ; supposer serait activer porte fermée.
+  Imagerie motrice et entraînement mental (Jeannerod ; Pascual-Leone 1995), cités de mémoire.
