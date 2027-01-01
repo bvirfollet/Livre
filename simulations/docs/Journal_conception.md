@@ -2375,3 +2375,91 @@ fausses certitudes contre 0,20 à ρ = 0,5 ; l'écart disparaît quand K monte.
 **Deux réglages admis sur 60** (n = 2048, w = 0,3, ρ = 0,25, K = 0 et 0,25 : cycle 0,95 et 0,91, aucun lien étranger),
 **par les pas seulement** (gain +0,05 [+0,02] et +0,06 [+0,03] pas), exactitude au plafond. Effet très petit, choisi parmi
 60, graines jetables ; avec le critère du §36 (exactitude), aucun. Non citable, pas de validation.
+
+## 47. Netteté d'échantillonnage, à la main (2027-01-01 ; aucun code)
+
+Entre deux événements du monde, le Kairos bat m fois ; chaque battement dépose une trace, élément √ρ et contexte du
+battement. Deux contextes d'un même épisode se ressemblent de γ, deux épisodes sont indépendants. σ = ρ + (1 − ρ)γ.
+
+### 47.1 Lecture A : m traces à la **même place** du monde
+
+Interrogée par son contenu, une trace voit à sa place la masse 1 + (m − 1)σ, et à l'autre occurrence du même élément
+(distante de D) la masse mρ. En rangs flous, le pic se déplace de f·D, f = mρ / (1 + (m − 1)σ + mρ).
+m = 1 : ρ/(1 + ρ). m grand : ρ/(σ + ρ), **jamais moins qu'à m = 1** (γ = 1 : égal ; γ = 0 : 1/2, fusion complète).
+**Plus de traces à la même place ne réduit pas le biais qui fait les fausses certitudes** ; cela n'ajoute aucune
+dimension, et ne moyenne que le bruit des contextes. Écartée sur le papier.
+
+### 47.2 Lecture B : chaque battement a **sa propre place**
+
+Un intervalle du monde occupe m rangs : le temps se dilate (la chute au ralenti). Deux éléments à D intervalles sont à
+mD rangs : c'est, pour la séparation, des vitesses w multipliées par m. Conséquences déductibles :
+- les fausses certitudes tombent quand w·m atteint le régime net (w = 2 au §39 : m ≈ 13 pour w = 0,15), et l'effet de
+  distance quitte alors l'exactitude ;
+- **la liste des paires vécues devient inutile** dans ce régime : le successeur se lit à la place suivante dans la suite,
+  et la suite d'un élément final se reprend à son autre occurrence (recherche sur les éléments : commodité restante) ;
+- en rangs flous (w·m petit), le successeur est illisible : sans liste, on ne peut pas dérouler ;
+- dérouler coûte mD battements : le temps **croît** avec la distance, à l'inverse de la lecture directe ;
+- un débit m variable déforme les durées sans changer l'ordre (rejoint le §42 : la période demande un débit constant).
+
+**Coût.** 9 éléments font 9m traces dans n composantes : le bruit d'une trace seule croît comme √(9m/2n) ; lire
+ensemble les m traces d'un élément le compense en partie (estimation, non établie).
+
+### 47.3 Ce qui reste ouvert, et le régime d'essai
+
+En surcapacité (n = 2048) rien ne se voit. En régime chargé (n = 64 à 256) : gain de séparation contre coût de charge,
+d'où une **courbe en U des fausses certitudes selon m**, minimum attendu vers m ≈ π/w. Son existence et sa place ne se
+déduisent pas : c'est l'objet d'un essai, avec les témoins « m = 1 » et « vitesses w·m sans traces supplémentaires ».
+
+### 47.4 Auto-réglage proposé
+
+Signal déjà présent, sans seuil : après avoir écrit, deux coups d'œil relisent le dernier pas. Désaccord : m monte de 1.
+Accord : m baisse de 1 avec probabilité q (le prix de l'énergie, propre à l'individu). À l'équilibre, le taux
+d'hésitation vaut q/(1 + q). **Angle mort** : une fausse certitude ne produit aucun désaccord ; seule la surprise du
+monde (l'événement suivant contredit la lecture) peut alors faire monter m. Réserve d'énergie : plafond sur m.
+
+## 48. Comparer par sous-échantillonnage (2027-01-01, B. Virfollet ; à la main)
+
+On écrit finement (m battements par événement) et l'on **compare au grain que l'on choisit** : un pas de lecture de k
+rangs. D'abord gros, puis plus fin seulement si l'on ne départage pas.
+
+**À la main, rangs exacts et grille placée au hasard.** Deux éléments à d rangs tombent dans la même case avec la
+probabilité max(0, 1 − d/k). Sans affiner (urgence) : erreur (1/2)·max(0, 1 − d/k), donc effet de distance en
+**exactitude**. En divisant k par deux jusqu'à départager : réponse juste, et d'autant plus de niveaux que les éléments
+sont proches (≈ log₂(k₀/d)), donc effet de distance en **temps**, dans le sens observé. Une seule mémoire, sans liste ;
+l'ordre vécu reste dans les rangs fins, donc le cycle aussi.
+
+**Porteur possible.** Les composantes lentes sont un grain gros, les rapides un grain fin (§39) : lecture successive, non
+mélange (§40). **Risque** : au grain gros, deux occurrences confondues donnent un accord faux, donc aucun affinage.
+
+**Déductible** avec des rangs exacts ; **ouvert** sous charge et bruit : l'effet en temps tient-il avec peu de fausses
+certitudes ? Témoin : lecture toujours fine, au même budget de battements.
+
+## 49. Apparier à deux grains pour construire des suites neuves (2027-01-01, B. Virfollet ; hypothèse)
+
+« x y z » s'apparie à « x a b c y d e f z » : la première est l'**ossature** de la seconde (ici régulière, un rang sur 4).
+
+**À la main.** Avec les phases, changer de grain revient à tourner la suite courte de r^(kp) au lieu de r^p : la résonance
+avec la longue compte les ancres retrouvées (3 au bon k, peu ailleurs). Les rangs flous **tolèrent** des écarts
+irréguliers, d'environ 1/w : ici le flou sert.
+
+**Ce que cela permet.** Les ancres communes autorisent à remplir les intervalles d'une ossature avec les segments d'une
+autre : « x a b c y » et « y p q z » donnent « x a b c y p q z », jamais vécue : **adoptée** (§26), jouable en imagination,
+de poids faible tant qu'elle n'est pas vécue (§35.1). L'ossature devient un symbole du niveau au-dessus.
+
+**Risques.** Explosion des combinaisons, bridée par l'oubli et la surprise ; une ancre reconnue hors de son contexte
+raccorde à tort. **Ouvert** : ancres à intervalles réguliers (mesure) ou seulement dans le même ordre ?
+
+## 50. Improviser : un cadre choisi, puis des intervalles remplis (2027-01-01, récit de B. Virfollet au piano)
+
+Avant de jouer : un ensemble de notes (d'où les gammes possibles) et un accompagnement à 3 ou 4 temps. Puis les
+intervalles se comblent d'une progression assez régulière pour que l'oreille s'habitue, par la pédale ou un motif répété
+sur les notes de base. Cas particulier, très régulier : une boîte à jouets en regard de la vie.
+
+**Lecture pour le modèle.**
+- Le cadre est **choisi d'avance** : il restreint les candidats (contexte), il n'est pas apparié après coup.
+- Deux sortes d'ancres : la **mesure**, à intervalles réguliers (le grain k) ; la **progression**, dans un ordre.
+- La mesure est le régime stationnaire du §42 : débit constant, sans quoi rien de périodique ne se trouve.
+- Motif répété : l'invariant ; ce qui le remplit : le variable (§29).
+- Le joueur règle la surprise **de l'écoute qu'il imagine**, ni nulle ni totale : le réglage du §47.4, en production.
+
+Dans la vie, le cadre est partiel et la mesure n'est pas donnée : il faut les trouver.
