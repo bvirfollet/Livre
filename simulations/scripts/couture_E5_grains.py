@@ -68,19 +68,26 @@ class Memoire(s.Memoire):
         if not all(len(t) for t in traces):
             return None
         for i in sorted(range(len(self.suites)), key=lambda i: -self.tailles[i]):
-            lues = []
-            for t in traces:
-                norme = (np.abs(self.bloc[bande]) ** 2).sum()
-                profils = (tours.conj() @ (t[:, bande].conj() * self.suites[i][bande]).T).real / norme
-                lues.append(grille[profils.argmax(axis=0)[profils.max(axis=0) > c.SEUIL]])
+            lues = [self.lire_places(t, i, grille, tours, bande) for t in traces]
             if not len(lues[0]):
                 continue
             depart = lues[0].min()
-            if depart in lues[1] or depart in lues[2]:            # même case que le contexte : à affiner
-                return None
-            dx, dy = (min((q - depart for q in places if q > depart), default=np.inf) for places in lues[1:])
-            if dx != dy:
-                return float(dx < dy)
+            while depart is not None:
+                if depart in lues[1] or depart in lues[2]:    # même case que le contexte : à affiner
+                    return None
+                dx, dy = (min((q - depart for q in places if q > depart), default=np.inf) for places in lues[1:])
+                if dx != dy:
+                    return float(dx < dy)
+                depart = self.reprise(i, depart, grille, tours, bande) if dx == np.inf else None
+        return None
+
+    def lire_places(self, traces, i, grille, tours, bande):
+        norme = (np.abs(self.bloc[bande]) ** 2).sum()
+        profils = (tours.conj() @ (traces[:, bande].conj() * self.suites[i][bande]).T).real / norme
+        return grille[profils.argmax(axis=0)[profils.max(axis=0) > c.SEUIL]]
+
+    def reprise(self, i, depart, grille, tours, bande):
+        """Nouveau point de départ quand rien n'est devant ; aucun ici (voir couture_E5_urgence)."""
         return None
 
     def comparer(self, ctx, x, y, grains):
