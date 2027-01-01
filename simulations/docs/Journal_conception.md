@@ -2523,3 +2523,31 @@ restent sans réponse. La lecture fine plafonne de même. Avec la liste en secou
 élément. Son effet est déductible (structure exacte) : à ajouter comme règle vérifiée par test, non comme un résultat ; elle
 demande de reconnaître le dernier élément (recherche sur les éléments, approximation). Non essayés sur la couture :
 l'urgence (grains limités) et la charge forte (n ≥ 256 ici).
+
+## 55. Reprise par l'autre occurrence, et urgence (2027-01-01 ; essai, fixé avant lancement)
+
+**Reprise** (§47.2) : rien devant le contexte, on lit le dernier élément de la suite (recherche sur les éléments,
+approximation) et l'on repart de sa première occurrence s'il en a une avant ; deux éléments dans la dernière case : à
+affiner. Effet déduit sur le cycle à quatre : 1,00 en structure exacte (contrôle).
+
+**Urgence** : seuls les j premiers grains (j = 1, 2, 3, 5) ; faute d'accord, sans préférence. Témoin : lecture fine, j
+essais (plus chère à chaque j). Mêmes 18 réglages, sans liste, mondes neufs.
+
+**Questions ouvertes et critères** : sous urgence, les fausses certitudes restent-elles < 0,05 à chaque j, y compris sur le
+cycle ? L'effet de distance passe-t-il dans l'exactitude (éloignés − proches, borne basse > 0, à j = 1, 2 ou 3) ? À
+j = 5 : les critères du §53, cycle à quatre compris.
+
+## 56. Résultats : reprise et urgence (2027-01-01, exploratoire, `docs/results/couture_E5_urgence.json`)
+
+**15 réglages sur 18 admis** ; les trois écartés (m = 1) le sont sur le coût seul, égal à celui du témoin.
+
+- **Cycle à quatre** avec tous les grains : 0,96 à 1,00 (reprise : effet déduit à la main, règle ajoutée après le §54).
+- **Urgence** : fausses certitudes < 1 % à chaque j ; le système **hésite**, il ne se trompe pas. La distance passe dans
+  l'exactitude (m = 4, deux grains : proches 0,90, éloignés 0,94 ; m = 2, trois grains : 0,91 contre 0,96), les
+  hésitations valant 0,5. Cycle composé perdu avant les grains fins (m = 4 : 0,50, 0,55, 0,91 à j = 1, 2, 3).
+- **Le témoin contredit l'avantage en urgence** : une seule lecture fine donne 0,99 à 1,00. À **nombre d'essais égal**,
+  lire fin d'emblée est meilleur ; le gros grain d'abord ne gagne que si l'urgence limite la **dépense** (coût total 2,1
+  et 5,6 fois moindre à m = 2 et 4, égal à m = 1). Mémoire peu chargée ici.
+
+Portée : E5 seul ; une même mémoire donne chaîne, cycle composé sans liste, aucun lien étranger et l'effet de distance
+(en grains ; en exactitude sous urgence). E1 non essayé sur cette mémoire : l'unité demandée par le Cahier n'est pas établie.
