@@ -1218,6 +1218,9 @@ Aucun préenregistrement.
 Mémoire à phase et mémoire à traces (journal §18-§22, `scripts/explo_phase_*_E5.py`, `explo_kana_ordre_E5.py`,
 `diag_paires_E1.py`, `explo_traces_E1_E5.py`) : exploratoires ; une seule mémoire pour E1 et E5 reste à construire.
 
+Couture de fragments sur E5 (journal §32-§33, `scripts/couture_E5.py`, `tests/test_couture_E5.py`) : exploratoire,
+négative ; un seul réglage de finesse des rangs ne tient pas distance et cycle.
+
 Témoins classiques en ligne (journal §13, `scripts/temoin_causes_E1.py`, `tests/test_temoin_causes_E1.py`) : faits,
 exploratoires.
 

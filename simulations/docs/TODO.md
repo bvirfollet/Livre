@@ -476,6 +476,8 @@
   - §18-§22 (2026-12-31, exploratoire) : mémoire hermitienne à phase (ordre, E5) ; paires seules insuffisantes pour E1 ;
     traces + similarité : E1 et E5 avec le même β, mais deux objets. **Suite** : mémoire de Hopfield moderne avec liens à
     phase entre traces, oubli commun, rappel qui évolue.
+  - §23-§33 (2027-01-01) : scènes, rôles par phase, symboles adoptés, alignement par rotation (hypothèses) ; couture de
+    fragments sur E5 **négative** (§33). **Suite** : revoir le critère E5 (il discrimine peu), puis la finesse des rangs.
   - §10.29 (validé) : causes cachées dans W, questions qui modifient l'état ; E2 reste bloquant (contrôle pour cette
     solution, r et q déclarés). Banc à 8 attributs recompté (`scripts/banc_E1_n8.py`) : viable. **Suite** : règle
     d'apprentissage en ligne et comparateur log-linéaire d'ordre 3.

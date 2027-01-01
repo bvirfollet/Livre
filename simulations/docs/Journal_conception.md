@@ -2121,3 +2121,75 @@ rang ou une seconde occurrence (c'est ce qui distingue chaîne et cycle).
 
 **Tension à garder** : le Cahier dit qu'une relation composée n'est jamais écrite ; la suite cousue en écrit une, comme
 adoptée (§26). Aucune révision avant résultat.
+
+## 33. Couture de fragments sur E5 : négatif (2027-01-01, exploratoire)
+
+`scripts/couture_E5.py`, `tests/test_couture_E5.py` (3 contrôles verts : en grande dimension et rangs nets, chaîne
+reconstruite, cycle conservé, chaînes étrangères non reliées), `docs/results/couture_E5.json`. 200 mondes par réglage,
+n de 64 à 1024, dispersion des phases w de 0,15 à 2 (w petit : places voisines ressemblantes).
+
+**Aucun réglage ne tient le critère de distance et le cycle.** À n = 256 :
+
+| w | gain à distance [borne basse] | cycle | chaînes étrangères reliées | places (7 attendues) |
+|---|---|---|---|---|
+| 0,15 | +0,055 [+0,033] | 0,49 | 22 % | 24,6 |
+| 0,30 | +0,038 [+0,024] | 0,51 | 16 % | 18,4 |
+| 0,60 | +0,001 [−0,006] | 0,55 | 4 % | 10,2 |
+| 1,00 | 0,000 | 0,56 | 0 % | 7,3 |
+| 2,00 | −0,001 [−0,007] | 1,00 | 0 % | 7,0 |
+
+Rangs nets et petite dimension : l'effet s'inverse (−0,10 à n = 64), les erreurs s'accumulant le long de la suite cousue.
+
+**Cause du cycle perdu, à la main.** Profil moyen d'une occurrence : K(Δ) = sin(wΔ)/(wΔ). Deux occurrences du même
+élément à la distance 3 donnent un seul pic si 2K(1,5) > 1 + K(3) : c'est le cas à w = 0,6 (1,74 contre 1,54) et à w = 1
+(1,33 contre 1,05), non à w = 2 (0,09 contre 0,95). Un même w règle la ressemblance des voisins, qui devrait produire la
+distance, et la séparation des occurrences, que demande le cycle. La dimension n'y change rien (n = 1024 : même chose).
+
+**Instrument.** Dans le flou, mes règles de couture (présence au-dessus de 0,5, voisinage à 0,5 près) fabriquent des
+doublons et de faux raccords : le gain à distance des w petits n'est pas lisible. L'idée de coudre n'est pas réfutée ; cette
+réalisation, avec une seule finesse de rang, l'est.
+
+**Remarque sur le critère E5.** Lire d'abord la paire vécue, puis seulement la suite cousue pour ce qui ne l'a pas été
+(perçu avant adopté), conserverait le cycle par construction. Une table des paires vécues complétée par une note bruitée par
+élément (§19) devrait donc passer aussi (non essayé) : le critère « distance avec cycle conservé » discrimine moins que prévu au §15, puisque le
+cycle n'interroge que des paires vécues. À revoir avant toute nouvelle série.
+
+## 34. Ce qui différencie deux occurrences (2027-01-01, B. Virfollet ; hypothèse)
+
+À l'instant où il associe (Kairos), l'esprit ajoute des éléments extérieurs à la suite : l'étudiant note, écoute, se fait
+un « film ». Deux occurrences d'un même élément ne sont alors pas identiques ; le jouet du §33 les confond.
+
+**À la main.** Ajouter un contexte dans la **même somme** ne suffit pas : interrogée avec x seul, la suite
+r¹⊙(x + c₁) + r⁴⊙(x + c₄) donne le même profil K(p − 1) + K(p − 4) qu'avant. Il faut que chaque instant reste une **trace
+propre** : on retrouve d'abord les occurrences, puis on situe chacune avec son contenu entier. Son profil est alors
+K(p − 1) + ρ·K(p − 4), ρ étant la part commune aux deux occurrences : un pic près de sa place si ρ est petit.
+
+**Arbitrage attendu.** ρ = 1 : les occurrences se fondent. ρ = 0 : rien n'est reconnu comme le même, donc rien ne se coud
+(terra incognita, §27). La couture vivrait entre les deux. À essayer, avec les critères du §33 inchangés.
+
+## 35. Nouveauté, découpage et cohérence réunis (2027-01-01 ; proposition de B. Virfollet, examinée à la main)
+
+**Traduction en règle.** Une suite ne contient jamais deux fois le même élément. Une paire vécue dont l'ordre est
+**compatible** avec une suite connue s'y coud (ou la confirme) ; si elle le **contredit**, c'est la surprise : elle ouvre
+une suite à part (§30.3). Fragments réunis seulement si leurs ordres sont compatibles (cohérence).
+
+**Cycle x → y → z → x.** « x y z » se coud ; « z x » contredit l'ordre et reste à part. Aucune suite ne porte deux
+occurrences : **la fusion des pics du §33 ne peut plus se produire**, quelle que soit la finesse des rangs. La règle de
+voisinage à 0,5 disparaît au profit d'un test d'ordre.
+
+**Arbitrage.** Pour « z avant x ? », les deux suites répondent en sens contraire : la paire **vécue** l'emporte sur la
+relation **composée** (perçu avant adopté, §33), ou l'écart le plus petit.
+
+**Ce qui reste ouvert.**
+- L'effet de distance exige toujours des places incertaines ; sans bruit, tout est exact.
+- Sous le bruit, le test d'ordre peut se tromper et ouvrir des suites à tort.
+- « La cohérence donne plus de poids » : ici, seulement compatible ou non ; un poids gradué reste à définir.
+- Le cycle est conservé par la priorité au vécu : le critère E5 reste peu discriminant (§33).
+
+### 35.1 Version de B. Virfollet : tout se garde, le poids et l'oubli départagent
+
+« x y z » se coud aussi à « z x » et forme un symbole s = x y z x, adopté, accessible par l'imagination. Peu utile et non
+revécu, il s'oublie vite devant les paires vécues. **Remplace** la règle « jamais deux fois le même élément » et la
+priorité posée au vécu : la priorité vient des poids (trace vécue forte, symbole composé faible). Les pics de x dans s
+restent fondus s'il n'y a qu'une somme : interrogé par s seul, on hésite ; les paires vécues répondent d'abord. Cohérent
+avec le §19 (trace rapide, résidu) et le §28 (répéter entretient).
