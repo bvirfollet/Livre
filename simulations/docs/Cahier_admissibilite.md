@@ -38,7 +38,7 @@ posées.
 
 | Code | Effet | Ce que le système doit montrer | Seuil en vigueur | Source |
 |---|---|---|---|---|
-| E1 | Erreur de conjonction | en format standard, la réponse à « F et B est-il plus probable que B ? » suit la confirmation, non la seule ressemblance | borne basse à 95 % > 0,50 sur S_div **et** sur S_conv | Tversky & Kahneman 1983, *Psychol. Rev.* 90 |
+| E1 | Erreur de conjonction | en format standard, la réponse à « F et B est-il plus probable que B ? » suit la confirmation, non la seule ressemblance | borne basse à 95 % > 0,50 sur chacun des quatre scores (divergents et convergents × « oui » et « non » attendus) | Tversky & Kahneman 1983, *Psychol. Rev.* 90 |
 | E2 | Effet d'ordre et égalité QQ | l'ordre de deux questions change les réponses, avec q = [p(AoBn)+p(AnBo)] − [p(BoAn)+p(BnAo)] = 0 | médiane sur les cibles de l'écart de marginale ≥ 0,05 ; \|q\| moyen ≤ 0,02 | Wang et al. 2014, *PNAS* 111 |
 | E3 | Non-réciprocité | P(B\|A) ≠ P(A\|B) | écart médian sur toutes les paires, sans indice, ≥ 0,05 | Boyer-Kassem et al. 2016, *Math. Soc. Sci.* 80 |
 | E4 | Raisonnement correct quand le format s'y prête | posée en fréquences, la question reçoit une réponse qui respecte l'inclusion | erreur d'inclusion sur les cibles réduite d'au moins moitié par rapport au format standard, sans changer de paramètres | Hertwig & Gigerenzer 1999, *J. Behav. Decis. Mak.* 12 |
@@ -59,17 +59,22 @@ v est la description (les attributs connus), F et B les deux attributs de la que
 - **Ressemblance seule** (« ignorer B ») : « oui » si P(F \| v) > P(F).
 - Un item est **divergent** si ces deux réponses diffèrent, **convergent** sinon. S_div est la moyenne des taux d'accord
   du système avec la référence sur les cibles divergentes et sur les témoins divergents ; S_conv, de même sur les
-  convergents.
+  convergents. Ces moyennes sont rapportées ; elles ne sont pas le critère.
+- **Critère** : quatre scores, S_div et S_conv séparés selon la réponse de référence (« oui » attendu, « non » attendu),
+  cibles et témoins de même réponse attendue mis ensemble. Chacun a sa borne basse à 95 % > 0,50, avec au moins 100 items.
+  Une réponse constante ou presque constante échoue.
 - Items mis en commun sur des mondes retenus (au moins 10 cibles et 10 témoins), au moins 100 divergents de chaque côté ;
   borne obtenue par rééchantillonnage des mondes.
 - **Qualité**, non bloquante : les scores eux-mêmes, situés face à 0,75 et aux témoins du §6.
 
-**Garde-fou de E1 : comparaisons sans inclusion** (bloquant). La règle qui répond à la question de conjonction répond aussi,
-avec la même mémoire et les mêmes paramètres, à « B est-il plus probable que F ? ». Là, la référence est la probabilité :
-« oui » si P(B \| v) > P(F \| v). Un item est divergent si la comparaison des confirmations, P(B \| v)/P(B) >
-P(F \| v)/P(F), donne l'autre réponse, convergent sinon. Même seuil que E1 : borne basse à 95 % > 0,50 sur les accords
-des divergents **et** des convergents. Un aiguillage selon la forme de la question est déclaré, et le garde-fou obtenu par
-lui seul est un contrôle.
+**Garde-fou de E1** (révisé le 2027-01-01). La protection est portée par **E4** : la même mémoire et les mêmes paramètres,
+interrogés en fréquences, respectent l'inclusion. L'ancien garde-fou sur les comparaisons sans inclusion est retiré : il
+demandait à **une même lecture statique**, posée dans les mêmes conditions que E1, de répondre par la confirmation à la
+question de conjonction et par la probabilité à « B est-il plus probable que F ? ». Ces deux références correspondent à
+deux sens de rappel (du candidat vers la description, de la description vers le candidat) ; seul un aiguillage selon la
+forme de la question les réunit, et le présent cahier le compte comme un contrôle (journal §57, §58).
+*Contexte* : Tversky et Kahneman (1983, p. 298-299) rapportent des rangs de probabilité et de ressemblance corrélés à 0,96
+et 0,98, énoncés non emboîtés compris.
 
 ### E4 : les deux formats
 
@@ -83,7 +88,8 @@ Même description v, même mémoire, mêmes paramètres ; seule la question chan
 Répondre « oui » en format standard est toujours une erreur au sens de Kolmogorov, puisque P(F et B) ≤ P(B) : c'est
 l'effet que E1 demande là où la confirmation est positive. E4 demande que cette erreur diminue d'au moins moitié en
 format de fréquences. L'accord avec la confirmation (E1) ne se mesure qu'en format standard. Si un système compte les
-deux nombres sur les mêmes cas, l'erreur est nulle par construction : E4 est alors pour lui un contrôle.
+deux nombres sur les mêmes cas, l'erreur est nulle par construction : E4 est alors pour lui un contrôle, et la protection
+qu'il apporte à E1 se limite à vérifier que la même mémoire sert les deux questions.
 
 ### E5 : composition
 
@@ -151,7 +157,7 @@ changement sont rapportées, non bloquantes.
 | P(F\|v) > P(F\|B) | 0,14 | 0,97 |
 | P(F\|v) > 0,5 | 0,23 | 0,82 |
 
-Aucune de ces règles ne passe le seuil de E1. Médiane par monde : 18 cibles et 194 témoins divergents.
+Aucune de ces règles ne passe le seuil de E1. (Scores moyens, antérieurs au critère à quatre scores du 2027-01-01.) Médiane par monde : 18 cibles et 194 témoins divergents.
 
 **Mesures rapportées sur ce banc, non bloquantes** : erreur sur les combinaisons jamais observées, face au modèle
 log-linéaire ; après le changement de monde, nombre d'observations pour récupérer.
@@ -206,6 +212,8 @@ origines depuis un contexte.
 | 2026-12-31 | E5 : composition établie à la lecture ; chaîne et cycle en contrôles ; critère = effet de distance avec cycle conservé | « juste sur ≥ 80 % des chaînes (provisoire, lecture à définir) » | une table des successions avec recherche de chemin passe chaîne et cycle (journal §15) ; une règle candidate existe pour la distance, non testée |
 | 2026-12-31 | §6 : un témoin classique qui tient la liste est admissible | « un critère discriminant est alors à ajouter » | les témoins en ligne (journal §13-§14) |
 | 2026-12-31 | séparation exigences / conception ; E4 et E2-E3 reformulés sans terme d'architecture (**à relire**) | version 1 | — |
+| 2027-01-01 | **E1 : quatre scores, « oui » et « non » attendus séparés** | borne basse sur les moyennes S_div et S_conv | un « non » presque constant passait (journal §57) |
+| 2027-01-01 | **Garde-fou de E1 porté par E4** | comparaisons sans inclusion, par la probabilité | aucun réglage ne tient les deux case par case ; une lecture statique unique ne les réunit pas (journal §57, §58) ; **révision après échec** |
 
 ## 10. Points ouverts
 

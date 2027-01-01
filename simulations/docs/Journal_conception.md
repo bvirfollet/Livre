@@ -2582,3 +2582,46 @@ répondant presque toujours « non ». Aucun α de cette famille ne dépasse 0,5
 **La tension de fond.** E1 demande la confirmation, le garde-fou la probabilité, avec la même règle. Les candidats de E1
 sont emboîtés (« F et B », « B »), ceux du garde-fou non : « comparer ce qui diffère » donnerait les deux, mais c'est un
 aiguillage selon la forme, que le Cahier compte comme contrôle.
+
+## 58. Point d'architecture : E5, E1 et le garde-fou (2027-01-01 ; aucun code, Cahier inchangé)
+
+### 58.1 État des lieux
+- **E5, la part « distance et cycle »** : couture, une trace par occurrence, comparaison du gros au fin, reprise :
+  15/18 réglages (§56), exploratoire, suite cousue en vitesses par octaves. Réserves : les **origines** (Cahier §8), seconde
+  moitié de E5, n'ont pas été essayées ; en urgence, une seule lecture fine fait aussi bien ou mieux à essais égaux.
+- **E1** : le critère (moyenne cibles-témoins) laisse passer un « non » quasi constant ; la suite cousue seule ne garde pas
+  les fréquences.
+
+### 58.2 Ce qui converge
+Une couche de traces (une par instant vécu) et des suites adoptées bâties dessus (§34, §35.1). La même mémoire se
+rappelle dans **deux sens** : de la description vers le candidat (P(X | v) : probabilité), du candidat vers la
+description (P(v | X) : ressemblance).
+
+**À la main.** Comparer P(v | F et B) à P(v | B) revient exactement à comparer P(F | B, v) à P(F | B) : le rappel **depuis
+le candidat** donne la référence de E1 (la confirmation), sans taux de base ni α. Sur des fréquences exactes, toutes les
+cases de E1 passent : c'est un contrôle, non un résultat. La même lecture échoue au garde-fou actuel sur les divergents
+(c'est α = 1).
+
+### 58.3 Ce qui résiste
+- Aucun α ne tient E1 et le garde-fou case par case (§57).
+- Le garde-fou est posé dans les mêmes conditions que E1 : un changement de régime selon la question est un aiguillage.
+- Rien ne relie encore le grain de lecture des positions (E5) au sens du rappel (E1) : le rapprochement est une analogie.
+- Unité (Cahier §1) : deux couches et deux sens, une seule mémoire et les mêmes paramètres à montrer.
+
+### 58.4 Observation qui porte sur le garde-fou
+Tversky et Kahneman 1983 (p. 298-299, texte extrait et lu) : corrélation entre les rangs moyens de probabilité et de
+ressemblance de huit énoncés, **0,96** (Bill) et **0,98** (Linda), énoncés non emboîtés compris. Dans ce cadre (portraits,
+format standard, sans fréquences apprises), les sujets ne suivent pas la probabilité là où le garde-fou l'exige. Limite :
+ce ne sont pas des fréquences apprises par flux.
+
+### 58.5 Options
+| | Contenu | Force | Faiblesse | Risque ad hoc |
+|---|---|---|---|---|
+| A | une règle, deux régimes : urgence = ressemblance (E1), temps = comptage (garde-fou), réglés par l'attention | relie aux pas et à K | E1 et garde-fou sont posés au même régime : il échoue, ou bien la question choisit le régime | élevé |
+| B | critère E1 case par case (oui / non attendus) | supprime le passage vide | seul, ne rend rien admissible | faible |
+| C | défaut : rappel depuis le candidat ; comptage par pas quand le format ou le temps l'appellent (E4) ; garde-fou revu | une règle par défaut, sans paramètre ; conforme à 58.4 ; E4 en découle | E1 devient déductible sur fréquences exactes ; le garde-fou perd sa fonction et il en faut un autre | moyen : réviser une exigence après échec |
+
+**Recommandation : B, puis C.** Le contenu non déductible passe alors à ceci : avec une mémoire apprise du flux, bornée,
+**la même** mémoire et les mêmes réglages donnent-ils E1 (rappel depuis le candidat), E4 (comptage quand on a des pas) et
+E5 ? Garde-fou de remplacement à définir sur une observation, non sur la commodité : par exemple, le passage à l'inclusion
+respectée quand le comptage est permis (E4, déjà au Cahier).
