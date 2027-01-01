@@ -489,7 +489,8 @@
     l'autre occurrence (règle testée), puis urgence et forte charge sur la couture.
     Fait (§55-§56) : E5 tenu sur 15/18 (exploratoire). **Suite** : E1 sur la même mémoire (à la main d'abord).
     §57-§60 : critère E1 en quatre scores, garde-fou porté par E4 ; une réserve de traces et une lecture posées, E1 calculé
-    (m = 1, 2, 3). **Suite** : coder la réserve unique avec oubli périodique, mêmes éléments pour E1 et E5.
+    (m = 1, 2, 3). Réserve unique avec oubli codée (§63, exploratoire) : E1 et E5 aux mêmes réglages (T ≥ 800).
+    **Suite** : mémoire à cellules de conjonction (§62), rappel itéré pour l'ordre d'abord.
   - §10.29 (validé) : causes cachées dans W, questions qui modifient l'état ; E2 reste bloquant (contrôle pour cette
     solution, r et q déclarés). Banc à 8 attributs recompté (`scripts/banc_E1_n8.py`) : viable. **Suite** : règle
     d'apprentissage en ligne et comparateur log-linéaire d'ordre 3.

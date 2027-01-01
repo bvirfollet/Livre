@@ -2705,3 +2705,81 @@ gratuit et entier, m appliqué à la description seule. Non testé : mémoire bo
 comme trace (les essais §54-§56 avaient des suites à part, et m = 1, 2, 4, non 3) ; un monde où les mêmes éléments sont à
 la fois co-présents et successifs. E1 passant à tout m, ce paramètre ne départage rien : l'unification se joue sur la
 réserve commune.
+
+## 61. Oubli périodique et essai de la réserve unique (2027-01-01, prévisions avant essai)
+
+**Revu.** Une scène qui résonne presque entièrement avec une trace (même contenu) la renforce de 1 au lieu d'en écrire
+une autre ; une paire déjà présente dans le bon ordre renforce la suite qui la porte. La force est tenue **par trace**
+(une suite cousue s'efface ou reste d'un bloc).
+
+**Oubli.** Tous les T instants, chaque force est divisée par deux ; sous 0,3, la trace est supprimée. Une trace vue une
+fois survit à un oubli, pas à deux. Règle locale, aucune capacité globale.
+
+**À la main.** Un état de scène de probabilité p par instant est attendu p·T fois par période : les scènes fréquentes
+restent avec une force proche de leur fréquence, les rares disparaissent. Avec p moyen ≈ 0,5/256 et T = 50, il reste de
+l'ordre de cinquante scènes. Chaque paire vécue (13 paires, 3,8 % chacune) revient assez pour que les suites tiennent.
+
+**Monde.** 16 éléments (8 attributs à deux valeurs), les mêmes pour E1 et E5. Un instant sur deux est une scène (les 8
+valeurs d'un état), l'autre une paire : chaîne sur les 8 valeurs positives, cycle à quatre sur 4 valeurs négatives, deux
+chaînes courtes sans lien sur les 4 autres.
+
+**Prévisions.** E1 passe, sauf peut-être à petit T ; E5 se comporte comme au §56. **Le couplage est faible** : une scène
+ne témoigne pas d'un ordre (une seule place), une suite ne témoigne pas d'une présence commune (une place par élément).
+Avec un oubli par trace, E1 et E5 ne partagent que le format, la lecture, T et m. Issue largement prévisible ; l'essai
+vérifie l'instrument et l'effet de T.
+
+## 62. Ranger les traces dans une mémoire associative (2027-01-01, à la main ; calcul exact d'appui)
+
+**L'obstacle.** Une mémoire auto ou hétéro-associative à synapses entre deux éléments (W = Σ f · s s†) ne retient que des
+comptes **par paires**. La lecture de E1 demande P(v_i | F et B) : trois éléments. Avec la superposition linéaire, deux
+mondes de mêmes paires donnent le même W, quelle que soit la dimension. Calcul exact (mondes 30001-30200), scores div
+oui / div non / conv oui / conv non :
+
+| statistiques disponibles | scores |
+|---|---|
+| paires, rappels additionnés | 0,80 / **0,09** / 0,94 / **0,37** |
+| paires, combinées en produit | **0,38** / **0,19** / 0,90 / 0,83 |
+| triplets (F, B, v_i), m = 1 | 0,72 / 0,71 / 0,81 / 0,77 |
+
+Portée : deux combinaisons de paires essayées ; qu'aucune règle sur les paires ne passe n'est pas démontré.
+
+**Mécanisme proposé.** Des cellules de **conjonction** : chacune reçoit k entrées et ne répond que si toutes sont
+présentes. Sa synapse : +1 à chaque réponse, multipliée par γ à chaque oubli, coupée sous le seuil. Revu et oubli sont
+alors la même règle locale, sans recherche de la trace identique. L'ordre nécessaire est |candidat| + m : **k = 3** pour
+E1 à m = 1. La lecture est un rappel : présenter F et B, laisser les deux valeurs d'un attribut en compétition ; la
+gagnante, tirée selon les forces, vaut un battement.
+
+**À la main** (scènes du §60). Cellules (F, B, a=1) : 2, (F, B, a=0) : 1, donc 2/3 ; de même b et c. Cellules (B, a=1) : 3,
+(B, a=0) : 3, donc 1/2 ; b 1/2, c 1/3 ; moyenne 4/9. « F et B » l'emporte.
+
+**Ordre (E5).** La synapse devient complexe : le module est la force, la phase la place relative (0 : ensemble ; θ : après).
+C'est la mémoire hermitienne des §18-§22, avec une seule règle d'écriture et d'oubli ; E1 lit les modules de conjonctions
+d'ordre 3, E5 les phases des paires par rappel itéré. Acquis (§19, §22, exploratoire) : effet de distance et cycle, avec
+vecteur propre exact (approximation globale). Non essayé : le rappel itéré à sa place, le cycle à quatre sans liste.
+
+**Coût.** 8 attributs : 448 cellules pour tous les triplets. En général le nombre croît comme le cube ; un câblage tiré au
+hasard en laisse manquer, et le système hésite sur ces triplets. Rapprochement avec l'expansion du gyrus denté puis CA3
+(Marr 1971) et les mémoires associatives denses (Krotov et Hopfield 2016) : références de mémoire, à vérifier.
+
+## 63. Résultats : réserve unique avec oubli (2027-01-01, exploratoire, `docs/results/reserve_unique.json`)
+
+`scripts/reserve_unique.py`, 30 mondes (60001-60030), 3000 instants, n = 512, mêmes 16 éléments pour E1 et E5.
+
+| T (traces de scène gardées) | 50 (24) | 200 (61) | 800 (125) | sans oubli (147) |
+|---|---|---|---|---|
+| m = 1, borne basse la plus faible : une trace / beaucoup | 0,46 / 0,51 | 0,49 / 0,54 | **0,52** / 0,63 | **0,52** / 0,63 |
+| m = 2 | 0,44 / 0,51 | 0,48 / 0,55 | **0,53** / 0,66 | **0,53** / 0,67 |
+| m = 3 | 0,45 / 0,49 | 0,44 / 0,53 | 0,50 / 0,63 | **0,51** / 0,65 |
+
+- **E1** : à la limite de nombreuses traces, 11 réglages sur 12 passent les quatre scores ; avec une trace par candidat,
+  5 sur 12, tous à T ≥ 800, avec une marge faible (0,51 à 0,53).
+- **E5** : aux 12 réglages, cycle à quatre 0,99 à 1,00, exactitude 1,00, aucun lien étranger, fausses certitudes < 1 %.
+  L'effet de distance apparaît **seulement sous urgence** (j = 2 ou 3) ; avec tous les grains, l'exactitude sature. Témoin
+  de lecture fine non relancé.
+- Lecture des scènes sans erreur ; 4 suites (chaîne, cycle, deux courtes).
+
+**Prévisions (§61).** Tenues : E1 souffre aux petits T ; E5 ne dépend pas de T. Le couplage reste faible comme attendu.
+
+**Portée.** Montré : une même réserve, avec oubli, donne E1 et E5 aux mêmes réglages (m = 1 ou 2, T ≥ 800, une trace par
+candidat). Conditions : scènes et suites ne témoignent pas l'une pour l'autre ; à T = 800 l'oubli retire peu (125 traces
+contre 147). Non testé : mémoire associative (§62), origines de E5, témoins à armes égales, mondes plus grands.

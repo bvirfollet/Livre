@@ -1225,7 +1225,8 @@ Comparaison du gros grain au fin (journal §48-§54, `scripts/comparaison_deux_g
 exploratoire ; proche de la lecture fine répétée à moindre coût ; sur la couture, seul le cycle à quatre manque.
 
 Réserve unique de traces pour E1, E4 et E5 (journal §57-§60, `scripts/explo_m_places_E1.py`) : mécanisme posé et E1
-calculé ; code à faire (oubli périodique, mêmes éléments pour E1 et E5).
+calculé ; réserve codée avec oubli
+(`scripts/reserve_unique.py`, §63) ; à faire : cellules de conjonction (§62).
 
 Témoins classiques en ligne (journal §13, `scripts/temoin_causes_E1.py`, `tests/test_temoin_causes_E1.py`) : faits,
 exploratoires.
