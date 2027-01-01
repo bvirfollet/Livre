@@ -2323,3 +2323,55 @@ gain à distance inchangé). Analogie seulement : ρ y est fixé à l'écriture,
 **À vérifier.** La note du §5 renvoie à Aston-Jones et Cohen 2005 ; de mémoire, un tonus noradrénergique élevé y
 accompagne l'**exploration** (dispersion), le mode phasique l'exploitation. Et la formule scalaire −iλK_ana ne change pas
 les probabilités relatives (§20) : le texte décrit l'effet, la formule ne l'exprime pas encore.
+
+## 44. Règle unique : surprise, K_ana, pas, réserve (2027-01-01 ; à la main puis essai)
+
+**Règle.** K = min(1, K₀ + gain × surprise récente), K₀ propre à l'individu. K agit à la réponse, de deux façons : pas
+disponibles N = (1 − K)·N₀, pris sur une réserve qui se reconstitue ; part de contexte lue = 1 − K. Répondre : **deux
+coups d'œil** directs (deux moitiés des composantes lentes) ; s'ils s'accordent, c'est la réponse, sans pas ; sinon on
+déroule les paires vécues, au plus N pas. L'hésitation vient du désaccord, sans seuil posé.
+
+**Divergence avec le §42, à trancher.** Là, la surprise multiplie les battements ; ici, K élevé les retire au déroulement.
+Lecture retenue : les battements de l'urgence vont à la perception, non au déroulement. La perception n'est pas modélisée.
+
+**Déductible.** Déroulement sur des paires vécues exactes (*approximation numérique provisoire*) : juste dès que N suffit,
+et son coût croît avec la distance. N = 0 : lecture directe seule. **Ouvert** : les deux coups d'œil s'accordent-ils à
+tort (pics fondus du cycle), et que devient la distance, en exactitude et en pas ?
+
+**Essai, fixé avant lancement** (`scripts/couture_E5_pas.py`) : N₀ = 8, K ∈ {0 ; 0,25 ; 0,5 ; 0,75 ; 1}, n ∈ {1024,
+2048}, w lent ∈ {0,15 ; 0,3 ; 0,6}, ρ ∈ {0,25 ; 0,5}. Prédictions : quand K monte, le cycle à quatre tombe et l'effet de
+distance passe des pas (les proches en demandent plus) à l'exactitude. Critères : cycle à quatre > 0,9, liens < 0,05,
+et distance en exactitude **ou** en pas (borne basse > 0), au même réglage ; les deux mesures sont données. K est ici un
+état imposé : surprise et réserve n'agissent que sur une suite de questions, non codée.
+
+## 45. Deux nettetés, et les fausses certitudes (2027-01-01, précision de B. Virfollet)
+
+**Netteté d'échantillonnage** : plus de battements du Kairos entre deux événements du monde (fréquence de coupure plus
+haute), donc **plus de traces distinctes**. C'est elle que visait la netteté liée aux pas. À ne pas confondre avec la
+**netteté de rappel**, ou le renforcement d'une trace déjà écrite (§41). La première n'est ni dans le code ni dans l'essai
+du §44, où la finesse des traces est fixée à l'écriture et K n'agit qu'à la réponse.
+
+**Mesure ajoutée avant lancement** (descriptive, mécanisme inchangé) : la fausse certitude, deux coups d'œil accordés sur
+la mauvaise réponse, donc aucun déroulement. Question : est-ce elle qui fait tomber le cycle à quatre quand K monte ?
+**À la main** : « depuis a, c ou d » se déroule en 2 pas ; le budget (8, 6, 4, 2, 0) ne le limite qu'à K = 1. De 0 à
+0,75, seul le contexte pesé agit sur le cycle.
+
+## 46. Résultats de la règle à pas (2027-01-01, exploratoire, `docs/results/couture_E5_pas.json`)
+
+60 réglages, 200 mondes ; moyennes par K (cycle à quatre composé) :
+
+| K | juste | fausse certitude | certitude juste | gain à distance, exactitude (d2 / d3-4) | pas (d2 / d3-4) |
+|---|---|---|---|---|---|
+| 0 | 0,86 | 0,14 | 0,38 | 0,98 / 0,99 | 0,37 / 0,18 |
+| 0,25 | 0,83 | 0,17 | 0,35 | 0,98 / 0,98 | 0,37 / 0,19 |
+| 0,5 | 0,80 | 0,20 | 0,30 | 0,96 / 0,98 | 0,37 / 0,20 |
+| 0,75 | 0,75 | 0,25 | 0,22 | 0,92 / 0,95 | 0,29 / 0,21 |
+| 1 | 0,43 | 0,24 | 0,11 | 0,82 / 0,85 | 0 / 0 |
+
+De K = 0 à 0,75, **toute** la perte sur le cycle est de la fausse certitude (le déroulement, sur paires exactes, ne se
+trompe pas). La chute à K = 1 vient du retrait des pas, la fausse certitude ne montant plus. À K = 0, ρ = 0,25 donne 0,09 de
+fausses certitudes contre 0,20 à ρ = 0,5 ; l'écart disparaît quand K monte.
+
+**Deux réglages admis sur 60** (n = 2048, w = 0,3, ρ = 0,25, K = 0 et 0,25 : cycle 0,95 et 0,91, aucun lien étranger),
+**par les pas seulement** (gain +0,05 [+0,02] et +0,06 [+0,03] pas), exactitude au plafond. Effet très petit, choisi parmi
+60, graines jetables ; avec le critère du §36 (exactitude), aucun. Non citable, pas de validation.
