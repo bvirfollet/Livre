@@ -2551,3 +2551,34 @@ j = 5 : les critères du §53, cycle à quatre compris.
 
 Portée : E5 seul ; une même mémoire donne chaîne, cycle composé sans liste, aucun lien étranger et l'effet de distance
 (en grains ; en exactitude sous urgence). E1 non essayé sur cette mémoire : l'unité demandée par le Cahier n'est pas établie.
+
+## 57. E1 sur la mémoire (2027-01-01) : la mémoire cousue ne le peut pas, et le critère laisse passer le vide
+
+**57.1 À la main.** La couture garde une place par élément et ne retient aucune répétition : aucune fréquence, donc **E1 est
+impossible** sur cette mémoire. Il faut que chaque instant vécu reste une trace (§34, §35.1), la suite cousue étant un
+symbole adopté bâti dessus.
+
+**57.2 Lecture essayée : rappels comparés** (`scripts/explo_rappels_compares_E1.py`, calcul exact, mondes 30001-30200). Un
+rappel par candidat jusqu'à ce qu'un seul soit vu. Pour α ≤ 0,5, E1 et garde-fou passent à la lettre (α = 0 : 0,594 / 0,551
+et 0,707 / 0,803). **Passage vide** : « F et B » n'est jamais préféré en majorité ; sur les divergents, P(oui) = 0,15 où
+« non » est attendu et 0,34 où « oui » l'est.
+
+**57.3 La règle du §14 fait de même.** Séparé par réponse attendue (oui / non), sur les divergents :
+
+| α | E1 | garde-fou |
+|---|---|---|
+| 0,2 | 0,03 / 1,00 | 0,84 / 0,84 |
+| 0,5 | 0,19 / 1,00 | 0,56 / 0,56 |
+| 0,75 | 0,48 / 1,00 | 0,30 / 0,30 |
+| 1 | 1,00 / 1,00 | 0,00 / 0,00 |
+
+Les succès de E1 du §14 sont de cette sorte (ceux du §22 reposaient sur la même règle, non revérifiés case par case ; §32.1
+de même, une règle à un rappel) : le seuil sur la **moyenne** cibles-témoins est franchi en
+répondant presque toujours « non ». Aucun α de cette famille ne dépasse 0,5 dans toutes les cases.
+
+**Proposition, non appliquée** (un critère qu'un témoin satisfait sans l'effet est à redéfinir) : exiger la borne basse
+> 0,50 **séparément** là où « oui » est attendu et là où « non » l'est, pour E1 comme pour son garde-fou.
+
+**La tension de fond.** E1 demande la confirmation, le garde-fou la probabilité, avec la même règle. Les candidats de E1
+sont emboîtés (« F et B », « B »), ceux du garde-fou non : « comparer ce qui diffère » donnerait les deux, mais c'est un
+aiguillage selon la forme, que le Cahier compte comme contrôle.
