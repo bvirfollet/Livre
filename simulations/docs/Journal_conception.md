@@ -2495,3 +2495,31 @@ cinq essais » (`fin5`), seul témoin à armes égales. Les critères sont relus
 Portée : suite écrite d'avance, éléments distincts (ni couture ni cycle), vitesses par octaves et mesure du coût choisies
 par moi, graines jetables. Montré : comparer du gros au fin atteint à quelques points près la lecture fine répétée, à
 moindre coût, et donne les deux formes de l'effet de distance.
+
+## 53. La comparaison à deux grains sur la couture (2027-01-01 ; essai, fixé avant lancement)
+
+Couture et traces du §39, avec m battements par événement (chaque trace occupe m places) et les vitesses par octave du
+§51 ; la couture lit toutes les composantes. Répondre « depuis c, x ou y d'abord ? » : du gros au fin (k = 16 … 1), deux
+coups d'œil par grain ; sans accord, sans préférence. Deux variantes : **sans liste**, et avec le déroulement des paires
+vécues (8 pas) en secours. Témoin : fine, cinq essais. n ∈ {256, 512, 1024}, m ∈ {1, 2, 4}, ρ ∈ {0,25 ; 0,5}, 200 mondes.
+
+**Critères, au même réglage et sans liste** : cycle à quatre > 0,9 ; fausses certitudes < 0,05 ; liens étrangers < 0,05 ;
+exactitude au moins celle du témoin − 0,02, à moindre coût ; distance en grains (borne basse > 0). La variante avec liste
+est donnée à part. **Contrôle de l'instrument** : la chaîne doit compter 9 places.
+
+Avant lancement, le contrôle a révélé une faute : au grain gros, un élément dans la même case que le contexte était tenu
+pour « pas devant », et l'autre l'emportait avec assurance. Corrigé : ce grain ne départage pas, on affine.
+
+## 54. Résultat sur la couture (2027-01-01, exploratoire, `docs/results/couture_E5_grains.json`)
+
+**18 réglages, aucun admis, sur un seul critère** : cycle à quatre 0,875 au plus, sans liste (seuil 0,9). Tous les autres
+sont tenus partout : fausses certitudes ≤ 0,010, liens étrangers 0, exactitude à 0,012 au plus du témoin à cinq essais
+(0,96), coût 1,3 à 5 fois moindre, plus de grains pour les proches (borne basse +0,14 à +0,24), chaîne de 9 places.
+
+**Le plafond est structurel** : 0,875 = (3 + 0,5)/4. Dans la suite « a b c d a », depuis d il n'y a que a devant ; b et c
+restent sans réponse. La lecture fine plafonne de même. Avec la liste en secours : 1,00, par construction.
+
+**Règle manquante, écrite au §47.2 avant l'essai et omise du §53** : reprendre la suite à l'autre occurrence de son dernier
+élément. Son effet est déductible (structure exacte) : à ajouter comme règle vérifiée par test, non comme un résultat ; elle
+demande de reconnaître le dernier élément (recherche sur les éléments, approximation). Non essayés sur la couture :
+l'urgence (grains limités) et la charge forte (n ≥ 256 ici).

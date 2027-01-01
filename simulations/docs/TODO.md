@@ -484,6 +484,9 @@
     phase entre traces, oubli commun, rappel qui évolue.
   - §23-§33 (2027-01-01) : scènes, rôles par phase, symboles adoptés, alignement par rotation (hypothèses) ; couture de
     fragments sur E5 **négative** (§33). **Suite** : revoir le critère E5 (il discrimine peu), puis la finesse des rangs.
+  - §34-§54 (2027-01-01, exploratoire) : contextes, attention, pas, puis comparaison du gros grain au fin. Sur la couture,
+    sans liste : tous les critères tenus sauf le cycle à quatre (0,875, plafond structurel). **Suite** : reprise par
+    l'autre occurrence (règle testée), puis urgence et forte charge sur la couture.
   - §10.29 (validé) : causes cachées dans W, questions qui modifient l'état ; E2 reste bloquant (contrôle pour cette
     solution, r et q déclarés). Banc à 8 attributs recompté (`scripts/banc_E1_n8.py`) : viable. **Suite** : règle
     d'apprentissage en ligne et comparateur log-linéaire d'ordre 3.

@@ -1221,6 +1221,9 @@ Mémoire à phase et mémoire à traces (journal §18-§22, `scripts/explo_phase
 Couture de fragments sur E5 (journal §32-§33, `scripts/couture_E5.py`, `tests/test_couture_E5.py`) : exploratoire,
 négative ; un seul réglage de finesse des rangs ne tient pas distance et cycle.
 
+Comparaison du gros grain au fin (journal §48-§54, `scripts/comparaison_deux_grains.py`, `couture_E5_grains.py`) :
+exploratoire ; proche de la lecture fine répétée à moindre coût ; sur la couture, seul le cycle à quatre manque.
+
 Témoins classiques en ligne (journal §13, `scripts/temoin_causes_E1.py`, `tests/test_temoin_causes_E1.py`) : faits,
 exploratoires.
 
