@@ -2292,3 +2292,34 @@ paires vécues est juste **par construction** ; ouvert : quand le système déci
 31 m) : pas de résolution perceptive accrue, durée de sa propre chute jugée 36 % plus longue après coup ; lecture des
 auteurs : mémoire plus dense. N'écarte pas des pas d'association plus nombreux. Friedman 1983 (mois de l'année) : une
 liste verbale que l'on déroule et une représentation analogique, selon la question.
+
+## 42. La surprise relie Kairos, attention et nombre de pas (2027-01-01, B. Virfollet ; hypothèse)
+
+La surprise accélère l'horloge intérieure ; en urgence tout surprend, le filtre d'attention laisse passer davantage, à la
+recherche de ce qui peut aider. Coûteux, donc bref : accumulation de déchets, et blocage de ce qui demande un régime
+stationnaire (recherche de cycles).
+
+**Forme.** Pas par instant = base individuelle + gain × surprise, sur une réserve qui s'épuise et se reconstitue. Reprend
+ω = κ·s (§10.13), non plus pour séparer E1 mais pour compter les pas ; rejoint D5.
+
+**À la main.** Un événement périodique en Chronos n'est périodique en Kairos que si le débit est constant :
+t_K = ∫ω dt. Un débit qui suit la surprise brouille la période. Boucle : tant que la surprise dure, le cycle ne se trouve
+pas ; tant qu'il n'est pas trouvé, la surprise dure (à rapprocher de la boucle sur la nouveauté, §31).
+
+**Littérature (résumés, à lire).** Wiehler et al. 2022 (Current Biology) : après une journée de travail exigeant, plus de
+glutamate dans le cortex préfrontal latéral et choix plus immédiats ; ne montre pas de destruction de neurones.
+Easterbrook 1959 : l'activation resserre le champ des indices (discuté). Débit et largeur seraient deux grandeurs.
+
+## 43. Le filtre en urgence : un double effet de K_ana (2027-01-01, B. Virfollet ; manuscrit §5 et §6)
+
+Quand K_ana monte, l'individu tombe dans un fonctionnement déterministe et écarte les contextes complexes. Manuscrit,
+§5 : très élevé, le système se fige en catégories, « tranche avant que les possibles aient interagi, et ne retient que ce
+qui était déjà là » (courbe en cloche, strate 3) ; §6 : les termes hors diagonaux s'annulent.
+
+**Dans le modèle.** Déterministe : aucun pas, réponse par le vécu direct. Contextes écartés : à rapprocher de ρ → 1
+(occurrences confondues), où le cycle à quatre composé tombe (§37, n = 1024, w = 0,15 : 0,60 à ρ = 0,25, 0,45 à ρ = 1,
+gain à distance inchangé). Analogie seulement : ρ y est fixé à l'écriture, aucun filtrage à la réponse n'a été essayé.
+
+**À vérifier.** La note du §5 renvoie à Aston-Jones et Cohen 2005 ; de mémoire, un tonus noradrénergique élevé y
+accompagne l'**exploration** (dispersion), le mode phasique l'exploitation. Et la formule scalaire −iλK_ana ne change pas
+les probabilités relatives (§20) : le texte décrit l'effet, la formule ne l'exprime pas encore.

@@ -14,6 +14,12 @@
 
 ## Priorité normale
 
+- [ ] **À reporter dans le manuscrit (depuis une session manuscrit ; journal §43)** :
+  - §5, note sur Aston-Jones et Cohen 2005 : de mémoire, un tonus noradrénergique élevé y accompagne l'**exploration**,
+    le mode phasique l'exploitation ; « urgence » ne mène donc pas directement à « rigidité ». Vérifier sur texte intégral.
+  - §5, formule H_eff = H₀ − iλK_ana : appliqué comme un scalaire, le terme ne change pas les probabilités relatives
+    (journal §20) ; le texte décrit l'effet, la formule ne l'exprime pas encore.
+
 - [ ] **Se mesurer à la psyché : expérience humaine et perturbation d'état (noté le 2026-12-31, non démarré)**, scope
   `triade`. Cible : l'étendue des réponses humaines sous un même mécanisme, non une moyenne ni un oracle.
   - Participants apprenant un petit monde synthétique par un flux enregistré ; le système reçoit le même flux et les mêmes
