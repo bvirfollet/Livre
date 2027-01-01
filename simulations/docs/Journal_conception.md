@@ -2214,3 +2214,15 @@ Chaque place posée garde sa trace : contenu √ρ·x + √(1−ρ)·c, c contex
 on retrouve les traces qui lui ressemblent (ressemblance > 0,3), puis chacune est située par son contenu entier, à son
 seul meilleur rang. Mêmes règles de couture, même lecture et **mêmes trois conditions** qu'au §36. Balayage :
 ρ ∈ {0,1 ; 0,25 ; 0,5 ; 0,75 ; 1} (1 = occurrences identiques, contrôle), n ∈ {128, 256, 1024}, mêmes w.
+
+**Résultat (75 réglages, 200 mondes, `docs/results/couture_E5_souvenirs.json`) : aucun réglage admis ; le contexte aide.**
+En rangs flous, le cycle à quatre composé monte quand les occurrences se différencient, la distance étant conservée :
+
+| ρ (part commune) | 1 | 0,75 | 0,5 | 0,25 | 0,1 |
+|---|---|---|---|---|---|
+| n = 1024, w = 0,15 : cycle à quatre | 0,45 | 0,41 | 0,43 | 0,60 | 0,74 |
+| gain à distance | +0,042 | +0,041 | +0,030 | +0,041 | +0,048 |
+
+Le plus proche des trois conditions : n = 128, w = 0,6, ρ = 0,25 (distance +0,016 [+0,008], cycle 0,84, liens 0,00) ; choisi
+après coup parmi 75, donc optimiste. **Reste non isolé** : en rangs flous la chaîne porte 11 à 20 places pour 9, y compris
+sans liens étrangers. Cause à chercher dans la couture (test d'ordre sous flou ?) avant tout nouveau réglage.
