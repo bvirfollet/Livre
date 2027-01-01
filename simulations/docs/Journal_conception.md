@@ -2017,3 +2017,51 @@ juge l'alignement. Compter les rangs en événements (et non en temps d'horloge)
 
 **Ouvert** : fenêtre et taille de session ; insertions et omissions (alignement élastique, ou observateurs à la SAIMS) ;
 critère de « même » sans seuil posé (l'usage, §27).
+
+## 30. Clarifications après échange avec Gémini (2027-01-01 ; réponses validées par B. Virfollet)
+
+### 30.1 Réponses
+
+| Question | Réponse | Réserve ou précision (Claude) |
+|---|---|---|
+| Nouveaux événements ? (Cahier §8) | Non. Porte fermée et reconnaissance = **lire** ; cristallisation = **écrire** (origine adoptée). Liste fermée. | L'entraînement mental fait progresser (§28) alors que « supposer » n'écrit rien : répéter de tête = supposer **puis** écrire adopté, ou contamination graduée. À trancher. |
+| Test 1 « au bit près » (D2) | Maintenu tant que les blocs ne sont pas construits. Une mesure de contamination ne doit pas perturber le système (mesure faible). | Calculer un recouvrement depuis le simulateur ne modifie aucun état : un diagnostic de l'expérimentateur n'a pas besoin de mesure faible. La notion ne servirait que si le **système** se mesurait lui-même (cf. E2, où la question modifie l'état). |
+| Prototype contre traces (§29.1) | Pas deux niveaux : **auto-associatif** (qualia, reconnaissance) et **hétéro-associatif** (composition, liens), deux fonctions. | Voir 30.2. |
+| Rôles de K_ana (D3, D4) | Pas de vision tranchée ; remis à plus tard. | Aucune brique à venir ne doit supposer un rôle de K_ana. |
+| Note ajoutée ou omise (§29.2) | La surprise coupe la suite en deux ; chaque partie s'aligne par rotation. | Voir 30.3. |
+
+### 30.2 Une mémoire, deux fonctions
+
+- Proposé : auto = partie réelle symétrique, hétéro = partie imaginaire antisymétrique. La partie antisymétrique **entre
+  éléments** s'annule sur « do ré do ré » (§23) : elle ne porte pas à elle seule la composition.
+- Ce qui réunit les deux en un objet : l'auto-association de **scènes qui contiennent le passé en phase** (§23, §24).
+  Compléter la scène présente est la reconnaissance ; compléter la place suivante est la transition.
+- Cela ne sauve pas les dépendances fines à lui seul. Une matrice de Hebb Σ s s† ne retient que des liens **par paires** ;
+  le §21 montre que les paires ne suffisent pas à E1. Il faut garder les traces (Hopfield moderne, §22).
+- Les « niveaux » reviennent par la capacité (§24) : un symbole est un élément de la même mémoire, employé par la même
+  règle ; ce n'est pas un second objet.
+
+### 30.3 Couper où une autre rotation résonne mieux
+
+« do ré mi fa » connu, « do ré la mi fa » entendu : δ = 0 pour « do ré » ; « la » surprend ; « mi » résonne à δ = +1.
+La coupure est là où **un autre décalage l'emporte sur le décalage courant** : une comparaison, sans seuil posé sur la
+surprise. Substitution : δ reste 0 ; ajout : +1 ; omission : −1. Avec des notes répétées, plusieurs notes sont nécessaires
+pour départager. Dérivé à la main ; non codé.
+
+### 30.4 La surprise agit aussi sur ce qu'on imagine (B. Virfollet, hypothèse)
+
+Supposer n'empêche pas la surprise : un résultat imaginé « jamais vu » est probablement enregistré, selon l'attention de
+la personne. Faible : il passe inaperçu. Forte : tout est noté, au risque de se perdre dans les détails.
+
+- **Compatible avec le Cahier §8** : la supposition n'écrit rien ; la surprise déclenche un **adopter** (origine
+  intellectuelle). La lecture factuelle reste intacte. Pas de septième événement.
+- **Quelle surprise** : imaginer tire de la mémoire, qui ne peut guère contredire ses propres prédictions à un pas. Le
+  « jamais vu » est une combinaison qui ne résonne avec **aucune** trace, par exemple au bout de rappels enchaînés. La
+  relation ainsi composée peut ensuite être lue directement : apprendre en pensant.
+- **Attention** : seuil de ce qu'on remarque à l'écriture. À budget fini (traces ou temps), trop bas ou trop haut
+  dégradent tous deux : une cloche, attendue et non montrée.
+- **Ne pas la confondre avec K_ana** : « tout noter » est à l'opposé de « ramener vite au connu » (§27). Deux réglages
+  distincts tant que D3 n'est pas tranchée.
+
+**Paramètre à part** (B. Virfollet) : l'attention à l'écriture est distincte de K_ana. Note symbolique (strate 3, sans rôle
+dans le modèle ni dans le Cahier) : à rapprocher peut-être de Jupiter ou de Saturne en Vierge, pour le chapitre 6 du livre.
