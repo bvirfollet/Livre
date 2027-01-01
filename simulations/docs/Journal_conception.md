@@ -2463,3 +2463,35 @@ sur les notes de base. Cas particulier, très régulier : une boîte à jouets e
 - Le joueur règle la surprise **de l'écoute qu'il imagine**, ni nulle ni totale : le réglage du §47.4, en production.
 
 Dans la vie, le cadre est partiel et la mesure n'est pas donnée : il faut les trouver.
+
+## 51. Comparaison à deux grains en mémoire chargée (2027-01-01 ; essai, fixé avant lancement)
+
+Suite de 9 éléments **écrite d'avance** (la couture est hors de l'essai), m battements par événement (m places par
+élément), contextes omis (aucun élément répété). Vitesses réparties également par octave sur 5 octaves, de 2 à 1/16 (mon
+choix : assez de composantes lentes pour un grain gros). **Grain k** : lire les composantes de vitesse ≤ π/k sur une grille
+de pas k, décalée au hasard. Comparer x et y : à chaque grain, deux coups d'œil (deux moitiés) ; s'ils donnent le même
+ordre, c'est la réponse ; sinon on affine, k = 16, 8, 4, 2, 1. Aucun départage : sans préférence. Coût : places
+parcourues × composantes lues. Témoin : lecture fine seule (k = 1). Urgence : nombre de grains permis limité.
+n ∈ {64, 128, 256, 512}, m ∈ {1, 2, 4, 8}, 500 mondes.
+
+**Critères, au même réglage** : exactitude > 0,9 et au moins celle du témoin − 0,02, pour un coût moindre ; fausses
+certitudes < 0,05 ; plus de grains pour les proches (d ≤ 2) que pour les éloignés (d ≥ 4), borne basse > 0.
+**À la main** : sans bruit, les trois sont acquis ; la seule question est la charge.
+
+## 52. Résultat de la comparaison à deux grains (2027-01-01, exploratoire, `docs/results/comparaison_deux_grains.json`)
+
+**Témoin corrigé après un premier lancement** : la lecture fine n'avait qu'un essai contre cinq ; ajouté « fine, jusqu'à
+cinq essais » (`fin5`), seul témoin à armes égales. Les critères sont relus contre lui.
+
+- **Exactitude** : à grains ≤ fine×5 partout. Écart de 0,02 à 0,05 en forte charge (n = 64 ; n = 128, m = 1), nul à partir
+  de n = 256. Fausses certitudes voisines (0,05 contre 0,04 à n = 64, m = 4).
+- **Coût** (places × composantes) : de 1,6 à 26 fois moindre. La mesure favorise le grain gros **par construction** ; ce qui
+  ne se déduisait pas est que l'exactitude tienne.
+- **Temps** : plus de grains pour les proches (déductible à la main, §48) : observé.
+- **Urgence** (un à trois grains permis) : effet de distance en exactitude (m = 4, n = 128, un grain : proches 0,57, loin
+  0,88). À m = 1 le grain 16 ne départage rien (hasard), comme attendu.
+- **Courbe en U selon m** (§47.3, prédite) : présente en forte charge (n = 64 : 0,87, 0,92, 0,93, 0,87 pour m = 1, 2, 4, 8).
+
+Portée : suite écrite d'avance, éléments distincts (ni couture ni cycle), vitesses par octaves et mesure du coût choisies
+par moi, graines jetables. Montré : comparer du gros au fin atteint à quelques points près la lecture fine répétée, à
+moindre coût, et donne les deux formes de l'effet de distance.
