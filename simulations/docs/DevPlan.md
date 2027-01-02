@@ -1228,7 +1228,8 @@ Réserve unique de traces pour E1, E4 et E5 (journal §57-§60, `scripts/explo_m
 calculé ; réserve codée avec oubli
 (`scripts/reserve_unique.py`, §63) ; cellules de conjonction
 et symboles codés (`scripts/cellules_conjonction.py`, §70-§74) ; loi unique à la surprise
-(`scripts/loi_surprise.py`, §75-§77) ; à faire : monde plus grand avec η gelé, témoins.
+(`scripts/loi_surprise.py`, §75-§77) ; monde plus grand
+avec η gelé (`scripts/monde_grand.py`, §78-§79) ; à faire : attention, mémoire bornée, témoins.
 
 Témoins classiques en ligne (journal §13, `scripts/temoin_causes_E1.py`, `tests/test_temoin_causes_E1.py`) : faits,
 exploratoires.

@@ -3151,3 +3151,53 @@ distingue les règles.
 **Portée.** Montré : un taux appris par cellule-parent fait mieux que le meilleur taux fixe dans les deux phases.
 Conditions : un changement brutal unique de la présence ; η choisi par nous ; plancher 1/n au démarrage. Non testé :
 changement de la succession, changements lents ou répétés, suppression de cellules, symboles, m, monde plus grand.
+
+## 78. Monde plus grand, η gelé : critères écrits avant l'essai (2027-01-02)
+
+**Monde.** 32 attributs (64 éléments), 3 à 8 causes, 16 paires dépendantes par cause ; vérités calculées exactement.
+**Un instant tient 8 éléments** (comme sur le petit monde), tirés au hasard : l'attention est limitée. Chaîne de 32, cycle
+à 4, deux chaînes courtes. Changement de monde au milieu.
+
+**Gelé** : η = 0,01, témoin à taux fixe 0,02, seuil de lien 0,1. Aucun réglage nouveau. Mondes 74001-74050.
+
+**Deux régimes** : R1, 3000 instants par phase (comme sur le petit monde) ; R2, 54000 (chaque paire d'attributs est alors
+observée aussi souvent qu'avant : 8·7 / (32·31) = 1/18).
+
+**Critères** : ceux du §76 (E1 quatre scores ; E5 ; erreur stable + après changement inférieure au taux fixe et au
+comptage). E4 n'est pas repassé (vrai par construction).
+
+**Prévisions.** R2 : tout tient, comme au §77. R1 : un parent n'a qu'une vingtaine d'activations par phase, moins que la
+constante de temps 1/η ; **la loi se comporte presque comme un comptage et le critère 3 échoue** ; E1 incertain ; E5 tient.
+
+## 79. Résultats : la loi sur le monde plus grand (2027-01-02, exploratoire, `docs/results/monde_grand.json`)
+
+`scripts/monde_grand.py` (2 contrôles verts : lois exactes contre tirages, indices des parents). 50 mondes, réglages gelés.
+
+| | 3000 instants (R1) | | | 54000 instants (R2) | | |
+|---|---|---|---|---|---|---|
+| | surprise | fixe | comptage | surprise | fixe | comptage |
+| activations d'un parent F-B par phase | 19 | | | 342 | | |
+| erreur, monde stable | 0,1609 | 0,1623 | 0,1609 | 0,0406 | 0,0768 | 0,0354 |
+| erreur après changement | 0,2272 | 0,2249 | 0,2303 | 0,0798 | 0,0870 | 0,1675 |
+| E1, borne basse la plus faible | 0,40 | 0,40 | 0,40 | 0,52 | 0,52 | 0,52 |
+
+E5, aux deux régimes et pour les trois règles : chaîne de 32 et cycle 1,00, aucun lien étranger, distance > 0 à deux et
+trois grains.
+
+**R2 : critères tenus** avec η gelé. Somme des erreurs : écart au taux fixe +0,043 (borne basse +0,043), au comptage
++0,082 (+0,080). **R1 : critères 1 et 3 non tenus.** Écart au taux fixe −0,0009 (le témoin fait un peu mieux), au comptage
++0,0031. Prévisions du §78 : tenues (E1 y était annoncé incertain).
+
+**Cause de l'échec de E1 à R1** (`scripts/diag_monde_grand_E1.py`, **après résultats**, ne change pas le verdict). Une
+suite jamais vue comptait pour 0 dans la moyenne de E1 : 13 % des attributs du côté F-B, 0,04 % du côté B, d'où un biais
+vers « non ». En ne moyennant que sur les attributs vus, et en hésitant quand rien n'est vu d'un côté (4 % des items), les
+quatre bornes passent : 0,505 ; 0,554 ; 0,527 ; 0,541. « Jamais vu » n'est pas « vu absent » : défaut de la lecture, non
+de la loi. Sans effet sur le petit monde. Non repassé pour les témoins ni pour R2.
+
+**Critère 3 à R1** : vingt activations sont moins que la constante de temps 1/η = 100 ; le taux vaut alors presque 1/n et
+la loi se confond avec le comptage. Limite des données, prévue.
+
+**Portée.** Montré : les réglages du petit monde, sans retouche, valent sur un monde quatre fois plus grand dès que chaque
+paire est observée autant qu'avant. Conditions : un changement brutal ; aucune suppression de cellules (mémoire non
+bornée) ; parents d'ordre 1 et 2 ; 8 éléments par instant tirés au hasard. Non testé : mémoire bornée, attention dirigée
+par la surprise, symboles, changement de la succession.

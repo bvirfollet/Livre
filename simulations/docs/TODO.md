@@ -494,7 +494,8 @@
     §67-§69 : arbre contre vitesses multiples ; l'arbre inverse l'effet de distance, les vitesses passent.
     §70-§74 : cellules de conjonction et symboles codés ; E1 et E5 aux mêmes réglages (T ≥ 200), E4 en contrôle.
     §75-§77 : loi unique à la surprise (η gelé 0,01), critères tenus sur le petit monde.
-    **Suite** : monde plus grand avec η gelé ; changements lents ou de la succession ; suppression, symboles et m par la même δ.
+    §78-§79 : monde quatre fois plus grand, η gelé : tout tient à 54000 instants ; à 3000, E1 (lecture du « jamais vu ») et
+    critère 3 échouent. **Suite** : attention dirigée par la surprise, suppression de cellules (mémoire bornée), symboles, m.
   - §10.29 (validé) : causes cachées dans W, questions qui modifient l'état ; E2 reste bloquant (contrôle pour cette
     solution, r et q déclarés). Banc à 8 attributs recompté (`scripts/banc_E1_n8.py`) : viable. **Suite** : règle
     d'apprentissage en ligne et comparateur log-linéaire d'ordre 3.
