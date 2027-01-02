@@ -2853,3 +2853,77 @@ suites différentes 0,99.
 **Portée.** Montré : des suites de quatre, une vitesse, une règle locale de formation composent des chaînes longues et le
 cycle. Non représenté : vecteurs bruités, oubli, présence commune (E1), coût du changement de niveau. L'effet de distance
 de E5, obtenu par les grains (§56, §65), **n'est pas** reproduit par ce rappel.
+
+## 67. Effet de comparaison et coût d'accès : deux grandeurs (2027-01-01, à la main, aucun code)
+
+**Définitions.** Deux positions x < y, distance d = y − x, suites de quatre. h : niveau où elles se rejoignent ; δ :
+écart **à ce niveau** (1 à 3), seul vu par la comparaison.
+- **Comparaison** C(δ) : plus l'écart est grand, plus c'est sûr et rapide ; vient du bruit ou du grain.
+- **Accès** c·(h − 1) : changer de niveau coûte ; vient de l'arbre.
+
+**Pourquoi le §66 sature.** D'abord parce que les phases y sont exactes : C n'existe pas. Facturer l'accès seul ne
+donnerait que l'effet inverse.
+
+**Somme** (16 éléments, quatre suites alignées sur le début ; C = 1/δ, choix d'illustration) :
+
+| d | 1 | 2 | 3 | 4 | 8 | 12 |
+|---|---|---|---|---|---|---|
+| part de paires à cheval (h = 2) | 0,20 | 0,43 | 0,69 | 1 | 1 | 1 |
+| C moyen | 1 | 0,71 | 0,79 | 1 | 0,50 | 0,33 |
+| total, c = 0 | 1 | 0,71 | 0,79 | 1 | 0,50 | 0,33 |
+| total, c = 0,5 | 1,10 | 0,93 | 1,14 | 1,50 | 1,00 | 0,83 |
+
+La courbe **n'est monotone dans aucun cas** : à chaque frontière, δ retombe à 1. Le pire est d = 4 (juste au-delà d'une
+suite), quel que soit c ≥ 0. « Très loin = plus long » demande un niveau de plus (64 éléments) ; la dent de scie se
+répète alors à chaque échelle.
+
+**Critère E5 actuel** (chaîne de 7, suites (a b c d)(e f g), paires intérieures) : C moyen 0,83 à d = 2, 1 à d = 3 et 4 :
+**inversé**, même sans facturer l'accès. Le signe dépend de la place des frontières ; autres découpages non calculés.
+
+**Seconde architecture.** La place portée par des phases à plusieurs vitesses (lentes : grossier ; rapides : fin), comme
+aux §48-§56 : comparaison fonction de d, sans arbre ni frontière. **Les deux se départagent** : « d = 3 dans la même
+suite » contre « d = 4 entre suites voisines » ; l'arbre rend le second plus difficile, les vitesses le premier.
+
+**Pour le banc.** Ranger les mesures par (h, δ) et non par d ; deux courbes : sûreté à temps libre (comparaison) et nombre
+de pas (accès) ; sous urgence les pas manquants deviennent des hésitations, à rapporter à part. Le critère du Cahier
+mêlerait les deux sur un arbre : révision à discuter, non faite.
+
+**Littérature.** Klahr, Chase et Lovelace (1983) modélisent la récitation de l'alphabet par des groupes avec points
+d'entrée ; connu ici par des sources secondaires seulement, et il s'agit de récupération, non de comparaison.
+
+## 68. Deux solutions face aux critères (2027-01-01 ; fixé avant lancement)
+
+**A, plusieurs vitesses** : une suite plate, place portée par des phases de vitesses différentes. **B, arbre** : suites de
+quatre au plus (formation du §66). **Même lecteur** des deux côtés (gros grain au fin, §51 : vecteurs de n composantes, m
+places par élément) ; B compare au niveau commun. Suites **écrites d'avance** : seule la comparaison est à l'épreuve ; cycle
+et absence de lien ont été essayés ailleurs (§56, §66). B emploie plusieurs vecteurs : témoin **A à mémoire égale**
+(n × nombre de suites de B).
+
+**Critères.** (1) E5 distance, chaîne de 7, paires intérieures : exactitude d = 3 et 4 moins d = 2, borne basse > 0 sur les
+mondes, à j = 1, 2, 3 grains ; B avec suites (abcd)(efg) puis formées dans un ordre tiré. (2) Exactitude à temps libre
+≥ 0,8. (3) Contraste, chaîne de 16 : exactitude et grains à « d = 4 entre suites voisines » moins « d = 3 dans la même
+suite ». Accès de B : h − 1 pas, facturés ou non, rapportés à part.
+
+**Prévisions.** A passe (1) ; B l'inverse (§67). Contraste : B négatif, A positif.
+
+## 69. Résultats : l'arbre inverse l'effet de distance (2027-01-01, exploratoire)
+
+`scripts/deux_solutions_distance.py`, `docs/results/deux_solutions_distance.json` : 9 réglages (n = 64, 128, 256 ;
+m = 1, 2, 4), 500 mondes, graine 68000.
+
+| | A (vitesses) | A à mémoire égale | B (arbre aligné) | B (arbre formé) |
+|---|---|---|---|---|
+| exactitude à temps libre (plus faible) | 0,93 | 1,00 | 0,99 | 0,98 |
+| distance > 0 à un j au moins | **9/9** | **9/9** | 0/9 | 0/9 |
+| distance inversée (borne haute < 0) | 0/9 | 0/9 | **9/9** | **9/9** |
+
+**Contraste** (« d = 4 suites voisines » moins « d = 3 même suite », j = 2) : positif pour A aux 9 réglages, négatif pour B
+aux 9 ; en grains, B en dépense plus à d = 4 (3,7 contre 2,3 à n = 128, m = 2), A moins. Facturer l'accès aggrave B.
+
+**Prévisions (§68)** : toutes tenues. **Conclusion face au Cahier** : sur le critère de distance, A est admissible, B ne
+l'est pas avec ce lecteur. **Portée** : suites écrites d'avance ; cycle et absence de lien non repassés ici ; distance jugée
+à un j parmi trois, comme au §55 (saturation possible aux autres).
+
+**Lecture (interprétation, non un résultat).** L'imbrication reste possible sans symboles discrets : les vitesses lentes
+portent le grossier, les rapides le fin. Les symboles gardent leur intérêt pour limiter les conjonctions (§65), non pour
+porter l'ordre comparé.
