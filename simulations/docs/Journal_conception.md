@@ -3027,3 +3027,36 @@ parenthèses la part des questions du banc qu'elles couvrent.
   questions.
 - Les questions du banc portent sur des descriptions un peu plus rares que le vécu (part couverte inférieure).
 - Pour éprouver « inclusion respectée si familière, non si rare » : T = 200, σ = 20 (environ la moitié de chaque).
+
+## 73. Cellules et symboles codés : E1 et E5 ensemble (2027-01-02 ; prévisions avant essai)
+
+Cellules de présence d'ordre 1 à 3, cellules de succession entre paires, symboles dès σ (§70-§71). Un seul flux (une scène
+un instant sur deux, une paire sinon), un seul oubli. E1 à m = 1 ; E5 rappel vers l'aval et lecture par grains (n = 256,
+m = 1) ; E4 par les symboles, **en contrôle**. 200 mondes (graine 70001), T = 50, 200, 800, sans oubli ; σ = 3 et 20.
+
+**Prévisions.** E1 passe aux quatre scores dès T = 200 (les cellules, marginales fréquentes, souffrent moins de l'oubli
+que les traces du §63), avec une marge faible à un tirage par candidat. E5 passe (phases exactes, effet venu de la grille).
+E4 : aucune violation d'inclusion ; la part de questions couvertes suit le §72.
+
+## 74. Résultats : cellules et symboles (2027-01-02, exploratoire, `docs/results/cellules_conjonction.json`)
+
+`scripts/cellules_conjonction.py` (4 contrôles verts, dont l'égalité avec le calcul exact du §60 à m = 1) ; 200 mondes.
+
+| | T = 50 | T = 200 | T = 800 | sans oubli |
+|---|---|---|---|---|
+| E1, un tirage par candidat : borne basse la plus faible | 0,49 | **0,52** | **0,52** | **0,53** |
+| E1, beaucoup de tirages | 0,58 | 0,66 | 0,70 | 0,70 |
+| E5 : chaîne / cycle à 4 / liens étrangers | 0,99 / 1,00 / 0 | 1,00 / 1,00 / 0 | 1,00 / 1,00 / 0 | 1,00 / 1,00 / 0 |
+| E4 : questions couvertes, σ = 3 / 20 (violations : 0) | 0,78 / 0,08 | 0,95 / 0,56 | 0,98 / 0,84 | 0,99 / 0,93 |
+| cellules de présence vivantes (sur 576) | 528 | 566 | 574 | 575 |
+
+E5, distance (d = 3, 4 moins d = 2), borne basse : +0,05 à deux grains, +0,19 à trois, aux quatre T ; à x égal +0,04 et
++0,19 ; rien à un grain.
+
+**Prévisions (§73).** Tenues : E1 dès T = 200 avec marge faible (les traces du §63 demandaient T ≥ 800), E5 partout, aucune
+violation d'inclusion.
+
+**Portée.** Montré : un flux, une règle d'écriture et un oubli donnent E1 et E5 aux mêmes réglages (T ≥ 200), E4 en
+contrôle. Conditions : présence (f) et succession (g) sont deux jeux de cellules qui ne se lisent pas l'un l'autre : seule
+la période T leur est commune ; la force des paires n'intervient pas dans le rappel ; la mémoire n'est pas bornée à cette
+taille de monde (575 cellules sur 576). Non testé : E5 origines, E2, témoins à armes égales, monde plus grand, bruit.

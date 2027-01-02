@@ -492,7 +492,8 @@
     (m = 1, 2, 3). Réserve unique avec oubli codée (§63, exploratoire) : E1 et E5 aux mêmes réglages (T ≥ 800).
     §64-§66 : rappel de l'ordre à une vitesse sur suites imbriquées codé (chaînes et cycle justes, pas d'effet de distance).
     §67-§69 : arbre contre vitesses multiples ; l'arbre inverse l'effet de distance, les vitesses passent.
-    **Suite** : cellules de conjonction avec ordre porté par les vitesses, présence commune et oubli.
+    §70-§74 : cellules de conjonction et symboles codés ; E1 et E5 aux mêmes réglages (T ≥ 200), E4 en contrôle.
+    **Suite** : monde plus grand (mémoire réellement bornée), lien entre présence et succession, E5 origines, témoins.
   - §10.29 (validé) : causes cachées dans W, questions qui modifient l'état ; E2 reste bloquant (contrôle pour cette
     solution, r et q déclarés). Banc à 8 attributs recompté (`scripts/banc_E1_n8.py`) : viable. **Suite** : règle
     d'apprentissage en ligne et comparateur log-linéaire d'ordre 3.
