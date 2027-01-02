@@ -3007,3 +3007,23 @@ n'apparaît que si beaucoup de combinaisons sont rares. Non mesuré sur notre ba
 
 **Prévision testable.** Inclusion respectée pour les descriptions familières ; hésitation ou erreur d'inclusion pour les
 rares, qui n'ont pas de symbole.
+
+## 72. Combien de descriptions deviennent familières (2027-01-02 ; mesure)
+
+`scripts/mesure_symboles_familiers.py`, `docs/results/mesure_symboles_familiers.json` : 200 mondes du banc (60001-60200),
+3000 instants dont la moitié de scènes, γ = 0,5, τ = 0,3. Descriptions ayant un symbole à la fin, sur 448, et entre
+parenthèses la part des questions du banc qu'elles couvrent.
+
+| σ | T = 50 | T = 200 | T = 800 | sans oubli |
+|---|---|---|---|---|
+| 3 | 352 (0,77) | 426 (0,95) | 439 (0,98) | 443 (0,99) |
+| 10 | 197 (0,40) | 356 (0,78) | 412 (0,92) | 432 (0,96) |
+| 20 | 50 (0,08) | 254 (0,53) | 371 (0,81) | 413 (0,92) |
+| 40 | 1 (0,00) | 120 (0,22) | 298 (0,64) | 375 (0,83) |
+
+- **Prévision du §71 tenue** : aux réglages où E1 réussissait (T ≥ 800, §63) et à σ petit, presque toute description a
+  son symbole ; les symboles reviennent alors à la table complète d'ordre 5.
+- Un σ élevé économise en proportion de ce qu'il perd : à T = 800, σ = 40 garde 67 % des descriptions et 64 % des
+  questions.
+- Les questions du banc portent sur des descriptions un peu plus rares que le vécu (part couverte inférieure).
+- Pour éprouver « inclusion respectée si familière, non si rare » : T = 200, σ = 20 (environ la moitié de chaque).
