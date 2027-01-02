@@ -2927,3 +2927,83 @@ l'est pas avec ce lecteur. **Portée** : suites écrites d'avance ; cycle et abs
 **Lecture (interprétation, non un résultat).** L'imbrication reste possible sans symboles discrets : les vitesses lentes
 portent le grossier, les rapides le fin. Les symboles gardent leur intérêt pour limiter les conjonctions (§65), non pour
 porter l'ordre comparé.
+
+## 70. Cellules de conjonction : schéma et formules (2027-01-02 ; à la main, aucun code)
+
+```
+        un instant vécu
+   scène {F, B, a=1, ...}          paire « u puis v »
+            |                              |
+            v                              v
+  +---------------- CELLULES DE CONJONCTION (long terme) ----------------+
+  |  présence f : [F,B,a=1]  [F,B,a=0]  [B,a=1] ...   succession g : [u>v] |
+  |  créée à la 1re co-activation ; +1 à chaque retour ;                   |
+  |  x gamma tous les T ; coupée sous tau                                  |
+  +-----------+------------------------------------------+----------------+
+              | lit f                                    | lit g
+              v                                          v
+   E1 : a=1 et a=0 en compétition             rappel depuis le contexte,
+   « F et B » contre « B »                     un pas par lien : z_v = r ⊙ z_u
+                                                         |
+                                                         v
+                                              lecteur du gros grain au fin
+                                              « x avant y ? »
+```
+
+**Écriture** (une seule règle) : pour toute cellule dont les entrées sont actives, f ← f + 1 (ensemble) ou g ← g + 1 (à la
+suite). Tous les T instants : f, g ← γ·f, γ·g ; cellule coupée sous τ. En notation hermitienne, le lien entre u et v est
+W = f·1 + g(u>v)·r + g(v>u)·r̄, avec r = e^{iθ} (n vitesses fixes) : le **module** est la force vécue, la **phase** le
+décalage. Les registres f et g restent séparés : plusieurs vitesses ne permettent pas de les démêler d'une somme.
+
+**E1.** P(a_i | X) = f(X, a_i) / [f(X, a_i) + f(X, non a_i)], X = {F, B} ou {B}. Un attribut i tiré ; un tirage par
+candidat ; on répond quand un seul concorde. Cellules d'ordre 3 au plus : **m = 1**.
+
+**E5.** Contexte tenu à z = 1 ; z_v ← N( Σ_u g(u>v) · r ⊙ z_u ), N ramenant chaque composante au module 1. Rappel **vers
+l'aval seulement** : z_e = r^k à k liens du contexte, pour chaîne et cycle, sans la contrainte du §64. Lecture : aux grains
+k = 16, 8, 4, 2, 1, composantes |θ| ≤ π/k, p̂(e) = argmax_p Re Σ_j z_ej e^{-ipθ_j}, deux moitiés qui doivent
+s'accorder ; même case : on affine.
+
+**Déductible.** Chaîne et cycle : exacts. C'est le parcours d'une table de successions (§15), les phases comptant les pas ;
+l'effet de distance vient de la grille du lecteur. Avec un budget de pas de rappel, la position redevient un confondant
+(§64) : comparer à x égal.
+
+**Manque : E4.** « Parmi ceux qui ont v, combien sont B ? » porte sur les trois attributs de v : cellules d'ordre 4 et 5.
+Les traces du §59 le donnaient par construction ; les cellules d'ordre 3 **le perdent** (l'inclusion ne tient qu'attribut
+par attribut).
+
+## 71. Formation des symboles (2027-01-02 ; à la main, aucun code)
+
+**Règle.** Une cellule de conjonction [a, b, c] existe déjà ; quand sa force atteint σ, **sa réponse devient un élément**
+s_v, utilisable comme entrée d'autres cellules. Elle disparaît avec sa cellule (force sous τ < σ). Rien d'autre n'est
+ajouté.
+
+**Passage à la main** (σ = 3, sans oubli). v = (a, b, c).
+
+| instant | scène | f(v) | f(s_v) | f(s_v,B) | f(s_v,F,B) |
+|---|---|---|---|---|---|
+| 1 | v, F, B | 1 | | | |
+| 2 | v, B | 2 | | | |
+| 3 | v, F, B | 3 : s_v créé | | | |
+| 4 | v, F, B | 4 | 1 | 1 | 1 |
+| 5 | non v, B | 4 | 1 | 1 | 1 |
+| 6 | v, non B | 5 | 2 | 1 | 1 |
+| 7 | v, B | 6 | 3 | 2 | 1 |
+| 8 | v, F, B | 7 | 4 | 3 | 2 |
+
+E4, « sur 100 ayant v » : B = 75, F et B = 50 (sur tout le vécu : 86 et 57 ; peu de cas). L'inclusion tient.
+
+**Trois conditions, déduites.**
+1. **Le symbole s'ajoute, il ne remplace pas** ses membres : sinon les cellules (F, B, a) perdent justement les instants
+   de v.
+2. **Pas de compétition entre symboles** selon leur force : s_v se tairait quand un groupe plus fort est présent, ce qui
+   peut dépendre de F ou B ; les comptes seraient biaisés. Tout symbole présent répond.
+3. **Comparer des comptes de même âge.** f(s_v,B)/f(s_v) est juste ; f(F,B,s_v)/f(F,B) ne l'est pas (ici 2/4 au lieu
+   de 4/4), le dénominateur étant plus ancien. E1 reste donc lu attribut par attribut (m = 1) ; le biais s'efface après
+   plusieurs oublis.
+
+**Conséquence.** Avec la condition 2, les symboles sont des cellules à cinq entrées **réservées aux descriptions
+familières**. La seule économie vient de σ : dans un petit monde où presque tout triplet revient, elle est faible ; elle
+n'apparaît que si beaucoup de combinaisons sont rares. Non mesuré sur notre banc.
+
+**Prévision testable.** Inclusion respectée pour les descriptions familières ; hésitation ou erreur d'inclusion pour les
+rares, qui n'ont pas de symbole.
