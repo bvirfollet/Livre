@@ -3060,3 +3060,94 @@ violation d'inclusion.
 contrôle. Conditions : présence (f) et succession (g) sont deux jeux de cellules qui ne se lisent pas l'un l'autre : seule
 la période T leur est commune ; la force des paires n'intervient pas dans le rappel ; la mémoire n'est pas bornée à cette
 taille de monde (575 cellules sur 576). Non testé : E5 origines, E2, témoins à armes égales, monde plus grand, bruit.
+
+## 75. Oubli propre à chaque cellule : une seule loi (2027-01-02 ; à la main, aucun code)
+
+**Exigence** (Bertrand) : une loi unie plutôt qu'un agrégat de rustines.
+
+**L'obstacle.** Si chaque cellule oublie à son rythme, les comptes comparés n'ont plus le même âge (§71) : les
+proportions de E1 sont faussées et l'inclusion de E4 peut être violée. L'oubli doit donc appartenir au **parent** : la
+cellule-contexte X dont les concurrentes sont les suites possibles.
+
+**La loi.** Une cellule ne compte plus : elle **estime** w = P(y au décalage Δ | X). À chaque activation de X, pour chacune
+de ses suites y (x = 1 si y est là, 0 sinon) :
+
+```
+δ = x − w                     surprise
+w ← w + α·δ                   apprendre et oublier : (1 − α) est l'oubli
+α = d² / v                    part systématique de la surprise
+d ← d + η (δ − d)             moyenne de la surprise, signée
+v ← v + η (δ² − v)            moyenne de son carré
+```
+
+α est tenu **par parent** : α = Σ_y d_y² / Σ_y v_y sur ses suites y. Δ = 0 : présence ; Δ = 1 : succession. f, g, T, γ sont
+remplacés ; restent η et un seuil de suppression. Le temps d'oubli est celui de X, non une horloge extérieure (Kairos).
+
+**Déduit.** Mêmes α et mêmes instants pour les suites d'un parent : si x_FB ≤ x_B alors w_FB ≤ w_B reste vrai (E4). Monde
+stable : d tend vers un bruit de moyenne nulle, d²/v ≈ η/(2 − η), fenêtre longue. Changement : d garde son signe, α monte.
+
+**À la main** (η = 0,5 pour l'illustration).
+
+| cas | x | δ | d | v | α | w |
+|---|---|---|---|---|---|---|
+| changement, départ w = 0,2, d = 0, v = 0,16 | 1 | 0,80 | 0,40 | 0,40 | 0,40 | 0,52 |
+| | 1 | 0,48 | 0,44 | 0,32 | 0,61 | 0,81 |
+| | 1 | 0,19 | 0,31 | 0,18 | 0,56 | 0,92 |
+| alternance, départ w = 0,5, d = 0, v = 0,25 | 1 | 0,50 | 0,25 | 0,25 | 0,25 | 0,63 |
+| | 0 | −0,63 | −0,19 | 0,32 | 0,11 | 0,56 |
+
+Avec un taux fixe de 0,1, le changement donnerait 0,28 ; 0,35 ; 0,42.
+
+**Pourquoi pas α = |δ|** (Pearce et Hall, de mémoire) : à p = 0,5, |δ| vaut toujours 0,5 ; le hasard serait pris pour un
+changement, avec une fenêtre de deux cas. D'où la part **systématique**. Parentés de mémoire, à vérifier : règle de
+Rescorla-Wagner, signal de suivi de Trigg et Leach.
+
+**Hypothèses, non posées.** La même δ pourrait décider des symboles (garder une suite seulement si elle prédit autrement
+que son parent plus court) et de m (désaccord). Ouvert : démarrage d'une cellule neuve, seuil de suppression.
+
+## 76. La loi d'apprentissage : critères écrits avant l'essai (2027-01-02)
+
+Loi du §75, avec α = max(1/n, part systématique), n = activations du parent : 1/n est le taux d'une moyenne simple au
+démarrage (sans cela une cellule neuve apprend au rythme η). Δ = 0 : parents d'ordre 1 à 3, suites = éléments et paires
+(F, B) ; Δ = 1 : parent = élément précédent ; lien de rappel si w > 0,1. Sans suppression de cellules ni symboles.
+
+**Petit monde** (un parent, une suite oui/non, p = 0,8 puis 0,2) : comportement attendu, α faible à monde stable, haut au
+changement.
+
+**Banc** (8 attributs ; 3000 instants, puis le monde change, 3000 instants). η **et** le taux fixe des témoins sont
+choisis sur les mondes 72001-72010, avec le même nombre d'essais (5), sur la même somme d'erreurs ; puis gelés. Évaluation
+sur les mondes 73001-73100.
+1. **E1** (avant le changement) : quatre scores, borne basse > 0,50, un tirage par candidat.
+2. **E5** (avant le changement) : chaîne ≥ 0,8, cycle, aucun lien étranger, distance à x égal > 0 à 2 ou 3 grains.
+3. **Apprentissage** : erreur (monde stable + après changement) inférieure à celle du meilleur taux fixe **et** du
+   comptage sans oubli, écart apparié à borne basse > 0. C'est la question ouverte.
+4. **E4**, contrôle : aucune violation d'inclusion.
+
+Prévisions : 1, 2 et 4 tenus ; 3 incertain.
+
+## 77. Résultats : la loi unique sur le petit monde (2027-01-02, exploratoire, `docs/results/loi_surprise.json`)
+
+`scripts/loi_surprise.py` (3 contrôles verts, dont la table du §75). Gelés sur 72001-72010 : η = 0,01 ; témoin à taux
+fixe α₀ = 0,02 (tous deux à l'intérieur de leur grille). Évaluation : mondes 73001-73100.
+
+| | loi à la surprise | taux fixe | comptage |
+|---|---|---|---|
+| erreur, monde stable | 0,0165 | 0,0264 | **0,0120** |
+| erreur moyenne après le changement | **0,0293** | 0,0369 | 0,1295 |
+| somme (critère 3) | **0,0458** | 0,0633 | 0,1415 |
+
+1. **E1** : tenu (bornes basses 0,52 ; 0,53 ; 0,56 ; 0,53). **2. E5** : chaîne et cycle 1,00, aucun lien étranger,
+   distance à x égal +0,06 à deux grains, +0,22 à trois. **3. Apprentissage** : tenu, écart au taux fixe +0,0175 (borne
+   basse +0,0168), au comptage +0,096 (+0,093). **4. E4** : aucune violation.
+
+**Comportement** (petit monde, η = 0,01) : α = 0,004 à monde stable, 0,064 cinquante instants après le changement, puis
+0,004. Sur le banc, 300 instants après le changement l'écart au taux fixe est petit (0,079 contre 0,083) ; à 3000 il est
+de 0,017 contre 0,028.
+
+**Ce que les critères ne voient pas.** E1 est **le même** pour les trois règles (à la troisième décimale) : un bruit
+d'estimation sans biais se moyenne dans un tirage par candidat. E5 aussi : ses liens sont certains. Seul le critère 3
+distingue les règles.
+
+**Portée.** Montré : un taux appris par cellule-parent fait mieux que le meilleur taux fixe dans les deux phases.
+Conditions : un changement brutal unique de la présence ; η choisi par nous ; plancher 1/n au démarrage. Non testé :
+changement de la succession, changements lents ou répétés, suppression de cellules, symboles, m, monde plus grand.
